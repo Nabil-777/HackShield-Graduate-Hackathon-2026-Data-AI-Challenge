@@ -99,7 +99,8 @@
       "confidence": 0.99,
       "attributes": {
         "estimate_date": "2026-11-18",
-        "reference": "DEV-001"
+        "reference": "DEV-001",
+        "extraction_method": "plain_text"
       }
     },
     {

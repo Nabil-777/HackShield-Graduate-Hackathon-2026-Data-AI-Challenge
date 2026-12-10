@@ -1,7 +1,7 @@
 [
   {
     "step_name": "intake_validation",
-    "duration_ms": 0.388,
+    "duration_ms": 0.312,
     "status": "degraded",
     "error_states": [
       "missing_required_document"
@@ -13,7 +13,7 @@
   },
   {
     "step_name": "form_agent",
-    "duration_ms": 0.036,
+    "duration_ms": 0.04,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [
@@ -36,7 +36,7 @@
   },
   {
     "step_name": "image_agent",
-    "duration_ms": 11.022,
+    "duration_ms": 12.945,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [
@@ -46,7 +46,7 @@
   },
   {
     "step_name": "document_agent",
-    "duration_ms": 0.002,
+    "duration_ms": 0.003,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [],
@@ -54,7 +54,7 @@
   },
   {
     "step_name": "contract_reasoner_rag",
-    "duration_ms": 2.729,
+    "duration_ms": 3.113,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [
@@ -68,7 +68,7 @@
   },
   {
     "step_name": "consistency_auditor",
-    "duration_ms": 0.035,
+    "duration_ms": 0.045,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [],
@@ -79,7 +79,7 @@
   },
   {
     "step_name": "fraud_aggregator",
-    "duration_ms": 0.023,
+    "duration_ms": 0.025,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [],
@@ -90,7 +90,7 @@
   },
   {
     "step_name": "blind_arbiter",
-    "duration_ms": 0.078,
+    "duration_ms": 0.065,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [],

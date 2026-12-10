@@ -5,19 +5,19 @@
     {
       "gate": "1. Official Starter Cases (5/5)",
       "status": "PASS",
-      "duration_s": 1.49,
+      "duration_s": 1.45,
       "detail": "5/5 official cases PASS (CLM-DEMO-001 + CLM-SYN-001..004)"
     },
     {
       "gate": "2. Full Automated Pytest Suite",
       "status": "PASS",
-      "duration_s": 8.2,
-      "detail": "26 passed, 1 warning in 6.64s"
+      "duration_s": 7.56,
+      "detail": "26 passed, 1 warning in 6.20s"
     },
     {
       "gate": "3. EvidenceStore JSON Schema Contract",
       "status": "PASS",
-      "duration_s": 0.05,
+      "duration_s": 0.04,
       "detail": "5/5 official EvidenceStores strictly match JSON Schema"
     },
     {
