@@ -261,11 +261,11 @@ def build_report(
     tech_rows = [
         ["Component", "Algorithm / Model / Library", "Deterministic vs Probabilistic"],
         ["Schemas & Validation", "Python 3.12, Pydantic v2, jsonschema, filetype", "100% Deterministic"],
-        ["Vision / Image Agent", "OpenCV/NumPy Laplacian blur gate, imagehash (pHash), EXIF, SVG structural parser, YOLO26n-seg fine-tuned on VehiDE (2.7M params, 6.27 MB)", "Deterministic quality/forensics + Neural segmentation"],
-        ["Document / PDF Agent", "PyMuPDF (fitz) PDF text & SVG rasterizer, RapidOCR optional fallback, bilingual regex extractor", "Deterministic (+ optional OCR)"],
+        ["Vision / Image Agent", "NumPy Laplacian blur gate, imagehash (pHash), EXIF, SVG parser, 2-Stage YOLO: Stage-1 COCO Vehicle Gate (5.3 MB) + Stage-2 YOLO26n-seg VehiDE (6.27 MB)", "Deterministic forensics + 2-Stage Neural"],
+        ["Document / PDF Agent", "PyMuPDF (fitz) PDF text/SVG rasterizer, offline RapidOCR (rapidocr-onnxruntime) for scanned PDFs, bilingual OCR-resilient regex extractor", "Deterministic + offline OCR"],
         ["Contract RAG", "Section-aware Markdown chunker + Okapi BM25 + char n-gram TF-IDF fused via RRF (k=60)", "Hybrid lexical + subword ranking"],
         ["Fraud Scoring", "Dual scorer: Noisy-OR S = 1 - prod(1 - w_i*c_i) vs Calibrated LogisticRegression (scikit-learn) on 8 EvidenceStore features", "Explainable rule & calibrated ML"],
-        ["Arbitration & UI/API", "Deterministic priority tree, 2-tier Citation Validator, optional LiteLLM adapter, FastAPI + 4-view WebApp (backup Streamlit UI)", "Deterministic core + optional LLM"],
+        ["Arbitration & UI/API", "Deterministic priority tree, 2-tier Citation Validator, optional LiteLLM, FastAPI (/api/extract-preview auto-fill) + 4-view Figma WebApp", "Deterministic core + optional LLM"],
     ]
     story.append(_styled_table(tech_rows, col_widths=[3.6 * cm, 8.6 * cm, 5.2 * cm]))
 
@@ -273,14 +273,14 @@ def build_report(
     story.append(Paragraph("6. Modifications Made to the Starter Project", h1))
     story.append(
         Paragraph(
-            "Starting from the documentation-only starter repository, we engineered the full modular package "
-            "<code>vericlaim/</code> (15 modules enforcing Ports &amp; Adapters), REST API &amp; custom 4-view InsurTech WebApp "
-            "(<code>api/main.py</code> + <code>web/</code>, plus backup Streamlit UI <code>ui/app.py</code>), "
-            "VehiDE-to-YOLO conversion, Kaggle GPU training &amp; real-photo smoke-test pipeline (<code>scripts/vehide_via_to_yolo.py</code>, "
-            "<code>scripts/train_vehide_kaggle.ipynb</code>, <code>scripts/vision_smoke_test.py</code>), unbiased perturbation benchmark &amp; OOD-25 edge suite "
-            "(<code>scripts/generate_cases.py</code>, <code>scripts/build_ood_suite.py</code>, <code>scripts/run_eval.py</code>), "
-            "16 automated <code>pytest</code> tests (<code>tests/</code>, including live <code>YOLO26n-seg</code> neural inference &amp; non-silent fallback tests), "
-            "and cross-platform Windows PowerShell (<code>run.ps1</code>) and Linux/macOS (<code>Makefile</code>) CPU-first runners.",
+            "Starting from the documentation-only starter repository, we engineered the modular package "
+            "<code>vericlaim/</code> (15 modules enforcing Ports &amp; Adapters), FastAPI backend + 4-view Figma-designed WebApp "
+            "(<code>api/main.py</code> + <code>web/</code>, with PDF/OCR auto-fill and live known-limits transparency), "
+            "2-Stage Vision pipeline (<code>yolo26n_coco_gate.pt</code> off-topic vehicle gate + Kaggle-trained <code>yolo26n_vehide_seg.pt</code>), "
+            "offline <code>RapidOCR</code> scanned-PDF support, unbiased benchmark &amp; OOD-25 suite "
+            "(<code>scripts/generate_cases.py</code>, <code>build_ood_suite.py</code>, <code>run_eval.py</code>), "
+            "26 automated <code>pytest</code> tests + 7-gate runner (<code>scripts/verify_all.py</code>), pinned <code>requirements-lock.txt</code>, "
+            "and cross-platform Windows (<code>run.ps1</code>) and Linux/macOS (<code>Makefile</code>) CPU-first runners.",
             body,
         )
     )
