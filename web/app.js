@@ -110,6 +110,157 @@ function verdictMeta(dec) {
   };
 }
 
+const ZONE_LABELS_FR = {
+  front_left: "avant gauche",
+  front_right: "avant droit",
+  front_bumper: "pare-chocs avant",
+  rear: "arrière",
+  windshield: "pare-brise",
+  engine: "moteur",
+  multi_zone: "plusieurs zones",
+};
+
+// "Que faire maintenant ?" — pure function: decision + EvidenceStore → 1 to 3 instructions,
+// each traced to the evidence ids / clauses (or error state) it comes from.
+// Wording never accuses the policyholder.
+function buildNextSteps(dec, store) {
+  const evidences = store.evidences || [];
+  const errors = dec.error_states || [];
+  const byId = Object.fromEntries(evidences.map((e) => [e.evidence_id, e]));
+  const known = (...ids) => ids.filter((id) => byId[id]);
+  const clauses = (...ids) =>
+    ids.filter((id) => (dec.clause_citations || []).includes(id)).map((id) => `Clause ${id}`);
+  const steps = [];
+  const add = (text, refs) => steps.push({ text, refs });
+
+  if (dec.route === "fraud_review") {
+    const signalIds = (dec.fraud_signal_details || []).flatMap((s) => s.evidence_ids);
+    add(
+      "Un gestionnaire va vérifier les pièces ; aucune action n'est requise de votre part. Aucune accusation n'est portée.",
+      [...known(...new Set(signalIds)), ...clauses("C-04")]
+    );
+    return steps;
+  }
+
+  if (dec.decision === "covered" && dec.route === "automatic") {
+    add(
+      `Le règlement de ${fmtEur(dec.eligible_amount_eur)} sera initié ; conservez la facture finale du garage.`,
+      [...known("ev-pdf-estimate-amount", "ev-policy-coverage"), ...clauses("C-01", "C-05")]
+    );
+    return steps;
+  }
+
+  if (dec.decision === "not_covered") {
+    const cited = (dec.clause_citations || []).map((id) =>
+      CLAUSE_DESCRIPTIONS[id] ? `${id} (${CLAUSE_DESCRIPTIONS[id].title})` : id
+    );
+    add(
+      cited.length
+        ? `Consultez le motif du refus : clause ${cited.join(", ")}.`
+        : "Consultez le motif du refus dans le projet de lettre ci-dessous.",
+      [...known("ev-form-incident-type", "ev-form-incident-date"), ...clauses(...(dec.clause_citations || []))]
+    );
+    add("Vous pouvez contester cette décision auprès d'un gestionnaire.", known("ev-policy-coverage"));
+    return steps;
+  }
+
+  // Human review: what the policyholder can fix, most actionable first.
+  const rawZone = [
+    ...evidences.filter((e) => e.source_type === "image").map((e) => e.attributes.zone),
+    ...(byId["ev-form-incident-type"]?.attributes.declared_zones || []),
+    ...(byId["ev-pdf-repair-zone"]?.attributes.zones || []),
+  ].find((z) => z && z !== "unknown");
+  const zone = rawZone ? ` (${ZONE_LABELS_FR[rawZone] || rawZone})` : "";
+
+  if (byId["ev-policy-not-found"]) {
+    add("Vérifiez le numéro de contrat déclaré : aucune police active n'a été trouvée.", ["ev-policy-not-found"]);
+  }
+
+  // Files received but unreadable (corrupted, wrong format, never uploaded).
+  const broken = evidences.filter((e) => e.attributes.usable === false && e.attributes.error);
+  broken.forEach((e) => {
+    const name = e.source_ref ? ` « ${e.source_ref} »` : "";
+    if (e.attributes.error === "extraction_failed") return; // covered by the "analyse échouée" step
+    add(
+      e.source_type === "image"
+        ? `Renvoyez la photo${name} au format JPG ou PNG : le fichier reçu est illisible ou absent.`
+        : `Renvoyez le document${name} au format PDF : le fichier reçu est illisible ou absent.`,
+      [e.evidence_id, ...clauses("C-03")]
+    );
+  });
+
+  const missing = byId["ev-form-missing-attachments"]?.attributes.missing_required_kinds || [];
+  const missingRefs = [...known("ev-form-missing-attachments"), ...clauses("C-03")];
+  const resent = (type) => broken.some((e) => e.source_type === type && e.attributes.error !== "extraction_failed");
+  if (missing.includes("repair_estimate_document") && !resent("pdf")) {
+    add("Joignez le devis de réparation du garage (PDF, même scanné) pour reprendre le traitement.", missingRefs);
+  }
+  if (missing.includes("police_report_document") && !resent("pdf")) {
+    add("Joignez le procès-verbal de police (PDF) pour reprendre le traitement.", missingRefs);
+  }
+  if (missing.includes("damage_image") && !resent("image")) {
+    add(`Joignez une photo nette et bien éclairée de la zone endommagée${zone}.`, missingRefs);
+  }
+
+  evidences
+    .filter((e) => ["low_quality", "no_vehicle_detected"].includes(e.attributes.quality_status))
+    .forEach((e) => {
+      add(
+        e.attributes.quality_status === "no_vehicle_detected"
+          ? `Aucun véhicule n'est reconnu sur la photo : reprenez-la en cadrant le véhicule et la zone endommagée${zone}.`
+          : `Reprenez une photo nette et bien éclairée de la zone endommagée${zone}.`,
+        [e.evidence_id, ...clauses("C-03")]
+      );
+    });
+
+  const failed = ["extraction_failed", "model_unavailable"].filter((s) => errors.includes(s));
+  if (failed.length) {
+    add("Une analyse automatique a échoué ; le dossier est transmis à un gestionnaire.", [
+      ...broken.filter((e) => e.attributes.error === "extraction_failed").map((e) => e.evidence_id),
+      ...failed.map((s) => `État ${s}`),
+    ]);
+  }
+
+  if (!steps.length && errors.includes("invalid_input")) {
+    add("Vérifiez la date du sinistre, le montant et le contrat déclarés, puis soumettez à nouveau le dossier.", [
+      ...known("ev-form-incident-date", "ev-form-estimated-amount"),
+      "État invalid_input",
+    ]);
+  }
+
+  // Nothing for the policyholder to fix (e.g. ambiguity between pieces).
+  if (!steps.length) {
+    add(
+      "Un gestionnaire va vérifier les pièces ; aucune action n'est requise de votre part. Aucune accusation n'est portée.",
+      [...(dec.evidence_ids || []).filter((id) => byId[id]?.source_type !== "contract"), ...clauses("C-03")]
+    );
+  } else if (steps.length < 3 && !failed.length) {
+    add("Un gestionnaire reprendra ensuite votre dossier. Une pièce à compléter n'est pas un indice de fraude.", clauses("C-03"));
+  }
+
+  return steps.slice(0, 3);
+}
+
+function renderNextStepsHtml(dec, store, theme) {
+  const items = buildNextSteps(dec, store)
+    .map(
+      (s) => `
+      <li>
+        <span class="next-text">${esc(s.text)}</span>
+        ${s.refs.length ? `<span class="next-ref">Source : ${s.refs.map(esc).join(" · ")}</span>` : ""}
+      </li>`
+    )
+    .join("");
+  return `
+    <section class="surface-card next-steps ${theme}" data-enter="1" aria-label="Prochaine étape">
+      <div class="card-head">
+        <h2>Que faire maintenant ?</h2>
+        <span class="card-kicker">PROCHAINE ÉTAPE</span>
+      </div>
+      <ol class="next-list">${items}</ol>
+    </section>`;
+}
+
 function fraudBandLabel(risk) {
   return (
     {
@@ -394,6 +545,8 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
           .join("")}
       </div>
     </article>
+
+    ${renderNextStepsHtml(dec, store, vm.theme)}
 
     <div class="desk-grid">
       <!-- LEFT COLUMN -->

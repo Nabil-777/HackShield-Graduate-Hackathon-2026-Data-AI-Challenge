@@ -787,6 +787,45 @@ html, body {
   color: var(--text-secondary);
 }
 
+/* === NEXT STEPS CARD === */
+.next-steps {
+  gap: 10px;
+  border-left: 3px solid var(--status-covered-fg);
+}
+.next-steps.theme-human_review { border-left-color: var(--status-review-fg); }
+.next-steps.theme-fraud_review { border-left-color: var(--status-fraud-fg); }
+.next-steps.theme-not_covered { border-left-color: var(--text-secondary); }
+
+.next-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.next-list li::marker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.next-text {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.next-ref {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
 /* === 2-COLUMN ANALYTICAL WORKSPACE === */
 .desk-grid {
   display: grid;
