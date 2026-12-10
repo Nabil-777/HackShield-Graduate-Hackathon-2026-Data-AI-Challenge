@@ -3,157 +3,259 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VeriClaim — Poste d'arbitrage sinistres auto</title>
+  <title>VeriClaim — thing squad · Poste d'arbitrage sinistres auto</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230A1628'/%3E%3Cpath d='M9 11H24V14.2H18.1V26H14.7V14.2H9V11Z' fill='%23FFFFFF'/%3E%3Cpath d='M21.2 26L27.2 16.2H30.2L24.2 26H21.2Z' fill='%23E84A2F'/%3E%3Ccircle cx='27.5' cy='11.8' r='1.8' fill='%23E84A2F'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">VC</span>
-        <div>
-          <div class="brand-name">VeriClaim</div>
-          <div class="brand-sub">Arbitrage sinistres auto explicable</div>
+  <div class="app-shell">
+    <!-- LEFT OBSIDIAN SIDEBAR RAIL (252px) -->
+    <aside class="sidebar" aria-label="Navigation principale">
+      <div class="sidebar-top">
+        <a href="#analyzer" class="brand-lockup" id="brand-home">
+          <svg class="brand-monogram" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="36" height="36" rx="8" fill="#13243E" />
+            <rect x="0.5" y="0.5" width="35" height="35" rx="7.5" stroke="#253A5E" />
+            <path d="M9 11H24V14.2H18.1V26H14.7V14.2H9V11Z" fill="#FFFFFF" />
+            <path d="M21.2 26L27.2 16.2H30.2L24.2 26H21.2Z" fill="#E84A2F" />
+            <circle cx="27.5" cy="11.8" r="1.8" fill="#E84A2F" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-wordmark">thing squad</span>
+            <span class="brand-sub">VERICLAIM · AUTO AI</span>
+          </div>
+        </a>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="nav-section">
+          <div class="nav-kicker">POSTE D'ARBITRAGE</div>
+          <nav class="nav-list" role="tablist">
+            <button class="nav-tab active" data-view="analyzer" role="tab" aria-selected="true">
+              <span class="nav-indicator" aria-hidden="true"></span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="nav-label">Analyseur de sinistres</span>
+            </button>
+
+            <button class="nav-tab" data-view="upload" role="tab" aria-selected="false">
+              <span class="nav-indicator" aria-hidden="true"></span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="nav-label">Déposer un dossier</span>
+            </button>
+
+            <button class="nav-tab" data-view="queue" role="tab" aria-selected="false">
+              <span class="nav-indicator" aria-hidden="true"></span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="nav-label">File de revue humaine</span>
+              <span id="queue-badge" class="nav-badge">0</span>
+            </button>
+
+            <button class="nav-tab" data-view="metrics" role="tab" aria-selected="false">
+              <span class="nav-indicator" aria-hidden="true"></span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="nav-label">Évaluation &amp; Métriques</span>
+            </button>
+          </nav>
         </div>
       </div>
 
-      <nav class="nav-tabs" role="tablist" aria-label="Navigation principale">
-        <button class="nav-tab active" data-view="analyzer" role="tab" aria-selected="true">
-          Analyseur de sinistres
-        </button>
-        <button class="nav-tab" data-view="upload" role="tab" aria-selected="false">
-          Déposer un dossier
-        </button>
-        <button class="nav-tab" data-view="queue" role="tab" aria-selected="false">
-          File de revue humaine <span id="queue-badge" class="nav-badge">0</span>
-        </button>
-        <button class="nav-tab" data-view="metrics" role="tab" aria-selected="false">
-          Évaluation &amp; métriques
-        </button>
-      </nav>
+      <div class="sidebar-telemetry">
+        <div class="telemetry-kicker">GARANTIES SYSTÈME</div>
+        <div class="telemetry-row">
+          <span class="t-dot t-dot-ok"></span>
+          <span>Arbitre Aveugle · Actif</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="t-dot t-dot-ok"></span>
+          <span>YOLO26n-seg · VehiDE</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="t-dot t-dot-amber"></span>
+          <span id="telemetry-scorer">Scoreur · Noisy-OR</span>
+        </div>
+        <div class="telemetry-foot">Squad thing · HackShield E2</div>
+      </div>
+    </aside>
+
+    <!-- MAIN ARCHIVAL PAPER WORKSPACE -->
+    <div class="workspace">
+      <!-- VIEW 1: ANALYZER -->
+      <section id="view-analyzer" class="view active">
+        <header class="utility-bar">
+          <div class="breadcrumb">
+            <span class="crumb-muted">Sinistres Auto</span>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-id" id="crumb-claim-id">CLM-SYN-001</span>
+            <span class="crumb-tag" id="crumb-policy-tag">POL-SYN-AUTO-001</span>
+          </div>
+
+          <div class="utility-actions">
+            <div class="scorer-switch" role="group" aria-label="Méthode de scoring fraude">
+              <button type="button" class="seg-btn active" data-scorer="noisy_or">Noisy-OR (défaut)</button>
+              <button type="button" class="seg-btn" data-scorer="calibrated_ml">ML calibré</button>
+            </div>
+
+            <button type="button" class="btn-outline" id="btn-toggle-stress" aria-expanded="false">
+              <span>Simuler une panne</span>
+              <span class="stress-count" id="stress-count" hidden>0</span>
+            </button>
+
+            <button type="button" class="btn-obsidian" id="btn-export-json">
+              Exporter Décision JSON
+            </button>
+          </div>
+        </header>
+
+        <div class="workspace-body">
+          <!-- Collapsible Stress-Test Bar -->
+          <div class="stress-drawer" id="stress-drawer" hidden>
+            <div class="stress-drawer-head">
+              <span class="mono-kicker">INJECTION DE PANNES &amp; CONTRÔLE ANTI-HALLUCINATION EN DIRECT</span>
+              <button type="button" id="btn-reset-pert" class="link-reset" hidden>Réinitialiser tout</button>
+            </div>
+            <div class="stress-chips">
+              <label class="toggle-chip">
+                <input type="checkbox" id="pert-drop-doc" />
+                <span>Supprimer le devis (Clause C-03)</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="pert-corrupt-pdf" />
+                <span>Injecter un PDF corrompu</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="pert-blur-img" />
+                <span>Injecter une photo floue (Laplacien)</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="pert-hallucinate" />
+                <span>Simuler une citation IA inventée (ev-invented-999)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Compact 5-Case Dossier Switcher Strip -->
+          <div id="case-selector-grid" class="dossier-strip" aria-label="Sélectionner un dossier officiel"></div>
+
+          <!-- Dynamic Analysis Root -->
+          <div id="analyzer-output" class="analysis-root"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CUSTOM UPLOAD -->
+      <section id="view-upload" class="view">
+        <header class="utility-bar utility-bar-tall">
+          <div class="header-editorial">
+            <h1>Tester votre propre dossier sinistre</h1>
+            <p class="header-sub">Renseignez la déclaration et joignez une photo véhicule (PNG, JPG, SVG — segmentée par YOLO26n-seg VehiDE) et un devis (PDF ou TXT).</p>
+          </div>
+        </header>
+
+        <div class="workspace-body">
+          <div class="surface-card upload-card">
+            <form id="upload-form" class="upload-form">
+              <div class="form-grid">
+                <label class="field">
+                  <span class="field-label">NUMÉRO DE DOSSIER</span>
+                  <input type="text" name="claim_id" value="CLM-TEST-001" required />
+                </label>
+                <label class="field">
+                  <span class="field-label">CONTRAT D'ASSURANCE</span>
+                  <select name="policy_id">
+                    <option value="POL-SYN-AUTO-001">POL-SYN-AUTO-001 — Auto Premium (Collision, franchise 300 €)</option>
+                    <option value="POL-SYN-AUTO-002">POL-SYN-AUTO-002 — Auto Premium (Collision, franchise 500 €)</option>
+                    <option value="POL-SYN-AUTO-003">POL-SYN-AUTO-003 — Auto Standard (Collision, franchise 750 €)</option>
+                    <option value="POL-SYN-AUTO-004">POL-SYN-AUTO-004 — Auto Basic (Responsabilité civile seule)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-label">DATE DE L'INCIDENT</span>
+                  <input type="date" name="incident_date" value="2026-11-17" required />
+                </label>
+                <label class="field">
+                  <span class="field-label">TYPE D'ÉVÉNEMENT</span>
+                  <select name="incident_type">
+                    <option value="collision">Collision / Accident</option>
+                    <option value="mechanical_failure">Panne mécanique (hors collision)</option>
+                    <option value="glass">Bris de glace</option>
+                    <option value="theft">Vol</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-label">MONTANT ESTIMÉ DÉCLARÉ (€)</span>
+                  <input type="number" name="estimated_amount_eur" value="1850" min="1" step="10" required />
+                </label>
+              </div>
+
+              <label class="field">
+                <span class="field-label">DESCRIPTION DE L'ACCIDENT (FRANÇAIS OU ANGLAIS)</span>
+                <textarea name="description" rows="2" required>Choc latéral gauche sur la portière avant gauche lors d'une manœuvre de stationnement.</textarea>
+              </label>
+
+              <div id="dropzone" class="dropzone">
+                <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt" />
+                <div class="dropzone-title">Glissez vos photos véhicule et devis ici, ou cliquez pour parcourir</div>
+                <div class="dropzone-hint">Formats vérifiés par magic bytes : PNG, JPG, SVG (photos) et PDF, TXT (devis garage)</div>
+                <div id="file-list" class="file-pills"></div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-obsidian btn-lg" id="btn-submit-upload">Analyser ce dossier</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="upload-output" class="analysis-root"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: HUMAN REVIEW QUEUE -->
+      <section id="view-queue" class="view">
+        <header class="utility-bar utility-bar-tall">
+          <div class="header-editorial">
+            <h1>File de revue humaine &amp; enquête fraude</h1>
+            <p class="header-sub">Aucun dossier ambigu ou suspect n'est rejeté automatiquement (Clauses C-03 &amp; C-04). Un gestionnaire arbitre ici les preuves signalées.</p>
+          </div>
+          <div class="utility-actions">
+            <span class="status-badge badge-fraud"><span class="b-dot"></span>HUMAN-IN-THE-LOOP OBLIGATOIRE</span>
+          </div>
+        </header>
+
+        <div class="workspace-body">
+          <div id="queue-list" class="queue-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: METRICS & EVALUATION -->
+      <section id="view-metrics" class="view">
+        <header class="utility-bar utility-bar-tall">
+          <div class="header-editorial">
+            <h1>Évaluation scientifique &amp; Benchmarking</h1>
+            <p class="header-sub">Mesures gelées sur VeriClaim-400 (défaut livré Noisy-OR), suite adversariale OOD-25 et validation VehiDE (2 322 photos réelles).</p>
+          </div>
+          <div class="utility-actions">
+            <a href="/api/report-pdf" class="btn-obsidian" download="VeriClaim_HackShield_E2_Report.pdf">
+              Télécharger Rapport PDF (5p)
+            </a>
+          </div>
+        </header>
+
+        <div class="workspace-body">
+          <div id="metrics-root"></div>
+        </div>
+      </section>
     </div>
-  </header>
-
-  <main class="container">
-    <!-- VIEW 1: ANALYZER -->
-    <section id="view-analyzer" class="view active">
-      <div class="selector-panel">
-        <div class="selector-header">
-          <div>
-            <h1>Choisissez un dossier sinistre à examiner</h1>
-            <p class="subtitle">Cliquez sur un cas ci-dessous pour voir les pièces du client, le raisonnement de l'IA et les preuves citées.</p>
-          </div>
-          <div class="scorer-switch" role="group" aria-label="Méthode de scoring fraude">
-            <button class="seg-btn active" data-scorer="noisy_or">Règles Noisy-OR (défaut)</button>
-            <button class="seg-btn" data-scorer="calibrated_ml">ML calibré (expérimental)</button>
-          </div>
-        </div>
-
-        <div id="case-selector-grid" class="case-grid"></div>
-
-        <div class="stress-bar">
-          <span class="stress-label">Simuler une panne ou une anomalie en direct :</span>
-          <label class="toggle-chip">
-            <input type="checkbox" id="pert-drop-doc" />
-            <span>Supprimer le devis</span>
-          </label>
-          <label class="toggle-chip">
-            <input type="checkbox" id="pert-corrupt-pdf" />
-            <span>Injecter un PDF corrompu</span>
-          </label>
-          <label class="toggle-chip">
-            <input type="checkbox" id="pert-blur-img" />
-            <span>Injecter une photo floue</span>
-          </label>
-          <label class="toggle-chip">
-            <input type="checkbox" id="pert-hallucinate" />
-            <span>Simuler une citation IA inventée</span>
-          </label>
-          <button id="btn-reset-pert" class="link-reset" hidden>Réinitialiser</button>
-        </div>
-      </div>
-
-      <div id="analyzer-output" class="analysis-root"></div>
-    </section>
-
-    <!-- VIEW 2: CUSTOM UPLOAD -->
-    <section id="view-upload" class="view">
-      <div class="panel upload-panel">
-        <h1>Tester votre propre dossier sinistre</h1>
-        <p class="subtitle">Renseignez la déclaration et joignez une photo de véhicule (PNG, JPG ou SVG) et un devis (PDF ou TXT). VeriClaim l'analyse instantanément.</p>
-
-        <form id="upload-form" class="upload-form">
-          <div class="form-grid">
-            <label class="field">
-              <span>Numéro de dossier</span>
-              <input type="text" name="claim_id" value="CLM-TEST-001" required />
-            </label>
-            <label class="field">
-              <span>Contrat d'assurance</span>
-              <select name="policy_id">
-                <option value="POL-SYN-AUTO-001">POL-SYN-AUTO-001 — Auto Premium (Collision, franchise 300 €)</option>
-                <option value="POL-SYN-AUTO-002">POL-SYN-AUTO-002 — Auto Premium (Collision, franchise 500 €)</option>
-                <option value="POL-SYN-AUTO-003">POL-SYN-AUTO-003 — Auto Standard (Collision, franchise 750 €)</option>
-                <option value="POL-SYN-AUTO-004">POL-SYN-AUTO-004 — Auto Basic (Responsabilité civile seule)</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Date de l'incident</span>
-              <input type="date" name="incident_date" value="2026-11-17" required />
-            </label>
-            <label class="field">
-              <span>Type d'événement</span>
-              <select name="incident_type">
-                <option value="collision">Collision / Accident</option>
-                <option value="mechanical_failure">Panne mécanique (hors collision)</option>
-                <option value="glass">Bris de glace</option>
-                <option value="theft">Vol</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Montant estimé par le client (€)</span>
-              <input type="number" name="estimated_amount_eur" value="1850" min="1" step="10" required />
-            </label>
-          </div>
-
-          <label class="field">
-            <span>Description de l'accident (français ou anglais)</span>
-            <textarea name="description" rows="2" required>Choc latéral gauche sur la portière avant gauche lors d'une manœuvre de stationnement.</textarea>
-          </label>
-
-          <div id="dropzone" class="dropzone">
-            <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt" />
-            <div class="dropzone-title">Glissez vos photos et devis ici, ou cliquez pour parcourir</div>
-            <div class="dropzone-hint">Formats acceptés : PNG, JPG, SVG (photos) et PDF, TXT (devis de réparation)</div>
-            <div id="file-list" class="file-pills"></div>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn-primary" id="btn-submit-upload">Analyser ce dossier</button>
-          </div>
-        </form>
-      </div>
-
-      <div id="upload-output" class="analysis-root"></div>
-    </section>
-
-    <!-- VIEW 3: HUMAN REVIEW QUEUE -->
-    <section id="view-queue" class="view">
-      <div class="panel">
-        <h1>File de revue humaine &amp; enquête fraude</h1>
-        <p class="subtitle">Aucun dossier ambigu ou suspect n'est rejeté automatiquement. Un gestionnaire examine ici les preuves signalées par VeriClaim avant toute décision.</p>
-        <div id="queue-list" class="queue-list"></div>
-      </div>
-    </section>
-
-    <!-- VIEW 4: METRICS & EVALUATION -->
-    <section id="view-metrics" class="view">
-      <div id="metrics-root"></div>
-    </section>
-  </main>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 

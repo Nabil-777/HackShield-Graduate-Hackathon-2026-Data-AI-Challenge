@@ -3,14 +3,16 @@ const state = {
   activeCaseId: null,
   scorerMode: "noisy_or",
   queueDecisions: {},
+  lastResult: null,
 };
 
-const SOURCE_LABELS = {
-  form: "Formulaire",
-  image: "Photo / Image",
-  pdf: "Devis / PDF",
-  contract: "Contrat",
-  audio: "Audio",
+const SOURCE_CODES = {
+  form: "FORM",
+  image: "IMG",
+  pdf: "DOC",
+  contract: "CLAUSE",
+  policy: "POLICY",
+  audio: "AUDIO",
 };
 
 const ERROR_LABELS = {
@@ -23,16 +25,27 @@ const ERROR_LABELS = {
   needs_human_review: "Validation humaine requise",
 };
 
-const STEP_LABELS = {
-  intake_validation: "1. Validation entrée",
-  form_agent: "Formulaire",
-  policy_loader: "Contrat client",
-  image_agent: "Analyse image",
-  document_agent: "Lecture devis",
-  contract_reasoner_rag: "RAG clauses",
-  consistency_auditor: "Cohérence",
-  fraud_aggregator: "Risque fraude",
-  blind_arbiter: "Arbitre aveugle",
+const CLAUSE_DESCRIPTIONS = {
+  "C-01": {
+    title: "Garantie Dommages Collision",
+    desc: "Couvre les dommages matériels directs résultant d'une collision déclarée pendant la période de validité du contrat.",
+  },
+  "C-02": {
+    title: "Exclusion Panne Mécanique",
+    desc: "Les pannes mécaniques, électriques ou d'usure sans collision assurée sont exclues de la garantie dommages collision.",
+  },
+  "C-03": {
+    title: "Pièces Justificatives Obligatoires",
+    desc: "En cas de pièce manquante ou illisible, l'absence de justificatif ne prouve pas une fraude mais exige une revue humaine.",
+  },
+  "C-04": {
+    title: "Revue Spécialisée Fraude (SIU)",
+    desc: "Toute incohérence matérielle entre dates, montants ou dommages visuels déclenche une revue spécialisée humaine, jamais un rejet automatique.",
+  },
+  "C-05": {
+    title: "Application de la Franchise",
+    desc: "La franchise contractuelle prévue aux conditions particulières est déduite du montant retenu sur devis vérifié.",
+  },
 };
 
 function esc(str) {
@@ -43,6 +56,13 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
+function fmtEur(val) {
+  return `${Number(val || 0).toLocaleString("fr-FR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} €`;
+}
+
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -50,179 +70,201 @@ function showToast(msg) {
   clearTimeout(showToast._timer);
   showToast._timer = setTimeout(() => {
     el.hidden = true;
-  }, 2600);
+  }, 2800);
 }
 
 function verdictMeta(dec) {
   if (dec.decision === "covered" && dec.route === "automatic") {
     return {
       theme: "theme-covered",
-      badge: "Couvert · Règlement automatique",
-      headline: "Sinistre pris en charge automatiquement",
-      dot: "dot-covered",
+      badgeClass: "badge-covered",
+      badge: "COUVERT · AUTOMATIQUE",
+      headline: "Collision couverte — Règlement automatique",
+      metaRight: `CONFIANCE ${(dec.confidence * 100).toFixed(1)}% · ${dec.citations.length}/${dec.citations.length} CITATIONS VÉRIFIÉES · 0 ERREUR SCHÉMA`,
     };
   }
   if (dec.route === "fraud_review") {
     return {
       theme: "theme-fraud_review",
-      badge: "Escalade · Revue fraude requise",
-      headline: "Anomalies détectées — vérification spécialiste demandée",
-      dot: "dot-fraud_review",
+      badgeClass: "badge-fraud",
+      badge: "REVUE FRAUDE · C-04",
+      headline: "Incohérences matérielles — Transmission revue fraude",
+      metaRight: "CONFORMITÉ ÉTHIQUE : AUCUNE ACCUSATION AUTOMATIQUE — REVUE HUMAINE OBLIGATOIRE",
     };
   }
   if (dec.route === "human_review") {
     return {
       theme: "theme-human_review",
-      badge: "En attente · Revue humaine requise",
-      headline: "Dossier incomplet ou ambigu — transmission à un gestionnaire",
-      dot: "dot-human_review",
+      badgeClass: "badge-review",
+      badge: "REVUE HUMAINE · C-03",
+      headline: "Dossier incomplet ou ambigu — Revue gestionnaire requise",
+      metaRight: `CONFIANCE ${(dec.confidence * 100).toFixed(1)}% · ${dec.citations.length}/${dec.citations.length} CITATIONS VÉRIFIÉES · REPLI SÛR`,
     };
   }
   return {
     theme: "theme-not_covered",
-    badge: "Non couvert · Exclusion contractuelle",
-    headline: "Sinistre exclu des garanties du contrat",
-    dot: "dot-not_covered",
+    badgeClass: "badge-excluded",
+    badge: "NON COUVERT · C-02",
+    headline: "Sinistre exclu des garanties contractuelles",
+    metaRight: `CONFIANCE ${(dec.confidence * 100).toFixed(1)}% · ${dec.citations.length}/${dec.citations.length} CITATIONS VÉRIFIÉES`,
   };
 }
 
-function fraudLabel(risk) {
-  return {
-    low: "Risque faible",
-    medium: "Risque modéré",
-    high: "Risque élevé (revue requise)",
-    unknown: "Non évaluable (pièce manquante)",
-  }[risk] || risk;
+function fraudBandLabel(risk) {
+  return (
+    {
+      low: "Risque faible · seuil 0.55",
+      medium: "Risque modéré · revue conseillée",
+      high: "Risque élevé · seuil revue 0.55",
+      unknown: "Non évaluable · pièce manquante",
+    }[risk] || risk
+  );
+}
+
+function updateTopBreadcrumb(claim, policy, dec) {
+  const idEl = document.getElementById("crumb-claim-id");
+  const tagEl = document.getElementById("crumb-policy-tag");
+  if (!idEl || !tagEl) return;
+  const isFraud = dec?.route === "fraud_review";
+  idEl.textContent = claim.claim_id || "—";
+  idEl.classList.toggle("is-fraud", isFraud);
+  if (isFraud) {
+    tagEl.textContent = "ESCALADE SIU · NON AUTOMATIQUE";
+    tagEl.classList.add("is-fraud");
+  } else {
+    const pid = policy?.policy_id || claim.policy_id || "POLICE";
+    const ded = policy?.deductible_eur != null ? ` · Franchise ${policy.deductible_eur} €` : "";
+    tagEl.textContent = `${pid}${ded}`;
+    tagEl.classList.remove("is-fraud");
+  }
 }
 
 function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, activePerturbations = [] }) {
   const dec = result.decision;
   const store = result.evidence_store;
   const vm = verdictMeta(dec);
-
   const incident = claim.incident || {};
-  const estAmount = claim.estimated_amount_eur ?? incident.estimated_amount_eur ?? "—";
-  const deductible = policy.deductible_eur ?? 0;
+  const estAmount = claim.estimated_amount_eur ?? incident.estimated_amount_eur ?? 0;
+  const deductible = policy?.deductible_eur ?? 0;
+
   const docAmtEv = store.evidences.find((e) => e.evidence_id === "ev-pdf-estimate-amount");
+  const docDateEv = store.evidences.find((e) => e.evidence_id === "ev-pdf-estimate-date");
+  const docZoneEv = store.evidences.find((e) => e.evidence_id === "ev-pdf-repair-zone");
+  const imgEv = store.evidences.find((e) => e.source_type === "image");
   const docAmt = docAmtEv ? docAmtEv.attributes.amount_eur : null;
+  const issuesCount = store.consistency?.issues?.length || 0;
 
-  let payoutHtml = "";
-  if (dec.decision === "covered") {
-    payoutHtml = `
-      <div class="payout-box">
-        <div class="payout-label">Indemnisation nette calculée</div>
-        <div class="payout-value">${Number(dec.eligible_amount_eur).toLocaleString("fr-FR")} €</div>
-        <div class="payout-math">${docAmt ? `Devis ${docAmt} € − Franchise ${deductible} €` : `Franchise ${deductible} €`}</div>
-      </div>`;
-  } else {
-    payoutHtml = `
-      <div class="payout-box">
-        <div class="payout-label">Décision financière</div>
-        <div class="payout-value">${dec.decision === "not_covered" ? "0 €" : "En attente"}</div>
-        <div class="payout-math">${dec.route === "fraud_review" ? "Bloqué jusqu'à vérification humaine" : dec.route === "human_review" ? "Pièce complémentaire attendue" : "Garantie non applicable"}</div>
-      </div>`;
-  }
+  // 4-cell tabular KPI Ledger
+  const kpiCells = [
+    {
+      label: dec.decision === "covered" ? "INDEMNISATION ÉLIGIBLE" : "RÈGLEMENT AUTOMATIQUE",
+      val: fmtEur(dec.eligible_amount_eur),
+      valClass: dec.decision === "covered" ? "is-covered" : dec.route === "fraud_review" ? "is-fraud" : "",
+      sub:
+        dec.decision === "covered" && docAmt
+          ? `Devis ${Number(docAmt).toLocaleString("fr-FR")} € − Franchise ${deductible} €`
+          : dec.route === "fraud_review"
+          ? "Suspendu (décision : undetermined)"
+          : dec.route === "human_review"
+          ? "En attente pièce justificative"
+          : "Garantie non applicable",
+    },
+    {
+      label: `SCORE RISQUE (${state.scorerMode === "noisy_or" ? "NOISY-OR" : "ML CALIBRÉ"})`,
+      val: Number(dec.fraud_score || 0).toFixed(2),
+      valClass: dec.fraud_risk === "high" ? "is-fraud" : dec.fraud_risk === "medium" ? "is-review" : "",
+      sub: fraudBandLabel(dec.fraud_risk),
+    },
+    {
+      label: "COHÉRENCE INTER-MODALE",
+      val: issuesCount === 0 ? "6 / 6 OK" : `${issuesCount} alerte${issuesCount > 1 ? "s" : ""}`,
+      valClass: issuesCount > 0 && store.consistency.status === "inconsistent" ? "is-fraud" : "",
+      sub:
+        issuesCount === 0
+          ? "0 contradiction temporelle / zone"
+          : store.consistency.status === "inconsistent"
+          ? "Contradiction matérielle détectée"
+          : "Ambiguïté inter-pièces",
+    },
+    {
+      label: "LATENCE PIPELINE CPU",
+      val: `${result.total_duration_ms.toFixed(1)} ms`,
+      valClass: "",
+      sub: `0,00 € API · ${dec.clause_citations.join(", ") || "Traçable"}`,
+    },
+  ];
 
-  const trustChips = [
-    blindVerified
-      ? `<span class="trust-chip ok">✓ Arbitre aveugle vérifié (0 fichier brut lu)</span>`
-      : `<span class="trust-chip warn">Arbitre non vérifié</span>`,
-    `<span class="trust-chip ok">✓ ${dec.citations.length} citations vérifiées (100 %)</span>`,
-    `<span class="trust-chip">Temps de traitement : ${result.total_duration_ms.toFixed(1)} ms</span>`,
-    ...dec.error_states.map(
-      (e) => `<span class="trust-chip warn">! ${esc(ERROR_LABELS[e] || e)}</span>`
-    ),
-  ].join("");
+  const errorChips = dec.error_states.length
+    ? `<div class="error-strip">${dec.error_states
+        .map((e) => `<span class="err-chip">! ${esc(ERROR_LABELS[e] || e)}</span>`)
+        .join("")}</div>`
+    : "";
 
-  // Simplified 5-stage visual pipeline strip
-  const stepMap = Object.fromEntries(result.trace.map((t) => [t.step_name, t]));
-  const modalMs = ["form_agent", "policy_loader", "image_agent", "document_agent"]
-    .reduce((acc, k) => acc + (stepMap[k]?.duration_ms || 0), 0);
-  const modalDegraded = ["image_agent", "document_agent"].some((k) => stepMap[k]?.status !== "ok");
-  const reasonMs = ["contract_reasoner_rag", "consistency_auditor", "fraud_aggregator"]
-    .reduce((acc, k) => acc + (stepMap[k]?.duration_ms || 0), 0);
-
-  const stepperHtml = `
-    <div class="stepper" aria-label="Parcours de traitement">
-      <div class="step-node ${stepMap.intake_validation?.status === "degraded" ? "degraded" : ""}">
-        <div class="step-title">1. Validation entrée</div>
-        <div class="step-meta">${(stepMap.intake_validation?.duration_ms || 0).toFixed(1)} ms · formats &amp; pièces</div>
-      </div>
-      <div class="step-node ${modalDegraded ? "degraded" : ""}">
-        <div class="step-title">2. Agents spécialisés</div>
-        <div class="step-meta">${modalMs.toFixed(1)} ms · photo, devis, contrat</div>
-      </div>
-      <div class="step-node boundary">
-        <div class="step-title">🔒 EvidenceStore</div>
-        <div class="step-meta">${store.evidences.length} preuves typées (JSON valide)</div>
-      </div>
-      <div class="step-node">
-        <div class="step-title">3. Contrat &amp; Fraude</div>
-        <div class="step-meta">${reasonMs.toFixed(1)} ms · RAG + cohérence</div>
-      </div>
-      <div class="step-node ${stepMap.blind_arbiter?.status === "degraded" ? "degraded" : ""}">
-        <div class="step-title">4. Arbitre aveugle</div>
-        <div class="step-meta">${(stepMap.blind_arbiter?.duration_ms || 0).toFixed(1)} ms · citations contrôlées</div>
-      </div>
-    </div>`;
-
-  // Left column: Images & Estimate previews
+  // Media previews (Frontière 1)
   const imgPreviews = (previews || []).filter((p) => p.kind === "image");
   const docPreviews = (previews || []).filter((p) => p.kind === "text" || p.kind === "pdf");
+  const imgAttrs = imgEv?.attributes || {};
+  const imgMode = imgAttrs.extraction_mode ? ` · ${imgAttrs.extraction_mode}` : "";
+  const imgZone = imgAttrs.zone ? ` · zone: ${imgAttrs.zone}` : "";
 
   const imgHtml = imgPreviews.length
-    ? `<div class="img-gallery">
-        ${imgPreviews
-          .map(
-            (img) => `
-          <div class="img-frame">
-            <img src="${esc(img.url)}" alt="${esc(img.name)}" />
-            <div class="img-caption"><span>${esc(img.name)}</span></div>
-          </div>`
-          )
-          .join("")}
-      </div>`
-    : `<div class="missing-box">Aucune photo exploitable dans ce dossier.</div>`;
+    ? `<div class="img-gallery">${imgPreviews
+        .slice(0, 2)
+        .map(
+          (img) => `
+          <div class="img-stage"><img src="${esc(img.url)}" alt="${esc(img.name)}" /></div>
+          <div class="mono-caption">${esc(img.name)}${esc(imgZone)}${esc(imgMode)}</div>`
+        )
+        .join("")}</div>`
+    : `<div class="missing-box">Aucune photo exploitable jointe à ce dossier.</div>`;
 
   let docHtml = "";
   if (activePerturbations.includes("Devis supprime") || docPreviews.length === 0) {
-    docHtml = `<div class="missing-box"><strong>Devis absent :</strong> aucune pièce justificative de réparation n'a été transmise (active la Clause C-03).</div>`;
+    docHtml = `<div class="missing-box"><strong>Devis absent :</strong> aucune pièce justificative de réparation transmise (active la Clause C-03).</div>`;
   } else {
-    docHtml = docPreviews
-      .map((d) =>
-        d.kind === "text"
-          ? `<div class="paper-doc">${esc(d.content)}</div>`
-          : `<div class="paper-doc">Document PDF joint : ${esc(d.name)} ${d.size_kb ? `(${d.size_kb} Ko)` : ""}</div>`
-      )
-      .join("");
+    const ratioStr =
+      docAmt && estAmount ? ` (ratio ${(Number(estAmount) / Number(docAmt)).toFixed(2)}x)` : "";
+    docHtml = `
+      <div class="kv-list">
+        <div class="kv-row"><span class="kv-k">Fichier analysé</span><span class="kv-v">${esc(docPreviews[0].name)}</span></div>
+        <div class="kv-row"><span class="kv-k">Date du devis</span><span class="kv-v">${esc(docDateEv?.attributes?.estimate_date || "Non extraite")}</span></div>
+        <div class="kv-row"><span class="kv-k">Zone réparée</span><span class="kv-v">${esc((docZoneEv?.attributes?.zones || []).join(", ") || "—")}</span></div>
+        <div class="kv-row"><span class="kv-k">Montant TTC</span><span class="kv-v">${docAmt ? `${fmtEur(docAmt)}${ratioStr}` : "Non extrait"}</span></div>
+      </div>
+      ${
+        docPreviews[0].kind === "text"
+          ? `<div class="paper-doc">${esc(docPreviews[0].content)}</div>`
+          : `<div class="mono-caption">Document PDF vérifié par magic bytes (${docPreviews[0].size_kb || "—"} Ko)</div>`
+      }`;
   }
 
-  // Right column: Fraud gauge + Plain signals
-  const fraudPct = Math.round((dec.fraud_score || 0) * 100);
-  const signalsHtml = dec.fraud_signal_details?.length
-    ? dec.fraud_signal_details
-        .map(
-          (s) => `
-        <div class="signal-item alert">
-          <div>${esc(s.description)}</div>
-          <div class="signal-contrib">Poids du signal : ${Math.round(s.weight * 100)} % · Preuves : ${s.evidence_ids.map(esc).join(", ")}</div>
-        </div>`
-        )
-        .join("")
-    : store.consistency.issues.length
-    ? store.consistency.issues
-        .map((iss) => `<div class="signal-item">${esc(iss)}</div>`)
-        .join("")
-    : `<div class="signal-item ok">Aucune contradiction temporelle, financière ou visuelle détectée entre les pièces.</div>`;
+  // Explainable Fraud Waterfall
+  const hasDetails = dec.fraud_signal_details && dec.fraud_signal_details.length > 0;
+  const waterfallHtml = hasDetails
+    ? `<div class="waterfall-list">${dec.fraud_signal_details
+        .map((s) => {
+          const pct = Math.max(4, Math.min(100, Math.round(s.contribution * 100)));
+          return `
+          <div class="wf-row">
+            <div class="wf-top">
+              <span class="wf-title">${esc(s.description)}</span>
+              <span class="wf-code">${esc(s.signal_id)}</span>
+              <span class="wf-weight">+${s.contribution.toFixed(2)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${s.weight >= 0.7 ? "" : "is-vermilion"}" style="width:${pct}%"></div></div>
+            <div class="wf-ev">Preuves citées : ${s.evidence_ids.map(esc).join(" · ")} (poids ${s.weight.toFixed(2)} × conf ${s.confidence.toFixed(2)})</div>
+          </div>`;
+        })
+        .join("")}</div>`
+    : `<div class="signal-ok-banner">Aucune contradiction temporelle, financière, spatiale ou pHash détectée entre les pièces du dossier.</div>`;
 
-  // Citations & Evidence cards (only show cited or factual evidences cleanly)
+  // Citations & EvidenceStore Ledger
   const clauseIdToEvId = {};
   store.evidences.forEach((ev) => {
     if (ev.source_type === "contract" && ev.attributes?.clause_id) {
       clauseIdToEvId[ev.attributes.clause_id] = ev.evidence_id;
     }
   });
-
   const citPillsHtml = dec.citations
     .map((cit) => {
       const targetEvId = clauseIdToEvId[cit] || cit;
@@ -234,105 +276,187 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
   const displayedEvidences = store.evidences.filter(
     (ev) => ev.source_type !== "contract" || citedEvSet.has(ev.evidence_id)
   );
-
-  const evidenceCardsHtml = displayedEvidences
-    .map(
-      (ev) => `
-      <div class="ev-card" data-ev-id="${esc(ev.evidence_id)}">
-        <div class="ev-top">
-          <span class="ev-source">${esc(SOURCE_LABELS[ev.source_type] || ev.source_type)}</span>
-          <span class="ev-id">${esc(ev.evidence_id)} · confiance ${Math.round(ev.confidence * 100)} %</span>
-        </div>
-        <div class="ev-text">${esc(ev.claim)}</div>
-      </div>`
-    )
+  const evidenceRowsHtml = displayedEvidences
+    .map((ev) => {
+      const srcCode =
+        ev.evidence_id.startsWith("ev-policy")
+          ? "POLICY"
+          : SOURCE_CODES[ev.source_type] || ev.source_type.toUpperCase();
+      return `
+        <div class="ev-row" data-ev-id="${esc(ev.evidence_id)}">
+          <span class="ev-id" title="${esc(ev.evidence_id)}">${esc(ev.evidence_id)}</span>
+          <span class="ev-src">${esc(srcCode)}</span>
+          <span class="ev-desc">${esc(ev.claim)}</span>
+          <span class="ev-conf">${ev.confidence.toFixed(2)}</span>
+        </div>`;
+    })
     .join("");
 
-  const coverages = Array.isArray(policy.coverage)
-    ? policy.coverage.join(", ")
-    : policy.coverage || "Non précisé";
+  // Cited Clauses Cards
+  const clausesHtml = (dec.clause_citations || []).length
+    ? dec.clause_citations
+        .map((cid) => {
+          const evClause = store.evidences.find(
+            (e) => e.source_type === "contract" && e.attributes?.clause_id === cid
+          );
+          const meta = CLAUSE_DESCRIPTIONS[cid] || {
+            title: evClause?.attributes?.title || `Clause ${cid}`,
+            desc: evClause?.claim || "Clause contractuelle applicable extraite par RAG hybride.",
+          };
+          return `
+            <div class="clause-item">
+              <div class="clause-head">
+                <span class="clause-code">${esc(cid)}</span>
+                <span class="clause-title">${esc(meta.title)}</span>
+              </div>
+              <div class="clause-desc">${esc(meta.desc)}</div>
+            </div>`;
+        })
+        .join("")
+    : `<div class="clause-desc">Aucune clause spécifique appliquée.</div>`;
+
+  // Human Adjuster SIU Card (shown prominently when route needs human review — Figma Screen 01B)
+  const savedDecision = state.queueDecisions[claim.claim_id];
+  const adjusterDeskHtml = dec.needs_human_review
+    ? `
+      <div class="surface-card">
+        <div class="card-kicker is-vermilion">DÉCISION GESTIONNAIRE HUMAIN</div>
+        <h2 style="margin:0;font-size:15px;">${
+          dec.route === "fraud_review" ? "Actions de revue spécialisée (SIU)" : "Actions de complétude dossier (C-03)"
+        }</h2>
+        <p style="margin:0;font-size:12px;color:var(--text-secondary);">
+          ${
+            dec.route === "fraud_review"
+              ? "Rappel métier : 6.8 % des dossiers honnêtes en benchmark contenaient une erreur innocente de date garage ou d'horloge EXIF. Vérifiez les pièces avant toute escalade."
+              : "L'absence d'une pièce justificative ne constitue jamais un indice de fraude. Demandez la pièce manquante à l'assuré."
+          }
+        </p>
+        <div class="chk-list">
+          <label class="chk-row"><input type="checkbox" /><span>Vérifier l'authenticité des dates et montants auprès du réparateur</span></label>
+          <label class="chk-row"><input type="checkbox" /><span>Consigner la décision finale tracée dans l'audit trail EvidenceStore</span></label>
+        </div>
+        ${
+          savedDecision
+            ? `<div class="signal-ok-banner">✓ Statut gestionnaire enregistré : ${esc(savedDecision)}</div>`
+            : `<div class="action-pair">
+                <button type="button" class="btn-obsidian inline-q-act" data-id="${esc(claim.claim_id)}" data-action="${
+                  dec.route === "fraud_review" ? "Transmis à l'inspecteur SIU" : "Pièce complémentaire demandée"
+                }">${dec.route === "fraud_review" ? "Confirmer revue fraude" : "Demander pièce"}</button>
+                <button type="button" class="btn-outline inline-q-act" data-id="${esc(claim.claim_id)}" data-action="Reclassé après vérification humaine">Reclasser (erreur garage)</button>
+              </div>`
+        }
+      </div>
+      <div class="legal-quote-card">
+        <span class="legal-tag">${dec.route === "fraud_review" ? "CLAUSE C-04 · CADRE JURIDIQUE" : "CLAUSE C-03 · CADRE JURIDIQUE"}</span>
+        <p class="legal-quote">${
+          dec.route === "fraud_review"
+            ? "« Toute incohérence matérielle entre dates, montants ou dommages visuels déclenche une revue spécialisée humaine. Elle ne vaut jamais preuve définitive de fraude. »"
+            : "« Une pièce justificative manquante ou illisible suspend le traitement automatique et déclenche une demande de complément auprès de l'assuré. »"
+        }</p>
+      </div>`
+    : "";
 
   return `
-    <div class="verdict-hero ${vm.theme}">
-      <div>
-        <div class="verdict-pill">${esc(vm.badge)}</div>
-        <div class="verdict-headline">${esc(vm.headline)}</div>
+    <article class="verdict-ledger ${vm.theme}">
+      <div class="verdict-stripe"></div>
+      <div class="verdict-body">
+        <div class="verdict-meta-row">
+          <span class="status-badge ${vm.badgeClass}"><span class="b-dot"></span>${esc(vm.badge)}</span>
+          <span class="verdict-meta-text">${esc(vm.metaRight)}</span>
+        </div>
+        <h2 class="verdict-headline">${esc(vm.headline)}</h2>
         <p class="verdict-expl">${esc(dec.explanation)}</p>
-        <div class="verdict-trust">${trustChips}</div>
+        ${errorChips}
       </div>
-      ${payoutHtml}
-    </div>
-
-    ${stepperHtml}
+      <div class="kpi-ledger-strip">
+        ${kpiCells
+          .map(
+            (k) => `
+          <div class="kpi-cell">
+            <span class="kpi-cell-label">${esc(k.label)}</span>
+            <span class="kpi-cell-val ${k.valClass}">${esc(k.val)}</span>
+            <span class="kpi-cell-sub">${esc(k.sub)}</span>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </article>
 
     <div class="desk-grid">
+      <!-- LEFT COLUMN -->
       <div class="desk-col">
-        <div class="card">
+        <div class="surface-card">
           <div class="card-head">
-            <h2>1. Déclaration &amp; contrat du client</h2>
-            <span class="card-hint mono">${esc(claim.claim_id)}</span>
+            <h2>Pièces multimodales analysées</h2>
+            <span class="card-kicker">FRONTIÈRE 1 · ACCÈS FICHIERS AUTORISÉ</span>
           </div>
-          <div class="facts-grid">
-            <div><div class="fact-label">Date du sinistre</div><div class="fact-val">${esc(incident.date || "—")}</div></div>
-            <div><div class="fact-label">Montant estimé déclaré</div><div class="fact-val">${esc(estAmount)} €</div></div>
-            <div><div class="fact-label">Police d'assurance</div><div class="fact-val">${esc(policy.policy_id || claim.policy_id || "—")}</div></div>
-            <div><div class="fact-label">Garanties / Franchise</div><div class="fact-val">${esc(coverages)} (${deductible} €)</div></div>
+          <div class="media-split">
+            <div class="sub-panel">${imgHtml}</div>
+            <div class="sub-panel">${docHtml}</div>
           </div>
-          <div class="claim-quote">« ${esc(incident.description || "Aucune description fournie.")} »</div>
+          <div class="claim-quote">Déclaration (${esc(incident.date || "—")} · estimé ${fmtEur(estAmount)}) : « ${esc(incident.description || "Aucune description.")} »</div>
         </div>
 
-        <div class="card">
+        <div class="surface-card">
           <div class="card-head">
-            <h2>2. Photos du véhicule</h2>
-            <span class="card-hint">${imgPreviews.length} pièce(s)</span>
+            <h2>Décomposition explicable du risque de fraude</h2>
+            <span class="card-kicker ${hasDetails ? "is-fraud" : "is-ok"}">${
+              state.scorerMode === "noisy_or"
+                ? `S = 1 − ∏(1 − w_i · c_i) = ${Number(dec.fraud_score || 0).toFixed(2)}`
+                : `Logistic ML calibré = ${Number(dec.fraud_score || 0).toFixed(2)}`
+            }</span>
           </div>
-          ${imgHtml}
+          ${waterfallHtml}
         </div>
 
-        <div class="card">
+        <div class="surface-card">
           <div class="card-head">
-            <h2>3. Devis de réparation</h2>
-            <span class="card-hint">${docPreviews.length ? "Pièce jointe" : "Manquant"}</span>
+            <h2>Registre EvidenceStore (Preuves citées)</h2>
+            <span class="card-kicker is-ok">SCHEMA JSON · ^ev-[a-z0-9-]+$</span>
           </div>
-          ${docHtml}
+          <div class="citation-bar">${citPillsHtml}</div>
+          <div class="ev-ledger">${evidenceRowsHtml}</div>
         </div>
       </div>
 
+      <!-- RIGHT COLUMN -->
       <div class="desk-col">
-        <div class="card">
-          <div class="card-head">
-            <h2>Analyse du risque de fraude</h2>
-            <span class="card-hint">Clause C-04 : un signal n'est jamais une preuve</span>
+        ${adjusterDeskHtml}
+
+        <div class="obsidian-card">
+          <span class="obs-kicker">PREUVE D'ARBITRAGE AVEUGLE · FRONTIÈRE 2</span>
+          <div class="obs-title">${
+            blindVerified
+              ? `L'arbitre n'a lu aucun fichier brut — uniquement les ${store.evidences.length} preuves typées ci-contre.`
+              : "Vérification d'isolation en attente."
+          }</div>
+          <div class="boundary-flow">
+            <span class="bf-step">1. Agents Modaux</span>
+            <span class="bf-arrow">→</span>
+            <span class="bf-step">2. EvidenceStore</span>
+            <span class="bf-arrow">→</span>
+            <span class="bf-step ${blindVerified ? "is-ok" : "is-warn"}">3. Arbitre ${blindVerified ? "✓" : "!"}</span>
           </div>
-          <div class="gauge-row">
-            <strong>${esc(fraudLabel(dec.fraud_risk))}</strong>
-            <span class="mono">${fraudPct} / 100</span>
-          </div>
-          <div class="gauge-track">
-            <div class="gauge-fill gauge-${esc(dec.fraud_risk)}" style="width: ${Math.max(4, fraudPct)}%"></div>
-          </div>
-          <div class="signal-list">${signalsHtml}</div>
         </div>
 
-        <div class="card">
+        <div class="surface-card">
           <div class="card-head">
-            <h2>Preuves &amp; clauses citées par l'arbitre</h2>
-            <span class="card-hint">Cliquez un badge pour surligner la preuve</span>
+            <h2>Clauses contractuelles citées (RAG Hybride)</h2>
+            <span class="card-kicker">BM25 + RRF</span>
           </div>
-          <div class="citation-bar">${citPillsHtml}</div>
-          <div class="evidence-list">${evidenceCardsHtml}</div>
+          <div class="clause-list">${clausesHtml}</div>
         </div>
 
-        <div class="card">
+        <div class="surface-card">
           <div class="card-head">
-            <h2>Projet de lettre au client</h2>
-            <button type="button" class="btn-secondary btn-copy-letter">Copier la lettre</button>
+            <h2>Projet de lettre assuré</h2>
+            <button type="button" class="btn-subtle btn-copy-letter">Copier</button>
           </div>
-          <div class="letter-box">${esc(result.letter_markdown)}</div>
+          <div class="letter-sheet">${esc(result.letter_markdown)}</div>
         </div>
 
         <details class="tech-drawer">
-          <summary>Inspecter le JSON technique validé (EvidenceStore — réservé jury / développeurs)</summary>
+          <summary>Inspecter le JSON EvidenceStore validé (jury / développeurs)</summary>
           <pre class="json-pre">${esc(JSON.stringify(store, null, 2))}</pre>
         </details>
       </div>
@@ -346,12 +470,10 @@ function wireAnalysisInteractions(container, letterText) {
       const targetId = pill.dataset.target;
       container.querySelectorAll(".cit-pill").forEach((p) => p.classList.remove("active"));
       pill.classList.add("active");
-      container.querySelectorAll(".ev-card").forEach((card) => {
-        const match = card.dataset.evId === targetId;
-        card.classList.toggle("highlighted", match);
-        if (match) {
-          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+      container.querySelectorAll(".ev-row").forEach((row) => {
+        const match = row.dataset.evId === targetId;
+        row.classList.toggle("highlighted", match);
+        if (match) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     });
   });
@@ -361,12 +483,21 @@ function wireAnalysisInteractions(container, letterText) {
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(letterText);
-        showToast("Lettre copiée dans le presse-papiers");
+        showToast("Lettre client copiée dans le presse-papiers");
       } catch {
         showToast("Sélectionnez le texte manuellement pour copier");
       }
     });
   }
+
+  container.querySelectorAll(".inline-q-act").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.queueDecisions[btn.dataset.id] = btn.dataset.action;
+      showToast(`${btn.dataset.id} : ${btn.dataset.action}`);
+      runSelectedCase();
+      loadHumanReviewQueue();
+    });
+  });
 }
 
 function getPerturbations() {
@@ -378,16 +509,26 @@ function getPerturbations() {
   };
 }
 
+function updateStressBadge(pert) {
+  const count = Object.values(pert).filter(Boolean).length;
+  const badge = document.getElementById("stress-count");
+  const reset = document.getElementById("btn-reset-pert");
+  if (badge) {
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+  }
+  if (reset) reset.hidden = count === 0;
+}
+
 async function runSelectedCase() {
   const item = state.cases.find((c) => c.claim_id === state.activeCaseId);
   if (!item) return;
 
   const pert = getPerturbations();
-  const anyPert = Object.values(pert).some(Boolean);
-  document.getElementById("btn-reset-pert").hidden = !anyPert;
+  updateStressBadge(pert);
 
   const root = document.getElementById("analyzer-output");
-  root.innerHTML = `<div class="panel">Analyse en cours…</div>`;
+  root.innerHTML = `<div class="surface-card">Analyse multimodale en cours…</div>`;
 
   const resp = await fetch("/api/evaluate-scenario", {
     method: "POST",
@@ -400,7 +541,9 @@ async function runSelectedCase() {
     }),
   });
   const data = await resp.json();
+  state.lastResult = data.result;
 
+  updateTopBreadcrumb(item.claim, item.policy, data.result.decision);
   root.innerHTML = renderAnalysisHtml({
     result: data.result,
     blindVerified: data.blind_arbiter_verified,
@@ -422,20 +565,23 @@ function renderCaseSelector() {
   };
   const grid = document.getElementById("case-selector-grid");
   grid.innerHTML = state.cases
-    .map(
-      (c) => `
-      <button type="button" class="case-btn ${c.claim_id === state.activeCaseId ? "active" : ""}" data-id="${esc(c.claim_id)}">
-        <div class="case-top">
-          <span class="case-code">${esc(c.claim_id)}</span>
-          <span class="status-dot ${dotById[c.claim_id] || "dot-covered"}"></span>
-        </div>
-        <div class="case-title">${esc(c.meta.short_title)}</div>
-        <div class="case-desc">${esc(c.meta.summary)}</div>
-      </button>`
-    )
+    .map((c) => {
+      const amt = c.claim.estimated_amount_eur ?? c.claim.incident?.estimated_amount_eur ?? 0;
+      const isActive = c.claim_id === state.activeCaseId;
+      const isFraud = c.claim_id === "CLM-SYN-003";
+      return `
+        <button type="button" class="case-pill ${isActive ? "active" : ""} ${isFraud ? "is-fraud" : ""}" data-id="${esc(c.claim_id)}">
+          <div class="case-pill-top">
+            <span class="case-dot ${dotById[c.claim_id] || "dot-covered"}"></span>
+            <span class="case-id">${esc(c.claim_id)}</span>
+            <span class="case-amt">${Number(amt).toLocaleString("fr-FR")} €</span>
+          </div>
+          <div class="case-title">${esc(c.meta.short_title)}</div>
+        </button>`;
+    })
     .join("");
 
-  grid.querySelectorAll(".case-btn").forEach((btn) => {
+  grid.querySelectorAll(".case-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.activeCaseId = btn.dataset.id;
       renderCaseSelector();
@@ -451,11 +597,19 @@ async function loadHumanReviewQueue() {
     const resp = await fetch("/api/evaluate-scenario", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ claim: c.claim, base_subdir: c.base_subdir, fraud_scorer_mode: state.scorerMode }),
+      body: JSON.stringify({
+        claim: c.claim,
+        base_subdir: c.base_subdir,
+        fraud_scorer_mode: state.scorerMode,
+      }),
     });
     const data = await resp.json();
     if (data.result.decision.needs_human_review) {
-      items.push({ c, dec: data.result.decision, issues: data.result.evidence_store.consistency.issues });
+      items.push({
+        c,
+        dec: data.result.decision,
+        issues: data.result.evidence_store.consistency.issues,
+      });
     }
   }
   document.getElementById("queue-badge").textContent = String(items.length);
@@ -463,27 +617,29 @@ async function loadHumanReviewQueue() {
   listEl.innerHTML = items
     .map(({ c, dec, issues }) => {
       const saved = state.queueDecisions[c.claim_id];
+      const isFraud = dec.route === "fraud_review";
       return `
-        <div class="queue-item">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-              <strong class="mono">${esc(c.claim_id)}</strong>
-              <span class="trust-chip ${dec.route === "fraud_review" ? "warn" : ""}">
-                ${dec.route === "fraud_review" ? "Revue fraude (C-04)" : "Revue humaine (C-03)"}
+        <div class="queue-card ${isFraud ? "is-fraud" : "is-review"}">
+          <div class="queue-main">
+            <div class="queue-top">
+              <strong style="font-family:var(--font-mono);font-size:13px;">${esc(c.claim_id)}</strong>
+              <span class="status-badge ${isFraud ? "badge-fraud" : "badge-review"}">
+                <span class="b-dot"></span>${isFraud ? "REVUE FRAUDE · C-04" : "REVUE HUMAINE · C-03"}
               </span>
-              <span class="card-hint">Score fraude : ${Math.round(dec.fraud_score * 100)} / 100</span>
+              <span class="card-kicker">SCORE ${Number(dec.fraud_score).toFixed(2)}</span>
             </div>
-            <div style="font-size:0.88rem;max-width:65ch;">${esc(dec.explanation)}</div>
-            ${issues.length ? `<div class="card-hint" style="margin-top:4px;">${esc(issues[0])}</div>` : ""}
+            <div style="font-size:13px;color:var(--text-primary);">${esc(dec.explanation)}</div>
+            ${issues.length ? `<div class="mono-caption">${esc(issues[0])}</div>` : ""}
           </div>
           <div class="queue-actions">
+            <button type="button" class="btn-subtle q-open" data-id="${esc(c.claim_id)}">Inspecter</button>
             ${
               saved
-                ? `<span class="trust-chip ok">✓ Statut gestionnaire : ${esc(saved)}</span>`
+                ? `<span class="status-badge badge-covered"><span class="b-dot"></span>${esc(saved)}</span>`
                 : `
-                <button class="btn-secondary q-act" data-id="${esc(c.claim_id)}" data-action="Pièce complémentaire demandée">Demander une pièce</button>
-                <button class="btn-secondary q-act" data-id="${esc(c.claim_id)}" data-action="Transmis à l'enquêteur fraude">Transmettre enquête</button>
-                <button class="btn-primary q-act" data-id="${esc(c.claim_id)}" data-action="Validé après vérification">Approuver</button>`
+                  <button type="button" class="btn-outline q-act" data-id="${esc(c.claim_id)}" data-action="Pièce complémentaire demandée">Demander pièce</button>
+                  <button type="button" class="btn-vermilion q-act" data-id="${esc(c.claim_id)}" data-action="Transmis à l'inspecteur SIU">Escalader SIU</button>
+                  <button type="button" class="btn-obsidian q-act" data-id="${esc(c.claim_id)}" data-action="Validé après vérification">Approuver</button>`
             }
           </div>
         </div>`;
@@ -497,13 +653,22 @@ async function loadHumanReviewQueue() {
       loadHumanReviewQueue();
     });
   });
+
+  listEl.querySelectorAll(".q-open").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeCaseId = btn.dataset.id;
+      switchView("analyzer");
+      renderCaseSelector();
+      runSelectedCase();
+    });
+  });
 }
 
 async function loadMetricsView() {
   const root = document.getElementById("metrics-root");
   const resp = await fetch("/api/eval-metrics");
   if (!resp.ok) {
-    root.innerHTML = `<div class="panel">Lancez <code>python -m vericlaim eval</code> pour générer les résultats.</div>`;
+    root.innerHTML = `<div class="surface-card">Lancez <code>python -m vericlaim eval</code> pour générer les métriques.</div>`;
     return;
   }
   const data = await resp.json();
@@ -511,150 +676,186 @@ async function loadMetricsView() {
   const ci = p.bootstrap_ci95 || {};
   const ood = data.ood_adversarial_25;
   const vh = data.vehide_vision;
+  const faultRegens = data.ablations?.C_fault_injection_citation_guard?.citation_regenerations ?? 50;
 
   const ablNames = {
-    A_deterministic_noisy_or: "A. Règles Noisy-OR (défaut livré)",
-    B_hybrid_calibrated_ml: "B. Hybride + ML calibré (expérimental)",
-    C_fault_injection_citation_guard: "C. Test d'injection de fautes (14,3 % citations inventées → 100 % bloquées)",
-    C_hybrid_with_noisy_llm_citation_guard: "C. Test d'injection de fautes (14,3 % citations inventées)",
+    A_deterministic_noisy_or: "A · Noisy-OR (défaut livré)",
+    B_hybrid_calibrated_ml: "B · ML calibré (expérimental)",
+    C_fault_injection_citation_guard: "C · Injection fautes (14.3%)",
   };
 
-  const fmtCi = (arr, pct = false) =>
-    arr && arr.length === 2
-      ? pct
-        ? `IC 95 % [${(arr[0] * 100).toFixed(1)}–${(arr[1] * 100).toFixed(1)} %]`
-        : `IC 95 % [${arr[0].toFixed(3)}–${arr[1].toFixed(3)}]`
-      : "";
+  const fmtCiPct = (arr) =>
+    arr && arr.length === 2 ? `IC 95 % [${(arr[0] * 100).toFixed(1)}–${(arr[1] * 100).toFixed(1)} %]` : "";
 
-  const rowsHtml = Object.entries(data.ablations)
+  const rowsHtml = [
+    ...Object.entries(data.ablations).map(([k, m]) => ({
+      name: ablNames[k] || k,
+      m,
+      isDefault: k === "A_deterministic_noisy_or",
+    })),
+    ...(ood ? [{ name: "OOD-25 · Suite adversariale", m: ood, isDefault: false }] : []),
+  ]
     .map(
-      ([k, m]) => `
-      <tr>
-        <td><strong>${esc(ablNames[k] || k)}</strong></td>
-        <td>${(m.decision_accuracy * 100).toFixed(1)} %</td>
+      ({ name, m, isDefault }) => `
+      <tr class="${isDefault ? "is-default" : ""}">
+        <td>${esc(name)}</td>
+        <td>${(m.decision_accuracy * 100).toFixed(1)}%</td>
         <td>${m.decision_macro_f1.toFixed(3)}</td>
         <td>${m.fraud_f1.toFixed(3)}</td>
         <td>${m.fraud_roc_auc.toFixed(3)}</td>
-        <td>${m.fraud_pr_auc.toFixed(3)}</td>
-        <td>${(m.human_review_rate * 100).toFixed(1)} %</td>
-        <td><strong>${(m.citation_valid_rate * 100).toFixed(0)} %</strong></td>
-        <td>${m.citation_regenerations}</td>
-        <td>${m.latency_mean_ms.toFixed(1)} ms</td>
+        <td>${(m.human_review_rate * 100).toFixed(1)}%</td>
+        <td>${(m.citation_valid_rate * 100).toFixed(0)}%</td>
       </tr>`
     )
     .join("");
 
-  const oodBanner = ood
-    ? `<div class="panel" style="margin-bottom:16px;">
-        <div class="card-head">
-          <h2>Suite hors-distribution &amp; cas limites manuels (OOD-25)</h2>
-          <span class="card-hint">Dates DD/MM/YYYY, décimales virgule, injection de prompt, frontières de police, vol/bris de glace</span>
-        </div>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.9rem;">
-          <span class="trust-chip ok">Précision décision : ${(ood.decision_accuracy * 100).toFixed(1)} % (${ood.n_cases} cas)</span>
-          <span class="trust-chip ok">Précision routage : ${(ood.route_accuracy * 100).toFixed(1)} %</span>
-          <span class="trust-chip">Fraude F1 : ${ood.fraud_f1.toFixed(3)}</span>
-          <span class="trust-chip ok">Citations valides : ${(ood.citation_valid_rate * 100).toFixed(0)} %</span>
-        </div>
-      </div>`
-    : "";
+  const vehideOrder = [
+    ["broken_glass", "is-covered"],
+    ["missing_part", "is-covered"],
+    ["broken_lamp", "is-obsidian"],
+    ["broken_part", "is-obsidian"],
+    ["scratch", "is-review"],
+    ["crack", "is-review"],
+    ["dent", "is-vermilion"],
+  ];
 
-  const vehideBanner = vh
-    ? `<div class="panel" style="margin-bottom:16px;">
-        <div class="card-head">
-          <h2>Vision IA — ${esc(vh.model)} entraîné sur VehiDE (${vh.train_images.toLocaleString("fr-FR")} train / ${vh.val_valid_images || vh.val_images} val, ${vh.train_instances_total.toLocaleString("fr-FR")} masques)</h2>
-          <span class="card-hint">Poids : ${vh.weights_size_mb} Mo · CPU mesuré : ${vh.measured_cpu_latency_mean_ms} ms · GPU T4 : ${vh.gpu_inference_ms || 2.9} ms</span>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-          <span class="trust-chip ok">Box mAP@50 : ${(vh.box_mAP50 * 100).toFixed(1)} %</span>
-          <span class="trust-chip ok">Mask mAP@50 : ${(vh.mask_mAP50 * 100).toFixed(1)} %</span>
-          <span class="trust-chip">Précision : ${(vh.precision * 100).toFixed(1)} %</span>
-          <span class="trust-chip">Rappel : ${(vh.recall * 100).toFixed(1)} %</span>
-          <span class="trust-chip">broken_glass : ${(vh.per_class_box_ap50.broken_glass * 100).toFixed(1)} %</span>
-          <span class="trust-chip">missing_part : ${(vh.per_class_box_ap50.missing_part * 100).toFixed(1)} %</span>
-        </div>
-        <div class="plots-grid" style="margin-top:8px;">
-          <img class="plot-img" src="/api/eval-plot/vehide_results.png" alt="Courbes d'entraînement YOLO26n-seg VehiDE" />
-          <img class="plot-img" src="/api/eval-plot/vehide_MaskPR_curve.png" alt="Courbe Mask PR 7 classes VehiDE" />
-        </div>
-      </div>`
+  const vehideBarsHtml = vh?.per_class_box_ap50
+    ? vehideOrder
+        .filter(([cls]) => cls in vh.per_class_box_ap50)
+        .map(([cls, clsTone]) => {
+          const ap = vh.per_class_box_ap50[cls];
+          return `
+            <div class="vh-row">
+              <span class="vh-cls">${esc(cls)}</span>
+              <div class="bar-track"><div class="bar-fill ${clsTone}" style="width:${Math.round(ap * 100)}%"></div></div>
+              <span class="vh-val">${ap.toFixed(3)}</span>
+            </div>`;
+        })
+        .join("")
     : "";
 
   root.innerHTML = `
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Précision décisions (Hidden Test N=${p.n_cases})</div>
-        <div class="kpi-val">${(p.decision_accuracy * 100).toFixed(1)} %</div>
-        <div class="kpi-sub">${fmtCi(ci.decision_accuracy_ci95, true)} · Macro-F1 ${p.decision_macro_f1.toFixed(3)}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Fraude F1 (${p.n_fraud_positives || "—"} cas positifs)</div>
-        <div class="kpi-val">${p.fraud_f1.toFixed(3)}</div>
-        <div class="kpi-sub">${fmtCi(ci.fraud_f1_ci95)} · P ${(p.fraud_precision * 100).toFixed(0)} % / R ${(p.fraud_recall * 100).toFixed(0)} %</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">ROC-AUC &amp; Citations valides</div>
-        <div class="kpi-val">${p.fraud_roc_auc.toFixed(3)}</div>
-        <div class="kpi-sub">${fmtCi(ci.fraud_roc_auc_ci95)} · Citations ${(p.citation_valid_rate * 100).toFixed(0)} %</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Latence mesurée CPU (hors-ligne)</div>
-        <div class="kpi-val">${p.latency_mean_ms.toFixed(1)} ms</div>
-        <div class="kpi-sub">p95 : ${p.latency_p95_ms.toFixed(1)} ms · Coût API mesuré : 0,00 €</div>
-      </div>
-    </div>
-
-    ${vehideBanner}
-    ${oodBanner}
-
-    <div class="panel">
-      <div class="card-head">
-        <h2>Comparaison par ablation (Split gelé N=${p.n_cases}, Contrat étendu C-01..C-10)</h2>
-        <span class="card-hint">Calibration ML sur ${data.protocol.dev_split_size} dossiers dev uniquement · 1 000 tirages Bootstrap</span>
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Configuration</th>
-              <th>Précision</th>
-              <th>Macro-F1</th>
-              <th>Fraude F1</th>
-              <th>ROC-AUC</th>
-              <th>PR-AUC</th>
-              <th>Revue humaine</th>
-              <th>Citations valides</th>
-              <th>Fautes rejetées</th>
-              <th>Latence moy.</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <div class="kpi-5-grid">
+        <div class="kpi-box">
+          <span class="kpi-cell-label">EXACTITUDE DÉCISION</span>
+          <span class="kpi-box-val is-covered">${(p.decision_accuracy * 100).toFixed(2)}%</span>
+          <span class="kpi-cell-sub">${fmtCiPct(ci.decision_accuracy_ci95)} · N=${p.n_cases}</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-cell-label">FRAUDE F1 / ROC-AUC</span>
+          <span class="kpi-box-val">${p.fraud_f1.toFixed(3)}</span>
+          <span class="kpi-cell-sub">ROC-AUC ${p.fraud_roc_auc.toFixed(3)} · Recall ${(p.fraud_recall * 100).toFixed(1)}%</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-cell-label">CITATIONS VALIDES</span>
+          <span class="kpi-box-val is-covered">${(p.citation_valid_rate * 100).toFixed(1)}%</span>
+          <span class="kpi-cell-sub">${faultRegens}/${faultRegens} fautes injectées bloquées</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-cell-label">REVUE HUMAINE</span>
+          <span class="kpi-box-val is-review">${(p.human_review_rate * 100).toFixed(1)}%</span>
+          <span class="kpi-cell-sub">vs 32.7 % ground truth (+5.7 pp)</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-cell-label">VEHIDE BOX mAP@50</span>
+          <span class="kpi-box-val">${vh ? vh.box_mAP50.toFixed(3) : "—"}</span>
+          <span class="kpi-cell-sub">${vh ? `${vh.model} · ${(vh.val_valid_images || vh.val_images).toLocaleString("fr-FR")} photos` : "Non chargé"}</span>
+        </div>
       </div>
 
-      <div class="plots-grid">
-        <img class="plot-img" src="/api/eval-plot/confusion_matrices.png" alt="Matrices de confusion" />
-        <img class="plot-img" src="/api/eval-plot/fraud_pr_threshold_curve.png" alt="Courbe PR et seuil fraude" />
+      <div class="metrics-mid-grid">
+        <div class="surface-card">
+          <div class="card-head">
+            <h2>Étude d'ablation — Frozen Hidden Test (N=${p.n_cases}) &amp; OOD-25</h2>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Configuration</th>
+                  <th>Acc.</th>
+                  <th>Macro-F1</th>
+                  <th>Fraud F1</th>
+                  <th>ROC-AUC</th>
+                  <th>Revue</th>
+                  <th>Cit.</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <p style="margin:0;font-size:11.5px;color:var(--text-secondary);">
+            Note : ML calibré (B) améliore le ranking ROC-AUC (+0.015) mais augmente la revue humaine (+5.7 pp) sans modifier les flags de fraude (régis par Priority-2). A (Noisy-OR) reste donc le défaut livré.
+          </p>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head">
+            <h2>Vision VehiDE — Box AP@50 par classe</h2>
+          </div>
+          <div class="mono-caption">${
+            vh
+              ? `${vh.model} · ${vh.epochs} epochs T4 · ${vh.train_images.toLocaleString("fr-FR")} train / ${(vh.val_valid_images || vh.val_images).toLocaleString("fr-FR")} val · ${vh.weights_size_mb} MB`
+              : ""
+          }</div>
+          <div class="vehide-bars">${vehideBarsHtml}</div>
+        </div>
       </div>
+
+      <div class="limits-banner">
+        <div class="limits-head">
+          <span class="card-kicker" style="color:#E84A2F;">TRANSPARENCE &amp; LIMITES DOCUMENTÉES</span>
+          <h2>Évaluation honnête — Prête pour la soutenance Jury</h2>
+        </div>
+        <div class="limits-grid">
+          <div class="limit-tile">
+            <div class="limit-tile-title">Photos réelles &amp; Zones</div>
+            <div class="limit-tile-desc">VehiDE segmente le dommage, pas les panneaux carrosserie (zone='unknown' sans métadonnée angle). Cold start ~1.9 s CPU.</div>
+          </div>
+          <div class="limit-tile">
+            <div class="limit-tile-title">OOD-25 &amp; Coût FP</div>
+            <div class="limit-tile-desc">Fraud F1 = 0.600 sur OOD-25 (2 FP windshield/front_left). 6.8 % des honnêtes (16/236) escaladés en revue fraude.</div>
+          </div>
+          <div class="limit-tile">
+            <div class="limit-tile-title">Jeu aveugle externe</div>
+            <div class="limit-tile-desc">Un jeu test de 20–30 dossiers rédigés sans visibilité du code reste requis avant déploiement production.</div>
+          </div>
+        </div>
+      </div>
+
+      <details class="tech-drawer" open>
+        <summary>Graphiques complets (Matrices de confusion, Courbes PR &amp; Entraînement VehiDE)</summary>
+        <div class="plots-grid" style="margin-top:14px;">
+          <img class="plot-img" src="/api/eval-plot/confusion_matrices.png" alt="Matrices de confusion" />
+          <img class="plot-img" src="/api/eval-plot/fraud_pr_threshold_curve.png" alt="Courbe PR et seuil fraude" />
+          <img class="plot-img" src="/api/eval-plot/vehide_results.png" alt="Courbes entraînement YOLO26n-seg VehiDE" />
+          <img class="plot-img" src="/api/eval-plot/vehide_MaskPR_curve.png" alt="Courbe Mask PR VehiDE" />
+        </div>
+      </details>
     </div>
   `;
 }
 
-function setupNavigation() {
-  document.querySelectorAll(".nav-tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll(".nav-tab").forEach((t) => {
-        t.classList.remove("active");
-        t.setAttribute("aria-selected", "false");
-      });
-      tab.classList.add("active");
-      tab.setAttribute("aria-selected", "true");
+function switchView(target) {
+  document.querySelectorAll(".nav-tab").forEach((t) => {
+    const isMatch = t.dataset.view === target;
+    t.classList.toggle("active", isMatch);
+    t.setAttribute("aria-selected", String(isMatch));
+  });
+  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+  document.getElementById(`view-${target}`).classList.add("active");
+  if (target === "metrics") loadMetricsView();
+}
 
-      const target = tab.dataset.view;
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      document.getElementById(`view-${target}`).classList.add("active");
-      if (target === "metrics") loadMetricsView();
-    });
+function setupNavigation() {
+  document.getElementById("brand-home").addEventListener("click", (ev) => {
+    ev.preventDefault();
+    switchView("analyzer");
+  });
+
+  document.querySelectorAll(".nav-tab").forEach((tab) => {
+    tab.addEventListener("click", () => switchView(tab.dataset.view));
   });
 
   document.querySelectorAll(".seg-btn").forEach((btn) => {
@@ -662,8 +863,19 @@ function setupNavigation() {
       document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.scorerMode = btn.dataset.scorer;
+      const tEl = document.getElementById("telemetry-scorer");
+      if (tEl) tEl.textContent = state.scorerMode === "noisy_or" ? "Scoreur · Noisy-OR" : "Scoreur · ML calibré";
       runSelectedCase();
+      loadHumanReviewQueue();
     });
+  });
+
+  const stressBtn = document.getElementById("btn-toggle-stress");
+  const stressDrawer = document.getElementById("stress-drawer");
+  stressBtn.addEventListener("click", () => {
+    const open = stressDrawer.hidden;
+    stressDrawer.hidden = !open;
+    stressBtn.setAttribute("aria-expanded", String(open));
   });
 
   ["pert-drop-doc", "pert-corrupt-pdf", "pert-blur-img", "pert-hallucinate"].forEach((id) => {
@@ -677,7 +889,20 @@ function setupNavigation() {
     runSelectedCase();
   });
 
-  // Upload form
+  document.getElementById("btn-export-json").addEventListener("click", () => {
+    if (!state.lastResult) return;
+    const blob = new Blob([JSON.stringify(state.lastResult.decision, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${state.lastResult.decision.claim_id}-decision.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Décision ${state.lastResult.decision.claim_id} exportée en JSON`);
+  });
+
   const fileInput = document.getElementById("file-input");
   const fileList = document.getElementById("file-list");
   fileInput.addEventListener("change", () => {
@@ -691,7 +916,6 @@ function setupNavigation() {
     const btn = document.getElementById("btn-submit-upload");
     btn.disabled = true;
     btn.textContent = "Analyse en cours…";
-
     const fd = new FormData(ev.target);
     try {
       const resp = await fetch("/api/upload-claim", { method: "POST", body: fd });

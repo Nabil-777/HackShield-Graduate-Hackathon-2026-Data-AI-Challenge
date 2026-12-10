@@ -372,3 +372,15 @@ def get_eval_plot(plot_name: str) -> FileResponse:
     if not target.exists():
         raise HTTPException(status_code=404, detail="Plot not found")
     return FileResponse(str(target), media_type="image/png")
+
+
+@app.get("/api/report-pdf")
+def get_report_pdf() -> FileResponse:
+    pdf_path = REPO_ROOT / "report" / "VeriClaim_HackShield_E2_Report.pdf"
+    if not pdf_path.exists():
+        raise HTTPException(status_code=404, detail="PDF report not generated")
+    return FileResponse(
+        str(pdf_path),
+        media_type="application/pdf",
+        filename="VeriClaim_HackShield_E2_Report.pdf",
+    )
