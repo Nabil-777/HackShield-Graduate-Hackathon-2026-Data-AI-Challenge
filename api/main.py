@@ -7,6 +7,7 @@ import copy
 import json
 import mimetypes
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -17,9 +18,18 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageFilter
 from pydantic import BaseModel, Field
 
+from vericlaim.agents.document_agent import run_document_agent
 from vericlaim.arbiter import arbitrate
+from vericlaim.intake import parse_iso_date
+from vericlaim.ontology import extract_zones
 from vericlaim.orchestrator import REPO_ROOT, run_claim
-from vericlaim.schemas import DecisionOutput, EvidenceStore, PipelineResult
+from vericlaim.schemas import (
+    AttachmentKind,
+    CanonicalAttachment,
+    DecisionOutput,
+    EvidenceStore,
+    PipelineResult,
+)
 
 WEB_DIR = REPO_ROOT / "web"
 
@@ -292,6 +302,97 @@ def evaluate_scenario_endpoint(payload: ScenarioRequest) -> dict[str, Any]:
         "blind_arbiter_verified": blind_verified,
         "citation_preconditions_met": precond_ok,
         "active_perturbations": active_perturbations,
+    }
+
+
+_ZONE_LABELS_FR: dict[str, str] = {
+    "front_bumper": "pare-chocs avant",
+    "rear_bumper": "pare-chocs arriere",
+    "windshield": "pare-brise avant",
+    "front_left": "portiere avant gauche",
+    "front_right": "portiere avant droite",
+    "rear_left": "portiere arriere gauche",
+    "rear_right": "portiere arriere droite",
+    "left_side": "cote gauche",
+    "right_side": "cote droit",
+    "hood": "capot avant",
+    "roof": "toit",
+    "engine": "moteur",
+}
+
+
+@app.post("/api/extract-preview")
+async def extract_preview_from_files(
+    files: list[UploadFile] = File(default=[]),
+) -> dict[str, Any]:
+    """Auto-extract structured claim fields from uploaded repair estimate PDF/TXT (Boundary 1 helper)."""
+    amount_eur: float | None = None
+    estimate_date: str | None = None
+    suggested_incident_date: str | None = None
+    zones: list[str] = []
+    source_file: str | None = None
+    img_zones: list[str] = []
+
+    with tempfile.TemporaryDirectory() as tmp_str:
+        tmp_dir = Path(tmp_str)
+        doc_atts: list[CanonicalAttachment] = []
+        for up in files:
+            if not up.filename:
+                continue
+            safe_name = Path(up.filename).name
+            content = await up.read()
+            dst = tmp_dir / safe_name
+            dst.write_bytes(content)
+            ext = dst.suffix.lower()
+            if ext in {".pdf", ".txt", ".md"}:
+                if source_file is None:
+                    source_file = safe_name
+                doc_atts.append(
+                    CanonicalAttachment(
+                        raw_path=safe_name,
+                        resolved_path=str(dst),
+                        declared_kind=AttachmentKind.PDF,
+                        exists=True,
+                        size_bytes=len(content),
+                    )
+                )
+            elif ext in {".png", ".jpg", ".jpeg", ".webp", ".svg"}:
+                img_zones.extend(z.value for z in extract_zones(dst.stem))
+
+        if doc_atts:
+            doc_evs, _ = run_document_agent(doc_atts)
+            for ev in doc_evs:
+                if ev.evidence_id == "ev-pdf-estimate-amount" and ev.attributes.get("amount_eur") is not None:
+                    amount_eur = float(ev.attributes["amount_eur"])
+                elif ev.evidence_id == "ev-pdf-estimate-date" and ev.attributes.get("estimate_date"):
+                    estimate_date = str(ev.attributes["estimate_date"])
+                    parsed = parse_iso_date(estimate_date)
+                    if parsed:
+                        suggested_incident_date = (parsed - timedelta(days=1)).isoformat()
+                elif ev.evidence_id == "ev-pdf-repair-zone":
+                    zones = [str(z) for z in ev.attributes.get("zones", []) if z and z != "unknown"]
+
+    merged_zones = zones or sorted(set(img_zones))
+    incident_type = "mechanical_failure" if merged_zones == ["engine"] else "collision"
+    if merged_zones:
+        fr_parts = [_ZONE_LABELS_FR.get(z, z.replace("_", " ")) for z in merged_zones]
+        if incident_type == "mechanical_failure":
+            description = f"Panne mecanique detectee sur {', '.join(fr_parts)} (extrait du devis)."
+        else:
+            description = f"Dommages constates sur {', '.join(fr_parts)} suite a une collision (pre-rempli depuis le devis)."
+    else:
+        description = None
+
+    extracted = any(v is not None for v in (amount_eur, estimate_date, description))
+    return {
+        "extracted": extracted,
+        "source_file": source_file,
+        "estimated_amount_eur": amount_eur,
+        "estimate_date": estimate_date,
+        "suggested_incident_date": suggested_incident_date,
+        "incident_type": incident_type,
+        "zones": merged_zones,
+        "description": description,
     }
 
 

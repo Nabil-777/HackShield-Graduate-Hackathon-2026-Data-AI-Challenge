@@ -905,13 +905,70 @@ function setupNavigation() {
 
   const fileInput = document.getElementById("file-input");
   const fileList = document.getElementById("file-list");
+  const autofillBtn = document.getElementById("btn-autofill-doc");
+  const autofillStatus = document.getElementById("autofill-status");
+  const uploadForm = document.getElementById("upload-form");
+
+  async function autoFillFromFiles() {
+    const files = Array.from(fileInput.files || []);
+    if (!files.length) return;
+    autofillBtn.disabled = true;
+    autofillStatus.textContent = "Extraction automatique en cours…";
+    const fd = new FormData();
+    files.forEach((f) => fd.append("files", f));
+    try {
+      const resp = await fetch("/api/extract-preview", { method: "POST", body: fd });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const ext = await resp.json();
+      if (ext.extracted) {
+        if (ext.estimated_amount_eur != null) {
+          uploadForm.elements.estimated_amount_eur.value = String(ext.estimated_amount_eur);
+        }
+        if (ext.suggested_incident_date) {
+          uploadForm.elements.incident_date.value = ext.suggested_incident_date;
+        }
+        if (ext.incident_type) {
+          uploadForm.elements.incident_type.value = ext.incident_type;
+        }
+        if (ext.description) {
+          uploadForm.elements.description.value = ext.description;
+        }
+        const parts = [];
+        if (ext.estimated_amount_eur != null) parts.push(`${fmtEur(ext.estimated_amount_eur)}`);
+        if (ext.zones && ext.zones.length) parts.push(ext.zones.join(", "));
+        if (ext.estimate_date) parts.push(`devis ${ext.estimate_date}`);
+        const src = ext.source_file || "pièces jointes";
+        autofillStatus.textContent = `Auto-rempli depuis ${src} (${parts.join(" · ")}) — modifiable pour tester une fraude`;
+        showToast(`Formulaire pré-rempli automatiquement depuis ${src}`);
+      } else {
+        autofillStatus.textContent = "Aucun devis PDF/TXT exploitable — remplissage manuel requis.";
+      }
+    } catch (_err) {
+      autofillStatus.textContent = "Extraction auto indisponible — saisie manuelle active.";
+    } finally {
+      autofillBtn.disabled = !fileInput.files || fileInput.files.length === 0;
+    }
+  }
+
   fileInput.addEventListener("change", () => {
-    fileList.innerHTML = Array.from(fileInput.files)
+    const files = Array.from(fileInput.files || []);
+    fileList.innerHTML = files
       .map((f) => `<span class="file-pill">${esc(f.name)}</span>`)
       .join("");
+    autofillBtn.disabled = files.length === 0;
+    const hasDoc = files.some((f) => /\.(pdf|txt|md)$/i.test(f.name));
+    if (hasDoc) {
+      autoFillFromFiles();
+    } else if (files.length) {
+      autofillStatus.textContent = "Photo jointe sans devis PDF — saisie manuelle ou clic sur Analyser (revue C-03).";
+    } else {
+      autofillStatus.textContent = "";
+    }
   });
 
-  document.getElementById("upload-form").addEventListener("submit", async (ev) => {
+  autofillBtn.addEventListener("click", autoFillFromFiles);
+
+  uploadForm.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const btn = document.getElementById("btn-submit-upload");
     btn.disabled = true;

@@ -213,6 +213,18 @@ def test_live_upload_and_report_pdf_endpoints(tmp_path: Path) -> None:
         tmp_path / "devis_upload.pdf",
         "Date du devis : 18/11/2026\nZone : pare-chocs avant\nMontant total TTC : 2400 EUR",
     )
+
+    ext_resp = client.post(
+        "/api/extract-preview",
+        files=[("files", (pdf.name, pdf.read_bytes(), "application/pdf"))],
+    )
+    assert ext_resp.status_code == 200
+    ext = ext_resp.json()
+    assert ext["extracted"] is True
+    assert ext["estimated_amount_eur"] == 2400.0
+    assert ext["suggested_incident_date"] == "2026-11-17"
+    assert "front_bumper" in ext["zones"]
+
     resp = client.post(
         "/api/upload-claim",
         data={

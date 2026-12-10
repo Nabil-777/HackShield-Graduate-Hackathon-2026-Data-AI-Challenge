@@ -205,11 +205,15 @@
               <div id="dropzone" class="dropzone">
                 <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt" />
                 <div class="dropzone-title">Glissez vos photos véhicule et devis ici, ou cliquez pour parcourir</div>
-                <div class="dropzone-hint">Formats vérifiés par magic bytes : PNG, JPG, SVG (photos) et PDF, TXT (devis garage)</div>
+                <div class="dropzone-hint">Formats vérifiés par magic bytes : PNG, JPG, SVG (photos) et PDF, TXT (devis) — pré-remplissage auto du formulaire depuis le devis</div>
                 <div id="file-list" class="file-pills"></div>
               </div>
 
-              <div class="form-actions">
+              <div class="form-actions" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="btn-outline" id="btn-autofill-doc" disabled>Extraire infos du devis</button>
+                  <span id="autofill-status" class="mono-caption" style="margin:0;"></span>
+                </div>
                 <button type="submit" class="btn-obsidian btn-lg" id="btn-submit-upload">Analyser ce dossier</button>
               </div>
             </form>
