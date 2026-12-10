@@ -40,6 +40,13 @@ def test_scanned_demo_estimate_extracts_all_fields() -> None:
     assert row["issues"] == []
     assert row["agent_errors"] == []
 
+    # All 5 scanned PDFs must extract amount_eur and estimate_date accurately (even when OCR drops trailing €)
+    scan_rows = [evaluate_document(label) for label in scans]
+    assert all(r["extraction_methods"] == ["rapidocr"] for r in scan_rows)
+    assert all(r["matches"]["amount_eur"] for r in scan_rows)
+    assert all(r["matches"]["estimate_date"] for r in scan_rows)
+    assert summarize(scan_rows)["zones_micro"]["f1"] >= 0.85
+
 
 @pytest.mark.parametrize(
     ("raw", "expected"),

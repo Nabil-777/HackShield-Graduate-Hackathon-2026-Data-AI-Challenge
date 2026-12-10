@@ -9,12 +9,14 @@ from vericlaim.intake import parse_iso_date
 from vericlaim.ontology import extract_zones
 from vericlaim.schemas import AttachmentKind, CanonicalAttachment, ErrorState, EvidenceItem
 
-_AMOUNT_VALUE = (
-    r"\s*[:=：-]?\s*"
-    r"([0-9]{1,3}(?:[\s.,][0-9]{3})*(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)\s*(?:eur|€)"
-)
+_AMOUNT_NUM = r"([0-9]{1,3}(?:[\s.,][0-9]{3})*(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)"
+_AMOUNT_VALUE = r"\s*[:=：-]?\s*" + _AMOUNT_NUM + r"\s*(?:eur|€)"
 _TTC_AMOUNT_RE = re.compile(
     r"(?<!sous[- ])\b(?:montant\s*(?:total\s*)?|total\s*)ttc" + _AMOUNT_VALUE,
+    re.IGNORECASE,
+)
+_TTC_AMOUNT_OPT_CUR_RE = re.compile(
+    r"(?<!sous[- ])\b(?:montant\s*(?:total\s*)?|total\s*)ttc\s*[:=：-]?\s*" + _AMOUNT_NUM + r"(?:\s*(?:eur|€))?(?=\s|$)",
     re.IGNORECASE,
 )
 _AMOUNT_RE = re.compile(
@@ -164,7 +166,12 @@ def run_document_agent(
         doc_ref = ref_match.group(1) if ref_match else None
         base_conf = 0.99 if method in {"plain_text", "pymupdf_text"} else 0.88
 
-        amt_match = _TTC_AMOUNT_RE.search(text) or _AMOUNT_RE.search(text)
+        has_eur_currency = bool(re.search(r"(?:eur|€)", text, re.IGNORECASE))
+        amt_match = (
+            _TTC_AMOUNT_RE.search(text)
+            or (_TTC_AMOUNT_OPT_CUR_RE.search(text) if has_eur_currency else None)
+            or _AMOUNT_RE.search(text)
+        )
         amount = _parse_amount(amt_match.group(1)) if amt_match else None
         if amount is not None:
             evidences.append(

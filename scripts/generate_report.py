@@ -132,8 +132,8 @@ def build_report(
         pagesize=A4,
         leftMargin=1.8 * cm,
         rightMargin=1.8 * cm,
-        topMargin=1.55 * cm,
-        bottomMargin=1.55 * cm,
+        topMargin=1.45 * cm,
+        bottomMargin=1.45 * cm,
         title=f"VeriClaim HackShield E2 Report — {team_name}",
     )
 
@@ -156,26 +156,26 @@ def build_report(
     h1 = ParagraphStyle(
         "H1Custom",
         parent=styles["Heading1"],
-        fontSize=12.5,
-        leading=15,
+        fontSize=12.2,
+        leading=14.5,
         textColor=colors.HexColor("#0F294A"),
-        spaceBefore=9,
-        spaceAfter=4,
+        spaceBefore=7.5,
+        spaceAfter=3.5,
         keepWithNext=True,
     )
     body = ParagraphStyle(
         "BodyCustom",
         parent=styles["BodyText"],
-        fontSize=9.0,
-        leading=12.3,
-        spaceAfter=4.5,
+        fontSize=8.85,
+        leading=11.5,
+        spaceAfter=3.4,
     )
     bullet = ParagraphStyle(
         "BulletCustom",
         parent=body,
         leftIndent=12,
         bulletIndent=4,
-        spaceAfter=3.0,
+        spaceAfter=2.5,
     )
 
     story: list[Any] = []
@@ -273,14 +273,14 @@ def build_report(
     story.append(Paragraph("6. Modifications Made to the Starter Project", h1))
     story.append(
         Paragraph(
-            "Starting from the documentation-only starter repository, we engineered the modular package "
-            "<code>vericlaim/</code> (15 modules enforcing Ports &amp; Adapters), FastAPI backend + 4-view Figma-designed WebApp "
-            "(<code>api/main.py</code> + <code>web/</code>, with PDF/OCR auto-fill and live known-limits transparency), "
-            "2-Stage Vision pipeline (<code>yolo26n_coco_gate.pt</code> off-topic vehicle gate + Kaggle-trained <code>yolo26n_vehide_seg.pt</code>), "
-            "offline <code>RapidOCR</code> scanned-PDF support, unbiased benchmark &amp; OOD-25 suite "
-            "(<code>scripts/generate_cases.py</code>, <code>build_ood_suite.py</code>, <code>run_eval.py</code>), "
-            "26 automated <code>pytest</code> tests + 7-gate runner (<code>scripts/verify_all.py</code>), pinned <code>requirements-lock.txt</code>, "
-            "and cross-platform Windows (<code>run.ps1</code>) and Linux/macOS (<code>Makefile</code>) CPU-first runners.",
+            "Starting from the documentation-only starter repository, we built <code>vericlaim/</code> (Ports &amp; Adapters, "
+            "parallel modal agents with <code>AgentSpec</code>/<code>safe_run()</code> crash isolation, Boundary-2 counterfactuals "
+            "<code>counterfactual.py</code>), FastAPI + 4-view WebApp (<code>api/main.py</code>, <code>web/</code>, PDF/OCR "
+            "auto-fill, next-steps &amp; known-limits cards), 2-Stage Vision (<code>yolo26n_coco_gate.pt</code> + Kaggle-trained "
+            "<code>yolo26n_vehide_seg.pt</code>), offline <code>RapidOCR</code> scanned-PDF parsing, <code>VeriClaim-400</code> + "
+            "<code>OOD-25</code> + 30-PDF French extraction benchmark + 3×3 sensitivity sweep + unavailability tests, "
+            "automated <code>pytest</code> suite + 7-gate CI (<code>.github/workflows/ci.yml</code>, <code>JURY_GUIDE.md</code>, "
+            "7-slide deck), pinned <code>requirements-lock.txt</code>, and Windows/Linux CPU runners.",
             body,
         )
     )
@@ -485,7 +485,10 @@ def build_report(
             f"<code>fraud_review</code> routing achieved <b>F1 = {primary['fraud_f1']:.3f}</b> (95% CI [{f1_ci[0]:.3f}, {f1_ci[1]:.3f}]), "
             f"<b>Precision = {primary['fraud_precision']:.3f}</b>, and <b>Recall = {primary['fraud_recall']:.3f}</b> identically "
             f"under both A and B — because Priority-2 routing is governed by cross-modal inconsistency rules in "
-            f"<code>arbiter.py</code>, while the continuous score ranks triage priority. The shipped default <b>Noisy-OR (A)</b> "
+            f"<code>arbiter.py</code>, while the continuous score ranks triage priority (genuine mean <b>0.134</b> vs fraud mean "
+            f"<b>0.685</b>, <code>fraud_score_histogram.png</code>; a 3×3 sensitivity sweep across ±25% weights and ±0.05 threshold "
+            f"yields <b>0/300</b> route flips while mean fraud score shifts <code>0.54→0.67→0.78</code>, confirming decisions do not "
+            f"depend on fragile hand-set weights). The shipped default <b>Noisy-OR (A)</b> "
             f"reaches <b>ROC-AUC = {primary['fraud_roc_auc']:.3f}</b> (95% CI [{auc_ci[0]:.3f}, {auc_ci[1]:.3f}], PR-AUC = "
             f"<b>{primary['fraud_pr_auc']:.3f}</b>). Experimental <b>Calibrated ML (B)</b> improved continuous ranking "
             f"(ROC-AUC {ml_ab.get('fraud_roc_auc', 0.94):.3f}, PR-AUC {ml_ab.get('fraud_pr_auc', 0.903):.3f}; unbiased "
@@ -515,7 +518,9 @@ def build_report(
             f"routed to review; experimental Config B rises to {ml_ab.get('human_review_rate', 0.44)*100:.1f}%). "
             f"In Configuration C (<i>Fault-Injection Stress Test</i>, not a live LLM benchmark), deterministic injection of "
             f"invalid citations on 1/7 (14.3%) of calls triggered <b>{fault_regens} rejections/fallbacks</b> and maintained "
-            f"<b>100.00%</b> referential citation validity with 0 JSON Schema errors.",
+            f"<b>100.00%</b> referential citation validity with 0 JSON Schema errors. Additional checks: a 30-PDF French estimate "
+            f"benchmark (25 text + 5 scanned <code>RapidOCR</code>) reaches <b>100%</b> amount &amp; date accuracy (zones micro-F1 "
+            f"<b>0.862</b>, dev-set check), and Boundary-2 counterfactual ablation (<code>&lt;1 ms</code>) verifies evidence impact.",
             body,
         )
     )
