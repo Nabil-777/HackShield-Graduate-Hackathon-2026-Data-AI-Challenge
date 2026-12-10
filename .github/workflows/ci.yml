@@ -1,0 +1,29 @@
+name: VeriClaim CI (7-Gate Verification)
+
+on:
+  push:
+    branches: ["BRANCH_thing"]
+  pull_request:
+    branches: ["BRANCH_thing"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout BRANCH_thing
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install CPU PyTorch & VeriClaim dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.2,<3.0" "torchvision>=0.17,<1.0"
+          pip install -r requirements.txt
+
+      - name: Run 7-Gate Automated Verification (34 pytest tests + schema + YOLO + OCR)
+        run: python scripts/verify_all.py
