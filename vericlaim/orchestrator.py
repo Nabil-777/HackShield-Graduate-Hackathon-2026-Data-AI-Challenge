@@ -34,6 +34,7 @@ def _resolve_default_yolo_weights() -> Path:
 
 
 DEFAULT_YOLO_WEIGHTS = _resolve_default_yolo_weights()
+DEFAULT_VEHICLE_GATE_WEIGHTS = REPO_ROOT / "models" / "yolo26n_coco_gate.pt"
 
 
 def run_claim(
@@ -46,6 +47,7 @@ def run_claim(
     schema_path: Path | None = DEFAULT_SCHEMA_PATH,
     known_phashes: dict[str, str] | None = None,
     yolo_weights_path: Path | None = DEFAULT_YOLO_WEIGHTS,
+    vehicle_gate_weights_path: Path | None = DEFAULT_VEHICLE_GATE_WEIGHTS,
     vision_backend: str | None = None,
     fraud_scorer_mode: Literal["noisy_or", "calibrated_ml"] = "noisy_or",
     ml_scorer: CalibratedLogisticFraudScorer | None = None,
@@ -105,6 +107,7 @@ def run_claim(
         known_phashes=known_phashes,
         yolo_weights_path=yolo_weights_path,
         vision_backend=vision_backend or os.getenv("VERICLAIM_VISION", "auto"),
+        vehicle_gate_weights_path=vehicle_gate_weights_path,
     )
     evidences.extend(img_evs)
     for err in img_errs:

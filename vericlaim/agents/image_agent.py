@@ -138,6 +138,7 @@ def _analyze_svg(path: Path) -> tuple[dict[str, Any], float, str]:
 
 
 _YOLO_CACHE: dict[str, Any] = {}
+VEHICLE_COCO_CLASSES: frozenset[str] = frozenset({"car", "truck", "bus", "motorcycle"})
 
 
 def _load_yolo(weights: Path) -> tuple[Any | None, str | None]:
@@ -154,6 +155,43 @@ def _load_yolo(weights: Path) -> tuple[Any | None, str | None]:
     except Exception as exc:  # corrupted / incompatible weights
         return None, f"weights_load_error:{type(exc).__name__}"
     return _YOLO_CACHE[key], None
+
+
+def _run_vehicle_gate(
+    path: Path,
+    gate_weights_path: Path | None,
+    conf_threshold: float = 0.20,
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Stage-1 Vehicle Presence Gate (COCO YOLO26n) to reject off-topic non-vehicle images."""
+    if not gate_weights_path or not gate_weights_path.exists():
+        return None, "vehicle_gate_weights_missing"
+    model, reason = _load_yolo(gate_weights_path)
+    if model is None:
+        return None, reason
+    try:
+        results = model(str(path), verbose=False, device="cpu", conf=conf_threshold)
+        if not results:
+            return None, "vehicle_gate_empty_result"
+        res = results[0]
+        names = res.names or {}
+        vehicle_classes: list[str] = []
+        vehicle_confs: list[float] = []
+        all_objects: list[str] = []
+        if res.boxes is not None and len(res.boxes) > 0:
+            for cls_idx, conf in zip(res.boxes.cls.tolist(), res.boxes.conf.tolist()):
+                label = str(names.get(int(cls_idx), int(cls_idx)))
+                all_objects.append(label)
+                if label in VEHICLE_COCO_CLASSES:
+                    vehicle_classes.append(label)
+                    vehicle_confs.append(float(conf))
+        return {
+            "vehicle_detected": bool(vehicle_classes),
+            "vehicle_classes": sorted(set(vehicle_classes)),
+            "vehicle_gate_conf": round(max(vehicle_confs), 3) if vehicle_confs else 0.0,
+            "detected_objects": sorted(set(all_objects)),
+        }, None
+    except Exception as exc:
+        return None, f"vehicle_gate_error:{type(exc).__name__}"
 
 
 def _run_yolo(path: Path, yolo_weights_path: Path | None) -> tuple[dict[str, Any] | None, str | None]:
@@ -221,6 +259,7 @@ def _analyze_raster(
     path: Path,
     yolo_weights_path: Path | None,
     vision_backend: str = "auto",
+    vehicle_gate_weights_path: Path | None = None,
 ) -> tuple[dict[str, Any], float, str, ErrorState | None]:
     with Image.open(path) as raw_img:
         exif_date = _extract_exif_date(raw_img)
@@ -253,11 +292,52 @@ def _analyze_raster(
         )
         return attrs, 0.35, claim_text, ErrorState.LOW_QUALITY
 
+    gate_out: dict[str, Any] | None = None
+    if vision_backend != "heuristic" and vehicle_gate_weights_path is not None:
+        gate_out, _gate_reason = _run_vehicle_gate(path, vehicle_gate_weights_path)
+        if gate_out is not None and not gate_out["vehicle_detected"]:
+            detected = gate_out["detected_objects"]
+            attrs = {
+                "zone": zone.value,
+                "zones": [z.value for z in zones],
+                "severity": DamageSeverity.UNKNOWN.value,
+                "damage_detected": False,
+                "vehicle_detected": False,
+                "vehicle_classes": [],
+                "vehicle_gate_conf": 0.0,
+                "detected_objects": detected,
+                "blur_laplacian_var": round(blur_var, 2),
+                "brightness_mean": round(brightness, 2),
+                "resolution": [width, height],
+                "quality_status": "no_vehicle_detected",
+                "phash": phash,
+                "exif_date": exif_date,
+                "extraction_mode": "yolo_vehicle_gate",
+            }
+            if detected:
+                claim_text = (
+                    f"Aucun vehicule detecte sur {path.name} (Stage-1 Vehicle Gate ; objets detectes : "
+                    f"{', '.join(detected)}). Piece hors-sujet renvoyee en revue humaine (Clause C-03)."
+                )
+            else:
+                claim_text = (
+                    f"Aucun vehicule identifiable sur {path.name} (Stage-1 Vehicle Gate). "
+                    f"Piece inexploitable renvoyee en revue humaine (Clause C-03)."
+                )
+            return attrs, 0.90, claim_text, ErrorState.LOW_QUALITY
+
     yolo_out, fallback_reason = (None, "heuristic_backend_selected")
     if vision_backend != "heuristic":
         yolo_out, fallback_reason = _run_yolo(path, yolo_weights_path)
     if yolo_out is not None:
         conf = float(yolo_out.pop("confidence"))
+        gate_meta: dict[str, Any] = {}
+        if gate_out is not None:
+            gate_meta = {
+                "vehicle_detected": True,
+                "vehicle_classes": gate_out["vehicle_classes"],
+                "vehicle_gate_conf": gate_out["vehicle_gate_conf"],
+            }
         attrs = {
             "zone": zone.value,
             "zones": [z.value for z in zones],
@@ -267,6 +347,7 @@ def _analyze_raster(
             "quality_status": "ok",
             "phash": phash,
             "exif_date": exif_date,
+            **gate_meta,
             **yolo_out,
         }
         claim_text = (
@@ -313,6 +394,7 @@ def run_image_agent(
     known_phashes: dict[str, str] | None = None,
     yolo_weights_path: Path | None = None,
     vision_backend: str = "auto",
+    vehicle_gate_weights_path: Path | None = None,
 ) -> tuple[list[EvidenceItem], list[ErrorState]]:
     """Inspect all image attachments and return structured EvidenceItems + encountered error states."""
     evidences: list[EvidenceItem] = []
@@ -346,7 +428,12 @@ def run_image_agent(
                 attrs, conf, claim_text = _analyze_svg(path)
                 err = None
             else:
-                attrs, conf, claim_text, err = _analyze_raster(path, yolo_weights_path, vision_backend)
+                attrs, conf, claim_text, err = _analyze_raster(
+                    path,
+                    yolo_weights_path,
+                    vision_backend,
+                    vehicle_gate_weights_path=vehicle_gate_weights_path,
+                )
         except Exception as exc:
             err = ErrorState.EXTRACTION_FAILED
             if err not in errors:

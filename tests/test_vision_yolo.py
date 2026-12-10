@@ -9,7 +9,12 @@ import pymupdf as fitz
 from PIL import Image
 
 from vericlaim.agents.image_agent import run_image_agent
-from vericlaim.orchestrator import DEFAULT_SCHEMA_PATH, DEFAULT_YOLO_WEIGHTS, run_claim
+from vericlaim.orchestrator import (
+    DEFAULT_SCHEMA_PATH,
+    DEFAULT_VEHICLE_GATE_WEIGHTS,
+    DEFAULT_YOLO_WEIGHTS,
+    run_claim,
+)
 from vericlaim.schemas import AttachmentKind, CanonicalAttachment, EvidenceStore
 
 
@@ -105,7 +110,7 @@ def test_full_pipeline_with_yolo_backend_validates_contract(tmp_path: Path) -> N
         "estimated_amount_eur": 1850,
         "attachments": [img_path.name, pdf_path.name],
     }
-    res = run_claim(claim, base_dir=tmp_path, vision_backend="yolo")
+    res = run_claim(claim, base_dir=tmp_path, vision_backend="yolo", vehicle_gate_weights_path=None)
     img_ev = next(e for e in res.evidence_store.evidences if e.source_type == "image")
     assert img_ev.attributes["extraction_mode"] == "yolo_seg_vehide"
 
@@ -115,3 +120,46 @@ def test_full_pipeline_with_yolo_backend_validates_contract(tmp_path: Path) -> N
         if e.source_type == "contract" and "clause_id" in e.attributes
     }
     assert set(res.decision.citations) <= valid_ids
+
+
+def test_stage1_vehicle_gate_rejects_non_vehicle_image(tmp_path: Path) -> None:
+    """Off-topic / non-vehicle image must be blocked by Stage-1 COCO gate -> human_review (C-03), 0 EUR."""
+    assert DEFAULT_VEHICLE_GATE_WEIGHTS.exists(), f"Missing Stage-1 gate weights: {DEFAULT_VEHICLE_GATE_WEIGHTS}"
+    img_path = _make_textured_test_jpeg(tmp_path / "offtopic_non_car.jpg", seed=314)
+    pdf_path = tmp_path / "devis_valide.pdf"
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text(
+        (50, 80),
+        "DEVIS DE REPARATION\nDate : 2026-11-18\nZone : pare-chocs avant\nTotal TTC : 2400 EUR",
+    )
+    doc.save(str(pdf_path))
+    doc.close()
+
+    claim = {
+        "claim_id": "CLM-GATE-NONCAR-001",
+        "policy_id": "POL-SYN-AUTO-001",
+        "incident": {
+            "date": "2026-11-17",
+            "type": "collision",
+            "description": "Choc frontal sur le pare-chocs avant.",
+        },
+        "estimated_amount_eur": 2400,
+        "attachments": [img_path.name, pdf_path.name],
+    }
+    res = run_claim(
+        claim,
+        base_dir=tmp_path,
+        vision_backend="yolo",
+        vehicle_gate_weights_path=DEFAULT_VEHICLE_GATE_WEIGHTS,
+    )
+    img_ev = next(e for e in res.evidence_store.evidences if e.source_type == "image")
+    assert img_ev.attributes["extraction_mode"] == "yolo_vehicle_gate"
+    assert img_ev.attributes["vehicle_detected"] is False
+    assert img_ev.attributes["quality_status"] == "no_vehicle_detected"
+    assert img_ev.attributes["usable"] is False
+    assert res.decision.decision == "undetermined"
+    assert res.decision.route == "human_review"
+    assert res.decision.eligible_amount_eur == 0.0
+    assert "C-03" in res.decision.clause_citations
+    res.evidence_store.validate_json_contract(DEFAULT_SCHEMA_PATH)

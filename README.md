@@ -1,4 +1,28 @@
-# VeriClaim Hackathon
+# VeriClaim — Team `thing` (`BRANCH_thing`)
+
+> **HackShield Graduate Hackathon 2026 E2 (Data & AI Challenge)** — **Equipe `thing`** (Nabil Baghoughi · Mohamed Ouzerzou)
+> **Rapport PDF (5 pages) :** [`report/VeriClaim_HackShield_E2_Report.pdf`](report/VeriClaim_HackShield_E2_Report.pdf) · **100 % Offline CPU · 0 cle API requise**
+
+### Resultats en 30 secondes (verifiables via `make verify`)
+
+| Critere | Resultat mesure | Source / Commande |
+|---|---|---|
+| **Cas officiels AXA (5/5)** | **100 % PASS** (`CLM-DEMO-001` + `CLM-SYN-001..004`) | `make demo` · `results/official/` |
+| **Hidden Test gele (`N=300`, Noisy-OR)** | **Decision Acc 90.33 %** (IC 95 % `[87.0 %, 93.7 %]`) · **Macro-F1 0.918** | `results/eval/metrics.json` |
+| **Detection de fraude (`N=300`, 64 pos.)** | **Fraud F1 0.841** (`P=0.784`, `R=0.906`, `ROC-AUC=0.925`) | `results/eval/metrics.json` |
+| **Traçabilite & Anti-Hallucination** | **100 % citations valides** · **0 erreur JSON Schema** · Arbitre Aveugle prouve | `make test` (25 tests `pytest`) |
+| **Vision 2-Etages (VehiDE + COCO Gate)** | Stage-1 `yolo26n_coco_gate.pt` (rejet hors-sujet) + Stage-2 `yolo26n_vehide_seg.pt` (`Box mAP@50=0.418`, `broken_glass=0.743`) | `models/vehide_metrics.json` |
+| **Suite adversariale `OOD-25`** | **84.0 %** accuracy · **0.600** Fraud F1 (limites documentees dans le rapport) | `results/eval/metrics.json` |
+
+```bash
+# Installation + Verification complete (7 gates) + WebApp interactive (http://localhost:8000)
+make install && make verify && make ui       # Linux / macOS
+.\run.ps1 install; .\run.ps1 verify; .\run.ps1 ui   # Windows PowerShell
+```
+
+---
+
+## Kit de depart AXA (Reference)
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
 
@@ -99,7 +123,7 @@ make install
 | Action | Windows PowerShell | Linux / macOS | CLI Python direct |
 | --- | --- | --- | --- |
 | Executer les 5 cas officiels (`CLM-DEMO-001` + `CLM-SYN-001..004`) | `.\run.ps1 demo` | `make demo` | `python -m vericlaim demo` |
-| Lancer la suite de tests `pytest` (24 tests : officiels + YOLO + adversarial + API) | `.\run.ps1 test` | `make test` | `pytest -v` |
+| Lancer la suite de tests `pytest` (25 tests : officiels + YOLO 2-etages + adversarial + API) | `.\run.ps1 test` | `make test` | `pytest -v` |
 | Audit automatise complet en 7 gates (code, schema, metriques, PDF, securite) | `.\run.ps1 verify` | `make verify` | `python scripts/verify_all.py` |
 | Executer le banc d'evaluation gele (`N=300` hidden test + `OOD-25` + ablations + courbes) | `.\run.ps1 eval` | `make eval` | `python -m vericlaim eval` |
 | Ouvrir la WebApp interactive VeriClaim (`http://localhost:8000`) | `.\run.ps1 ui` | `make ui` | `uvicorn api.main:app --port 8000` |
