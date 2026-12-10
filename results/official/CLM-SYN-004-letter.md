@@ -15,3 +15,7 @@ Sinistre non couvert : une panne mecanique sans collision assuree est exclue de 
 - `ev-form-incident-date` (*form*, `synthetic-dataset/claims.json#/incident/date`) : La date du sinistre declaree est le 2026-11-28.
 - `ev-policy-coverage` (*contract*, `policies.json#POL-SYN-AUTO-004`) : Police POL-SYN-AUTO-004 (auto-basic) : garanties actives = third_party_liability, franchise = 0.00 EUR.
 - Clause contractuelle `C-02`
+
+## Observations de coherence inter-pieces
+
+- Piece jointe hors-perimetre (ev-pdf-repair-zone: zones=['front_bumper', 'front_left']) sur un sinistre declare honnetement en 'mechanical_failure' (ev-form-incident-type).

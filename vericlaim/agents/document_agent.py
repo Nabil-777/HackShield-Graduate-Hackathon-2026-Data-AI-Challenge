@@ -26,9 +26,12 @@ _DATE_LINE_RE = re.compile(
     re.IGNORECASE,
 )
 _REF_RE = re.compile(r"(?:reference|ref)\s*[:=：-]?\s*([A-Z0-9-]+)", re.IGNORECASE)
+# Line-anchored label with an explicit delimiter, so titles ("DEVIS DE REPARATION") or prose
+# ("Garantie réparation 12 mois") never hide the real zone line.
 _ZONE_LINE_RE = re.compile(
-    r"\b(?:zone|damaged[^\S\r\n]*area|r[ée]paration)[^\S\r\n]*[:=：-]?[^\S\r\n]*([^\s:=：-].*)",
-    re.IGNORECASE,
+    r"^[^\S\r\n]*(?:zone(?:[^\S\r\n]*endommag[ée]e)?|damaged[^\S\r\n]*area|r[ée]paration)"
+    r"[^\S\r\n]*[:=：][^\S\r\n]*(\S.*)$",
+    re.IGNORECASE | re.MULTILINE,
 )
 _RAPID_OCR_INSTANCE: object | None = None
 
@@ -78,9 +81,15 @@ def _read_document_text(path: Path) -> tuple[str, str]:
 
 
 def _parse_amount(raw_num: str) -> float | None:
-    cleaned = raw_num.strip().replace(" ", "")
+    cleaned = raw_num.strip().replace(" ", "").replace("\u00a0", "").replace("\u202f", "")
     if "," in cleaned and "." in cleaned:
-        cleaned = cleaned.replace(",", "")
+        # The last separator is the decimal mark: "1.550,00" (FR) or "1,550.00" (EN).
+        if cleaned.rfind(",") > cleaned.rfind("."):
+            cleaned = cleaned.replace(".", "").replace(",", ".")
+        else:
+            cleaned = cleaned.replace(",", "")
+    elif re.fullmatch(r"\d{1,3}(?:\.\d{3})+", cleaned):
+        cleaned = cleaned.replace(".", "")  # "1.550" / "12.345" = French thousands
     elif "," in cleaned:
         parts = cleaned.split(",")
         cleaned = "".join(parts) if len(parts[-1]) == 3 else ".".join(parts)
@@ -197,6 +206,9 @@ def run_document_agent(
         zone_line_match = _ZONE_LINE_RE.search(text)
         zone_source = zone_line_match.group(1) if zone_line_match else text
         zones = extract_zones(zone_source)
+        if not zones and zone_line_match:
+            zone_source = text
+            zones = extract_zones(zone_source)
         if zones:
             evidences.append(
                 EvidenceItem(
