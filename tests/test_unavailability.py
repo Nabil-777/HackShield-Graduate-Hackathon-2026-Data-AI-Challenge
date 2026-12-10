@@ -26,6 +26,8 @@ def test_missing_inputs_and_agent_crashes_prevent_automatic_payout(scenarios, sc
 
 def test_missing_yolo_weights_exercise_raster_fallback(scenarios):
     cases = scenarios["yolo_weights_missing"]["cases"]
+    baseline = scenarios["baseline"]["cases"]
+    assert [(c["decision"], c["route"]) for c in cases] == [(c["decision"], c["route"]) for c in baseline]
     assert [case["vision_fallback_reasons"] for case in cases] == [
         ["weights_missing"], ["weights_missing"], ["weights_missing"], [],
     ]

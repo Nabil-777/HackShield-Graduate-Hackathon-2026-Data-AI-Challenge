@@ -143,5 +143,6 @@ make install
 - `results/official/` : `decision.json`, `evidence-store.json`, `trace.json` et `letter.md` pour `CLM-DEMO-001` et `CLM-SYN-001..004`.
 - `results/eval/metrics.json` & `results/eval/plots/` : matrices de confusion, courbes Precision-Rappel / seuil de fraude, courbes d'entrainement VehiDE, intervalles Bootstrap 95 %, latences moyenne et `p95`, et table d'ablation.
 
-Dans `metrics.json`, `agent_reliability` indique les effectifs, les taux par statut et les erreurs par étape sur le test gelé et OOD-25. Sur les quatre dossiers de départ, `unavailability` mesure la part orientée vers une revue humaine ou fraude, la validité des citations et le repli en cas de poids YOLO manquants.
 - `report/VeriClaim_HackShield_E2_Report.pdf` : rapport technique complet en 13 sections (regenerable via `python scripts/generate_report.py`).
+
+Dans `metrics.json`, `agent_reliability` indique les effectifs, les taux par statut et les erreurs par étape sur le test gelé et OOD-25. Sur les quatre dossiers de départ, `unavailability` mesure la part orientée vers une revue humaine ou fraude, la validité des citations et le repli en cas de poids YOLO manquants. Les étapes du Boundary 2 (raisonneur contractuel, auditeur, score de fraude) ne posent pas de statut : leur 100 % `ok` est structurel, pas une fiabilité mesurée. Un agent en échec mène à une revue humaine, sauf si une exclusion contractuelle s'applique déjà (refus automatique motivé).
