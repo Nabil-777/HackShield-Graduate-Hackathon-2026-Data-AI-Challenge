@@ -79,8 +79,9 @@ def run_claim(
     evidences: list[EvidenceItem] = []
 
     # 2. Modal Specialists (Boundary 1 — authorized raw-file access)
-    # Each agent is isolated (a crash becomes `extraction_failed`, the claim continues to human
-    # review) and the agents run in parallel. Results are merged in this fixed order so the
+    # Each agent is isolated (a crash becomes `extraction_failed` and the claim continues; the
+    # arbiter sends it to human review unless a contractual exclusion already applies) and the
+    # agents run in parallel. Results are merged in this fixed order so the
     # EvidenceStore is identical to a sequential run. To add an agent, append an AgentSpec.
     resolved_vision = vision_backend or os.getenv("VERICLAIM_VISION", "auto")
     agent_specs = [
@@ -104,6 +105,15 @@ def run_claim(
         for err in agent_run.errors:
             if err not in accumulated_errors:
                 accumulated_errors.append(err)
+        if agent_run.name == "image_agent" and agent_run.step is not None:
+            # Surface silent vision fallbacks (missing YOLO / vehicle-gate weights) in the trace.
+            reasons: set[str] = set()
+            for ev in agent_run.evidences:
+                for key in ("vision_fallback_reason", "vehicle_gate_skipped_reason"):
+                    val = ev.attributes.get(key)
+                    if val and val != "heuristic_backend_selected":
+                        reasons.add(f"{key}={val}")
+            agent_run.step.notes.extend(sorted(reasons))
         trace.append(agent_run.step)
 
     store = EvidenceStore(claim_id=claim.claim_id, domain="auto", evidences=evidences)

@@ -293,8 +293,11 @@ def _analyze_raster(
         return attrs, 0.35, claim_text, ErrorState.LOW_QUALITY
 
     gate_out: dict[str, Any] | None = None
+    gate_skip: dict[str, Any] = {}
     if vision_backend != "heuristic" and vehicle_gate_weights_path is not None:
-        gate_out, _gate_reason = _run_vehicle_gate(path, vehicle_gate_weights_path)
+        gate_out, gate_reason = _run_vehicle_gate(path, vehicle_gate_weights_path)
+        if gate_out is None and gate_reason:
+            gate_skip = {"vehicle_gate_skipped_reason": gate_reason}
         if gate_out is not None and not gate_out["vehicle_detected"]:
             detected = gate_out["detected_objects"]
             attrs = {
@@ -348,6 +351,7 @@ def _analyze_raster(
             "phash": phash,
             "exif_date": exif_date,
             **gate_meta,
+            **gate_skip,
             **yolo_out,
         }
         claim_text = (
@@ -381,6 +385,7 @@ def _analyze_raster(
         "exif_date": exif_date,
         "extraction_mode": "raster_heuristic",
         "vision_fallback_reason": fallback_reason,
+        **gate_skip,
     }
     claim_text = (
         f"Image {path.name} validee (qualite OK) : zone='{zone.value}', severite='{severity.value}'."

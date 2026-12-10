@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,7 @@ from sklearn.metrics import (
 
 from scripts.build_ood_suite import OOD_DIR, build_ood_suite
 from scripts.generate_cases import BENCH_DIR, generate_benchmark
+from scripts.unavailability import run_unavailability_scenarios
 from vericlaim.consistency import audit_consistency
 from vericlaim.fraud import FEATURE_NAMES, CalibratedLogisticFraudScorer, extract_fraud_features
 from vericlaim.orchestrator import DEFAULT_SCHEMA_PATH, REPO_ROOT, run_claim
@@ -128,6 +130,7 @@ def _evaluate_split(
     ml_scorer: CalibratedLogisticFraudScorer | None = None,
     explainer: Any = None,
     compute_ci: bool = False,
+    reliability: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     phash_db: dict[str, str] = {}
     if anchor is not None:
@@ -143,6 +146,8 @@ def _evaluate_split(
 
     latencies: list[float] = []
     step_latencies: dict[str, list[float]] = {}
+    step_statuses: dict[str, Counter[str]] = {}
+    step_errors: dict[str, Counter[str]] = {}
     valid_citations_count = 0
     precond_met_count = 0
     schema_errors = 0
@@ -171,6 +176,11 @@ def _evaluate_split(
         total_regens += res.regenerations
         for step in res.trace:
             step_latencies.setdefault(step.step_name, []).append(step.duration_ms)
+            if reliability is not None:
+                step_statuses.setdefault(step.step_name, Counter())[step.status] += 1
+                step_errors.setdefault(step.step_name, Counter()).update(
+                    {error.value for error in step.error_states}
+                )
 
         try:
             res.evidence_store.validate_json_contract(DEFAULT_SCHEMA_PATH)
@@ -223,6 +233,16 @@ def _evaluate_split(
     dec_labels = ["covered", "not_covered", "undetermined"]
     route_labels = ["automatic", "human_review", "fraud_review"]
     human_review_count = sum(1 for r in y_pred_route if r in {"human_review", "fraud_review"})
+
+    if reliability is not None:
+        for name, statuses in step_statuses.items():
+            total = sum(statuses.values())
+            counts = {status: statuses[status] for status in ("ok", "degraded", "error")}
+            reliability[name] = {
+                "counts": counts,
+                "rates": {status: round(count / total, 4) for status, count in counts.items()},
+                "error_states": dict(sorted(step_errors[name].items(), key=lambda item: (-item[1], item[0]))),
+            }
 
     cis: dict[str, list[float]] = {}
     if compute_ci:
@@ -350,8 +370,13 @@ def run_full_evaluation() -> dict[str, Any]:
 
     ml_scorer = _fit_ml_fraud_on_dev(dev_records, anchor, policies_path, clauses)
 
+    agent_reliability: dict[str, dict[str, Any]] = {
+        "hidden_test_primary": {},
+        "ood_adversarial_25": {},
+    }
     ablation_noisy_or = _evaluate_split(
-        hidden_records, BENCH_DIR, policies_path, clauses, anchor=anchor, scorer_mode="noisy_or", ml_scorer=None, compute_ci=True
+        hidden_records, BENCH_DIR, policies_path, clauses, anchor=anchor, scorer_mode="noisy_or",
+        ml_scorer=None, compute_ci=True, reliability=agent_reliability["hidden_test_primary"],
     )
     ablation_calibrated_ml = _evaluate_split(
         hidden_records, BENCH_DIR, policies_path, clauses, anchor=anchor, scorer_mode="calibrated_ml", ml_scorer=ml_scorer, compute_ci=True
@@ -379,6 +404,7 @@ def run_full_evaluation() -> dict[str, Any]:
         scorer_mode="noisy_or",
         ml_scorer=None,
         compute_ci=False,
+        reliability=agent_reliability["ood_adversarial_25"],
     )
 
     _save_plots(ablation_noisy_or, EVAL_OUT_DIR / "plots")
@@ -405,6 +431,8 @@ def run_full_evaluation() -> dict[str, Any]:
             "B_hybrid_calibrated_ml": ablation_calibrated_ml,
             "C_fault_injection_citation_guard": ablation_fault_guard,
         },
+        "agent_reliability": agent_reliability,
+        "unavailability": run_unavailability_scenarios(),
     }
 
     EVAL_OUT_DIR.mkdir(parents=True, exist_ok=True)
