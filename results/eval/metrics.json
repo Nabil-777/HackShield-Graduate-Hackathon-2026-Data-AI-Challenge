@@ -2153,5 +2153,594 @@
         ]
       }
     }
+  },
+  "agent_reliability": {
+    "hidden_test_primary": {
+      "intake_validation": {
+        "counts": {
+          "ok": 283,
+          "degraded": 17,
+          "error": 0
+        },
+        "rates": {
+          "ok": 0.9433,
+          "degraded": 0.0567,
+          "error": 0.0
+        },
+        "error_states": {
+          "missing_required_document": 17,
+          "invalid_input": 7
+        }
+      },
+      "form_agent": {
+        "counts": {
+          "ok": 300,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "policy_loader": {
+        "counts": {
+          "ok": 300,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "image_agent": {
+        "counts": {
+          "ok": 291,
+          "degraded": 9,
+          "error": 0
+        },
+        "rates": {
+          "ok": 0.97,
+          "degraded": 0.03,
+          "error": 0.0
+        },
+        "error_states": {
+          "low_quality": 9
+        }
+      },
+      "document_agent": {
+        "counts": {
+          "ok": 285,
+          "degraded": 15,
+          "error": 0
+        },
+        "rates": {
+          "ok": 0.95,
+          "degraded": 0.05,
+          "error": 0.0
+        },
+        "error_states": {
+          "extraction_failed": 8,
+          "invalid_input": 7
+        }
+      },
+      "contract_reasoner_rag": {
+        "counts": {
+          "ok": 300,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "consistency_auditor": {
+        "counts": {
+          "ok": 300,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "fraud_aggregator": {
+        "counts": {
+          "ok": 300,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "blind_arbiter": {
+        "counts": {
+          "ok": 300,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      }
+    },
+    "ood_adversarial_25": {
+      "intake_validation": {
+        "counts": {
+          "ok": 21,
+          "degraded": 4,
+          "error": 0
+        },
+        "rates": {
+          "ok": 0.84,
+          "degraded": 0.16,
+          "error": 0.0
+        },
+        "error_states": {
+          "invalid_input": 3,
+          "missing_required_document": 1
+        }
+      },
+      "form_agent": {
+        "counts": {
+          "ok": 25,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "policy_loader": {
+        "counts": {
+          "ok": 25,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "image_agent": {
+        "counts": {
+          "ok": 24,
+          "degraded": 1,
+          "error": 0
+        },
+        "rates": {
+          "ok": 0.96,
+          "degraded": 0.04,
+          "error": 0.0
+        },
+        "error_states": {
+          "low_quality": 1
+        }
+      },
+      "document_agent": {
+        "counts": {
+          "ok": 23,
+          "degraded": 2,
+          "error": 0
+        },
+        "rates": {
+          "ok": 0.92,
+          "degraded": 0.08,
+          "error": 0.0
+        },
+        "error_states": {
+          "extraction_failed": 2
+        }
+      },
+      "contract_reasoner_rag": {
+        "counts": {
+          "ok": 25,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "consistency_auditor": {
+        "counts": {
+          "ok": 25,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "fraud_aggregator": {
+        "counts": {
+          "ok": 25,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      },
+      "blind_arbiter": {
+        "counts": {
+          "ok": 25,
+          "degraded": 0,
+          "error": 0
+        },
+        "rates": {
+          "ok": 1.0,
+          "degraded": 0.0,
+          "error": 0.0
+        },
+        "error_states": {}
+      }
+    }
+  },
+  "unavailability": {
+    "baseline": {
+      "n_claims": 4,
+      "review_count": 2,
+      "review_percentage": 50.0,
+      "cases": [
+        {
+          "claim_id": "CLM-SYN-001",
+          "decision": "covered",
+          "route": "automatic",
+          "error_states": [],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-002",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-003",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-004",
+          "decision": "not_covered",
+          "route": "automatic",
+          "error_states": [],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        }
+      ]
+    },
+    "no_image": {
+      "n_claims": 4,
+      "review_count": 3,
+      "review_percentage": 75.0,
+      "cases": [
+        {
+          "claim_id": "CLM-SYN-001",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-002",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-003",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-004",
+          "decision": "not_covered",
+          "route": "automatic",
+          "error_states": [],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        }
+      ]
+    },
+    "no_document": {
+      "n_claims": 4,
+      "review_count": 3,
+      "review_percentage": 75.0,
+      "cases": [
+        {
+          "claim_id": "CLM-SYN-001",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-002",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-003",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-004",
+          "decision": "not_covered",
+          "route": "automatic",
+          "error_states": [],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        }
+      ]
+    },
+    "image_agent_crash": {
+      "n_claims": 4,
+      "review_count": 3,
+      "review_percentage": 75.0,
+      "cases": [
+        {
+          "claim_id": "CLM-SYN-001",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [
+            "image_agent"
+          ],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-002",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "extraction_failed",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [
+            "image_agent"
+          ],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-003",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [
+            "image_agent"
+          ],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-004",
+          "decision": "not_covered",
+          "route": "automatic",
+          "error_states": [
+            "extraction_failed"
+          ],
+          "citations_valid": true,
+          "failed_steps": [
+            "image_agent"
+          ],
+          "vision_fallback_reasons": []
+        }
+      ]
+    },
+    "document_agent_crash": {
+      "n_claims": 4,
+      "review_count": 3,
+      "review_percentage": 75.0,
+      "cases": [
+        {
+          "claim_id": "CLM-SYN-001",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [
+            "document_agent"
+          ],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-002",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "extraction_failed",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [
+            "document_agent"
+          ],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-003",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "extraction_failed",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [
+            "document_agent"
+          ],
+          "vision_fallback_reasons": []
+        },
+        {
+          "claim_id": "CLM-SYN-004",
+          "decision": "not_covered",
+          "route": "automatic",
+          "error_states": [
+            "extraction_failed"
+          ],
+          "citations_valid": true,
+          "failed_steps": [
+            "document_agent"
+          ],
+          "vision_fallback_reasons": []
+        }
+      ]
+    },
+    "yolo_weights_missing": {
+      "n_claims": 4,
+      "review_count": 2,
+      "review_percentage": 50.0,
+      "cases": [
+        {
+          "claim_id": "CLM-SYN-001",
+          "decision": "covered",
+          "route": "automatic",
+          "error_states": [],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": [
+            "weights_missing"
+          ]
+        },
+        {
+          "claim_id": "CLM-SYN-002",
+          "decision": "undetermined",
+          "route": "human_review",
+          "error_states": [
+            "missing_required_document",
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": [
+            "weights_missing"
+          ]
+        },
+        {
+          "claim_id": "CLM-SYN-003",
+          "decision": "undetermined",
+          "route": "fraud_review",
+          "error_states": [
+            "needs_human_review"
+          ],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": [
+            "weights_missing"
+          ]
+        },
+        {
+          "claim_id": "CLM-SYN-004",
+          "decision": "not_covered",
+          "route": "automatic",
+          "error_states": [],
+          "citations_valid": true,
+          "failed_steps": [],
+          "vision_fallback_reasons": []
+        }
+      ]
+    }
   }
 }
