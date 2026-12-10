@@ -30,8 +30,8 @@
     "fraud_precision": 0.7838,
     "fraud_recall": 0.9062,
     "fraud_f1": 0.8406,
-    "fraud_roc_auc": 0.9253,
-    "fraud_pr_auc": 0.8318,
+    "fraud_roc_auc": 0.9306,
+    "fraud_pr_auc": 0.8558,
     "bootstrap_ci95": {
       "decision_accuracy_ci95": [
         0.87,
@@ -54,12 +54,12 @@
         0.9012
       ],
       "fraud_roc_auc_ci95": [
-        0.8792,
-        0.9632
+        0.8851,
+        0.9668
       ],
       "fraud_pr_auc_ci95": [
-        0.7425,
-        0.9037
+        0.7723,
+        0.9185
       ]
     },
     "citation_valid_rate": 1.0,
@@ -759,8 +759,8 @@
       "fraud_precision": 0.7838,
       "fraud_recall": 0.9062,
       "fraud_f1": 0.8406,
-      "fraud_roc_auc": 0.9253,
-      "fraud_pr_auc": 0.8318,
+      "fraud_roc_auc": 0.9306,
+      "fraud_pr_auc": 0.8558,
       "bootstrap_ci95": {
         "decision_accuracy_ci95": [
           0.87,
@@ -783,12 +783,12 @@
           0.9012
         ],
         "fraud_roc_auc_ci95": [
-          0.8792,
-          0.9632
+          0.8851,
+          0.9668
         ],
         "fraud_pr_auc_ci95": [
-          0.7425,
-          0.9037
+          0.7723,
+          0.9185
         ]
       },
       "citation_valid_rate": 1.0,
@@ -1715,8 +1715,8 @@
       "fraud_precision": 0.7838,
       "fraud_recall": 0.9062,
       "fraud_f1": 0.8406,
-      "fraud_roc_auc": 0.9253,
-      "fraud_pr_auc": 0.8318,
+      "fraud_roc_auc": 0.9306,
+      "fraud_pr_auc": 0.8558,
       "bootstrap_ci95": {},
       "citation_valid_rate": 1.0,
       "citation_precondition_support_rate": 1.0,

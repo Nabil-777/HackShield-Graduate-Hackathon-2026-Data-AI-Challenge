@@ -62,12 +62,12 @@
       0,
       0,
       0,
-      3,
-      2,
+      0,
+      0,
       16,
       3,
       8,
-      10,
+      15,
       4,
       7,
       5,
@@ -76,10 +76,10 @@
   },
   "at_threshold": {
     "rule": "fraud_score >= threshold",
-    "TP": 55,
+    "TP": 58,
     "FP": 16,
     "TN": 220,
-    "FN": 9
+    "FN": 6
   },
   "at_final_route": {
     "rule": "route == fraud_review (score threshold + arbiter rules)",
@@ -90,6 +90,6 @@
   },
   "mean_score": {
     "genuine": 0.1335,
-    "fraud": 0.6676
+    "fraud": 0.6853
   }
 }
