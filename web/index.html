@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeriClaim — Poste d'arbitrage sinistres auto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">VC</span>
+        <div>
+          <div class="brand-name">VeriClaim</div>
+          <div class="brand-sub">Arbitrage sinistres auto explicable</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Navigation principale">
+        <button class="nav-tab active" data-view="analyzer" role="tab" aria-selected="true">
+          Analyseur de sinistres
+        </button>
+        <button class="nav-tab" data-view="upload" role="tab" aria-selected="false">
+          Déposer un dossier
+        </button>
+        <button class="nav-tab" data-view="queue" role="tab" aria-selected="false">
+          File de revue humaine <span id="queue-badge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-tab" data-view="metrics" role="tab" aria-selected="false">
+          Évaluation &amp; métriques
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: ANALYZER -->
+    <section id="view-analyzer" class="view active">
+      <div class="selector-panel">
+        <div class="selector-header">
+          <div>
+            <h1>Choisissez un dossier sinistre à examiner</h1>
+            <p class="subtitle">Cliquez sur un cas ci-dessous pour voir les pièces du client, le raisonnement de l'IA et les preuves citées.</p>
+          </div>
+          <div class="scorer-switch" role="group" aria-label="Méthode de scoring fraude">
+            <button class="seg-btn active" data-scorer="noisy_or">Règles Noisy-OR (défaut)</button>
+            <button class="seg-btn" data-scorer="calibrated_ml">ML calibré (expérimental)</button>
+          </div>
+        </div>
+
+        <div id="case-selector-grid" class="case-grid"></div>
+
+        <div class="stress-bar">
+          <span class="stress-label">Simuler une panne ou une anomalie en direct :</span>
+          <label class="toggle-chip">
+            <input type="checkbox" id="pert-drop-doc" />
+            <span>Supprimer le devis</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="pert-corrupt-pdf" />
+            <span>Injecter un PDF corrompu</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="pert-blur-img" />
+            <span>Injecter une photo floue</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="pert-hallucinate" />
+            <span>Simuler une citation IA inventée</span>
+          </label>
+          <button id="btn-reset-pert" class="link-reset" hidden>Réinitialiser</button>
+        </div>
+      </div>
+
+      <div id="analyzer-output" class="analysis-root"></div>
+    </section>
+
+    <!-- VIEW 2: CUSTOM UPLOAD -->
+    <section id="view-upload" class="view">
+      <div class="panel upload-panel">
+        <h1>Tester votre propre dossier sinistre</h1>
+        <p class="subtitle">Renseignez la déclaration et joignez une photo de véhicule (PNG, JPG ou SVG) et un devis (PDF ou TXT). VeriClaim l'analyse instantanément.</p>
+
+        <form id="upload-form" class="upload-form">
+          <div class="form-grid">
+            <label class="field">
+              <span>Numéro de dossier</span>
+              <input type="text" name="claim_id" value="CLM-TEST-001" required />
+            </label>
+            <label class="field">
+              <span>Contrat d'assurance</span>
+              <select name="policy_id">
+                <option value="POL-SYN-AUTO-001">POL-SYN-AUTO-001 — Auto Premium (Collision, franchise 300 €)</option>
+                <option value="POL-SYN-AUTO-002">POL-SYN-AUTO-002 — Auto Premium (Collision, franchise 500 €)</option>
+                <option value="POL-SYN-AUTO-003">POL-SYN-AUTO-003 — Auto Standard (Collision, franchise 750 €)</option>
+                <option value="POL-SYN-AUTO-004">POL-SYN-AUTO-004 — Auto Basic (Responsabilité civile seule)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Date de l'incident</span>
+              <input type="date" name="incident_date" value="2026-11-17" required />
+            </label>
+            <label class="field">
+              <span>Type d'événement</span>
+              <select name="incident_type">
+                <option value="collision">Collision / Accident</option>
+                <option value="mechanical_failure">Panne mécanique (hors collision)</option>
+                <option value="glass">Bris de glace</option>
+                <option value="theft">Vol</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Montant estimé par le client (€)</span>
+              <input type="number" name="estimated_amount_eur" value="1850" min="1" step="10" required />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Description de l'accident (français ou anglais)</span>
+            <textarea name="description" rows="2" required>Choc latéral gauche sur la portière avant gauche lors d'une manœuvre de stationnement.</textarea>
+          </label>
+
+          <div id="dropzone" class="dropzone">
+            <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt" />
+            <div class="dropzone-title">Glissez vos photos et devis ici, ou cliquez pour parcourir</div>
+            <div class="dropzone-hint">Formats acceptés : PNG, JPG, SVG (photos) et PDF, TXT (devis de réparation)</div>
+            <div id="file-list" class="file-pills"></div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="btn-submit-upload">Analyser ce dossier</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="upload-output" class="analysis-root"></div>
+    </section>
+
+    <!-- VIEW 3: HUMAN REVIEW QUEUE -->
+    <section id="view-queue" class="view">
+      <div class="panel">
+        <h1>File de revue humaine &amp; enquête fraude</h1>
+        <p class="subtitle">Aucun dossier ambigu ou suspect n'est rejeté automatiquement. Un gestionnaire examine ici les preuves signalées par VeriClaim avant toute décision.</p>
+        <div id="queue-list" class="queue-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: METRICS & EVALUATION -->
+    <section id="view-metrics" class="view">
+      <div id="metrics-root"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

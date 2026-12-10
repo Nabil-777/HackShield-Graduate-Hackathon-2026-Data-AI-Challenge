@@ -1,0 +1,36 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "coverage_decision": "covered",
+  "route": "automatic",
+  "fraud_risk": "low",
+  "fraud_score": 0.08,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-pdf-estimate-amount",
+    "ev-image-damage-left-side",
+    "ev-policy-coverage",
+    "C-01",
+    "C-05"
+  ],
+  "evidence_ids": [
+    "ev-form-incident-date",
+    "ev-form-incident-type",
+    "ev-pdf-estimate-amount",
+    "ev-image-damage-left-side",
+    "ev-policy-coverage",
+    "ev-contract-c-01",
+    "ev-contract-c-05"
+  ],
+  "clause_citations": [
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.977,
+  "needs_human_review": false,
+  "error_states": [],
+  "explanation": "Collision couverte et preuves coherentes (Clause C-01). Montant eligible : devis de 1850.00 EUR moins franchise de 300.00 EUR = 1550.00 EUR (Clause C-05)."
+}

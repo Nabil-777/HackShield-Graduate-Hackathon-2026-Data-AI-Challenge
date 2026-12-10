@@ -1,0 +1,170 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-20.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-20",
+        "declared_at": null
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/incident/type",
+      "claim": "Type de sinistre normalise : 'collision' (description : Front impact at low speed.).",
+      "confidence": 0.98,
+      "attributes": {
+        "event_type": "collision",
+        "declared_type_raw": "collision",
+        "description_inferred_type": "collision",
+        "declared_zones": [
+          "front_bumper"
+        ],
+        "declared_severity": "moderate",
+        "description": "Front impact at low speed."
+      }
+    },
+    {
+      "evidence_id": "ev-form-estimated-amount",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/estimated_amount_eur",
+      "claim": "Montant estime declare sur le formulaire : 4200.00 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "estimated_amount_eur": 4200.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-missing-attachments",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/attachments",
+      "claim": "Pieces justificatives obligatoires absentes du dossier : repair_estimate_document.",
+      "confidence": 1.0,
+      "attributes": {
+        "missing_required_kinds": [
+          "repair_estimate_document"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-002",
+      "claim": "Police POL-SYN-AUTO-002 (auto-premium) : garanties actives = collision_damage, theft, glass, franchise = 500.00 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-002",
+        "product": "auto-premium",
+        "coverages": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "deductible_eur": 500.0,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "in_effective_period": true,
+        "days_since_inception": 323,
+        "required_coverage_for_event": "collision_damage",
+        "peril_covered_by_policy": true
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-front-bumper",
+      "source_type": "image",
+      "source_ref": "damage-front-bumper.svg#front_bumper",
+      "claim": "L'illustration damage-front-bumper.svg ne montre aucun dommage notable sur la zone 'front_bumper'.",
+      "confidence": 0.87,
+      "attributes": {
+        "zone": "front_bumper",
+        "zones": [
+          "front_bumper"
+        ],
+        "severity": "none",
+        "damage_detected": false,
+        "has_red_damage_overlay": false,
+        "extraction_mode": "svg_structural",
+        "phash": "bd97971c8e6268c8",
+        "usable": true
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement) : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 0.99,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement",
+        "retrieval_score": 0.99
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 0.99,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "retrieval_score": 0.99
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 0.961,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "retrieval_score": 0.961
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review) : Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 0.961,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review",
+        "retrieval_score": 0.961
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02 (Mechanical failure) : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "confidence": 0.938,
+      "attributes": {
+        "clause_id": "C-02",
+        "title": "Mechanical failure",
+        "retrieval_score": 0.938
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.08,
+    "signals": [
+      "Evaluation definitive du risque impossible : piece justificative obligatoire manquante ou inexploitable (Clause C-03)."
+    ]
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "Collision declaree (ev-form-incident-type) mais aucune image fournie (ev-image-damage-front-bumper) ne montre de dommage visible."
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "coverage_decision": "not_covered",
+  "route": "automatic",
+  "fraud_risk": "low",
+  "fraud_score": 0.08,
+  "fraud_signals": [],
+  "eligible_amount_eur": 0.0,
+  "citations": [
+    "ev-form-incident-type",
+    "ev-form-incident-date",
+    "ev-policy-coverage",
+    "C-02"
+  ],
+  "evidence_ids": [
+    "ev-form-incident-type",
+    "ev-form-incident-date",
+    "ev-policy-coverage",
+    "ev-contract-c-02"
+  ],
+  "clause_citations": [
+    "C-02"
+  ],
+  "confidence": 0.992,
+  "needs_human_review": false,
+  "error_states": [],
+  "explanation": "Sinistre non couvert : une panne mecanique sans collision assuree est exclue de la garantie dommages collision au titre de la Clause C-02."
+}

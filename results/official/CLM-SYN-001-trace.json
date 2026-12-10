@@ -1,0 +1,101 @@
+[
+  {
+    "step_name": "intake_validation",
+    "duration_ms": 0.573,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [],
+    "notes": []
+  },
+  {
+    "step_name": "form_agent",
+    "duration_ms": 0.04,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-type",
+      "ev-form-estimated-amount"
+    ],
+    "notes": []
+  },
+  {
+    "step_name": "policy_loader",
+    "duration_ms": 0.014,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [
+      "ev-policy-coverage"
+    ],
+    "notes": []
+  },
+  {
+    "step_name": "image_agent",
+    "duration_ms": 12.917,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [
+      "ev-image-damage-left-side"
+    ],
+    "notes": []
+  },
+  {
+    "step_name": "document_agent",
+    "duration_ms": 0.161,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [
+      "ev-pdf-estimate-amount",
+      "ev-pdf-estimate-date"
+    ],
+    "notes": []
+  },
+  {
+    "step_name": "contract_reasoner_rag",
+    "duration_ms": 2.905,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [
+      "ev-contract-c-05",
+      "ev-contract-c-01",
+      "ev-contract-c-04",
+      "ev-contract-c-02",
+      "ev-contract-c-03"
+    ],
+    "notes": []
+  },
+  {
+    "step_name": "consistency_auditor",
+    "duration_ms": 0.046,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [],
+    "notes": [
+      "status=consistent",
+      "issues=0"
+    ]
+  },
+  {
+    "step_name": "fraud_aggregator",
+    "duration_ms": 0.028,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [],
+    "notes": [
+      "score=0.08",
+      "risk_band=low"
+    ]
+  },
+  {
+    "step_name": "blind_arbiter",
+    "duration_ms": 0.052,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [],
+    "notes": [
+      "decision=covered",
+      "route=automatic",
+      "regenerations=0"
+    ]
+  }
+]

@@ -1,0 +1,103 @@
+[
+  {
+    "step_name": "intake_validation",
+    "duration_ms": 0.388,
+    "status": "degraded",
+    "error_states": [
+      "missing_required_document"
+    ],
+    "produced_evidence_ids": [],
+    "notes": [
+      "Pieces obligatoires manquantes pour collision: repair_estimate_document."
+    ]
+  },
+  {
+    "step_name": "form_agent",
+    "duration_ms": 0.036,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-type",
+      "ev-form-estimated-amount",
+      "ev-form-missing-attachments"
+    ],
+    "notes": []
+  },
+  {
+    "step_name": "policy_loader",
+    "duration_ms": 0.012,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [
+      "ev-policy-coverage"
+    ],
+    "notes": []
+  },
+  {
+    "step_name": "image_agent",
+    "duration_ms": 11.022,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [
+      "ev-image-damage-front-bumper"
+    ],
+    "notes": []
+  },
+  {
+    "step_name": "document_agent",
+    "duration_ms": 0.002,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [],
+    "notes": []
+  },
+  {
+    "step_name": "contract_reasoner_rag",
+    "duration_ms": 2.729,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [
+      "ev-contract-c-03",
+      "ev-contract-c-05",
+      "ev-contract-c-01",
+      "ev-contract-c-04",
+      "ev-contract-c-02"
+    ],
+    "notes": []
+  },
+  {
+    "step_name": "consistency_auditor",
+    "duration_ms": 0.035,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [],
+    "notes": [
+      "status=ambiguous",
+      "issues=1"
+    ]
+  },
+  {
+    "step_name": "fraud_aggregator",
+    "duration_ms": 0.023,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [],
+    "notes": [
+      "score=0.08",
+      "risk_band=unknown"
+    ]
+  },
+  {
+    "step_name": "blind_arbiter",
+    "duration_ms": 0.078,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [],
+    "notes": [
+      "decision=undetermined",
+      "route=human_review",
+      "regenerations=0"
+    ]
+  }
+]

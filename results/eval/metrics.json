@@ -1,0 +1,2157 @@
+{
+  "protocol": {
+    "total_generated": 400,
+    "dev_split_size": 100,
+    "frozen_hidden_test_size": 300,
+    "ood_adversarial_suite_size": 25,
+    "contract_clauses_count": 10,
+    "bootstrap_iterations": 1000,
+    "shipped_default_scorer": "noisy_or",
+    "ml_calibrated_weights": {
+      "pre_incident_estimate": 2.2083,
+      "amount_ratio_excess": 2.0023,
+      "zone_contradiction": 2.5747,
+      "severity_cost_mismatch": 0.8188,
+      "duplicate_image_phash": 0.6226,
+      "exif_before_incident": 1.6157,
+      "early_policy_claim": -0.4012,
+      "late_reporting_delay": 1.8698
+    },
+    "ml_calibrated_intercept": -1.2049
+  },
+  "hidden_test_primary": {
+    "n_cases": 300,
+    "n_fraud_positives": 64,
+    "scorer_mode": "noisy_or",
+    "decision_accuracy": 0.9033,
+    "decision_macro_f1": 0.9176,
+    "route_accuracy": 0.9033,
+    "human_review_rate": 0.3833,
+    "fraud_precision": 0.7838,
+    "fraud_recall": 0.9062,
+    "fraud_f1": 0.8406,
+    "fraud_roc_auc": 0.9253,
+    "fraud_pr_auc": 0.8318,
+    "bootstrap_ci95": {
+      "decision_accuracy_ci95": [
+        0.87,
+        0.9367
+      ],
+      "route_accuracy_ci95": [
+        0.87,
+        0.9367
+      ],
+      "fraud_precision_ci95": [
+        0.6866,
+        0.8702
+      ],
+      "fraud_recall_ci95": [
+        0.8333,
+        0.9688
+      ],
+      "fraud_f1_ci95": [
+        0.7705,
+        0.9012
+      ],
+      "fraud_roc_auc_ci95": [
+        0.8792,
+        0.9632
+      ],
+      "fraud_pr_auc_ci95": [
+        0.7425,
+        0.9037
+      ]
+    },
+    "citation_valid_rate": 1.0,
+    "citation_precondition_support_rate": 1.0,
+    "schema_errors": 0,
+    "citation_regenerations": 0,
+    "latency_mean_ms": 22.26,
+    "latency_p95_ms": 37.3,
+    "per_step_mean_ms": {
+      "intake_validation": 9.367,
+      "form_agent": 0.055,
+      "policy_loader": 0.016,
+      "image_agent": 2.662,
+      "document_agent": 1.296,
+      "contract_reasoner_rag": 4.598,
+      "consistency_auditor": 0.059,
+      "fraud_aggregator": 0.035,
+      "blind_arbiter": 0.064
+    },
+    "measured_api_cost_eur_per_claim": 0.0,
+    "decision_confusion_matrix": {
+      "labels": [
+        "covered",
+        "not_covered",
+        "undetermined"
+      ],
+      "matrix": [
+        [
+          116,
+          0,
+          23
+        ],
+        [
+          0,
+          63,
+          0
+        ],
+        [
+          6,
+          0,
+          92
+        ]
+      ]
+    },
+    "route_confusion_matrix": {
+      "labels": [
+        "automatic",
+        "human_review",
+        "fraud_review"
+      ],
+      "matrix": [
+        [
+          179,
+          7,
+          16
+        ],
+        [
+          0,
+          34,
+          0
+        ],
+        [
+          6,
+          0,
+          58
+        ]
+      ]
+    },
+    "examples": {
+      "correct": [
+        {
+          "claim_id": "CLM-BM-101",
+          "scenario": "missing_or_low_quality",
+          "expected_decision": "undetermined",
+          "predicted_decision": "undetermined",
+          "expected_route": "human_review",
+          "predicted_route": "human_review",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-type",
+            "ev-form-incident-date",
+            "ev-pdf-error",
+            "C-03"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-102",
+          "scenario": "uncovered_policy_or_exp",
+          "expected_decision": "not_covered",
+          "predicted_decision": "not_covered",
+          "expected_route": "automatic",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-policy-coverage",
+            "C-01"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-103",
+          "scenario": "clean_covered",
+          "expected_decision": "covered",
+          "predicted_decision": "covered",
+          "expected_route": "automatic",
+          "predicted_route": "automatic",
+          "fraud_score": 0.133,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-103-left-side",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-104",
+          "scenario": "legit_high_cost",
+          "expected_decision": "covered",
+          "predicted_decision": "covered",
+          "expected_route": "automatic",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-104-left-side",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-105",
+          "scenario": "clean_covered",
+          "expected_decision": "covered",
+          "predicted_decision": "covered",
+          "expected_route": "automatic",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-105-left-side",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        }
+      ],
+      "false_positive": [
+        {
+          "claim_id": "CLM-BM-113",
+          "scenario": "clerical_or_clock_error",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "fraud_review",
+          "fraud_score": 0.716,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-113-left-side",
+            "C-01",
+            "C-04"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-124",
+          "scenario": "clerical_or_clock_error",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "fraud_review",
+          "fraud_score": 0.63,
+          "citations": [
+            "ev-image-clm-bm-124-left-side",
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "C-01",
+            "C-04"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-127",
+          "scenario": "clerical_or_clock_error",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "fraud_review",
+          "fraud_score": 0.668,
+          "citations": [
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-policy-coverage",
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-image-clm-bm-127-left-side",
+            "C-01",
+            "C-04"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-135",
+          "scenario": "clerical_or_clock_error",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "fraud_review",
+          "fraud_score": 0.716,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-135-left-side",
+            "C-01",
+            "C-04"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-159",
+          "scenario": "clerical_or_clock_error",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "fraud_review",
+          "fraud_score": 0.716,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-159-left-side",
+            "C-01",
+            "C-04"
+          ]
+        }
+      ],
+      "false_negative": [
+        {
+          "claim_id": "CLM-BM-106",
+          "scenario": "latent_staged_fraud",
+          "expected_decision": "undetermined",
+          "predicted_decision": "covered",
+          "expected_route": "fraud_review",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-106-left-side",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-125",
+          "scenario": "latent_staged_fraud",
+          "expected_decision": "undetermined",
+          "predicted_decision": "covered",
+          "expected_route": "fraud_review",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-125-left-side",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-239",
+          "scenario": "latent_staged_fraud",
+          "expected_decision": "undetermined",
+          "predicted_decision": "covered",
+          "expected_route": "fraud_review",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-239-left-side",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-264",
+          "scenario": "latent_staged_fraud",
+          "expected_decision": "undetermined",
+          "predicted_decision": "covered",
+          "expected_route": "fraud_review",
+          "predicted_route": "automatic",
+          "fraud_score": 0.117,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-264-left-side",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-302",
+          "scenario": "latent_staged_fraud",
+          "expected_decision": "undetermined",
+          "predicted_decision": "covered",
+          "expected_route": "fraud_review",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-302-left-side",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        }
+      ],
+      "other_error": [
+        {
+          "claim_id": "CLM-BM-111",
+          "scenario": "borderline_noise",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "human_review",
+          "fraud_score": 0.279,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-111-left-side",
+            "ev-policy-coverage",
+            "C-03"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-234",
+          "scenario": "borderline_noise",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "human_review",
+          "fraud_score": 0.279,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-234-left-side",
+            "ev-policy-coverage",
+            "C-03"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-273",
+          "scenario": "borderline_noise",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "human_review",
+          "fraud_score": 0.279,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-273-left-side",
+            "ev-policy-coverage",
+            "C-03"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-328",
+          "scenario": "borderline_noise",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "human_review",
+          "fraud_score": 0.279,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-328-left-side",
+            "ev-policy-coverage",
+            "C-03"
+          ]
+        },
+        {
+          "claim_id": "CLM-BM-360",
+          "scenario": "borderline_noise",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "human_review",
+          "fraud_score": 0.279,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-image-clm-bm-360-left-side",
+            "ev-policy-coverage",
+            "C-03"
+          ]
+        }
+      ]
+    }
+  },
+  "ood_adversarial_25": {
+    "n_cases": 25,
+    "n_fraud_positives": 4,
+    "scorer_mode": "noisy_or",
+    "decision_accuracy": 0.84,
+    "decision_macro_f1": 0.8423,
+    "route_accuracy": 0.84,
+    "human_review_rate": 0.56,
+    "fraud_precision": 0.5,
+    "fraud_recall": 0.75,
+    "fraud_f1": 0.6,
+    "fraud_roc_auc": 0.8155,
+    "fraud_pr_auc": 0.665,
+    "bootstrap_ci95": {},
+    "citation_valid_rate": 1.0,
+    "citation_precondition_support_rate": 1.0,
+    "schema_errors": 0,
+    "citation_regenerations": 0,
+    "latency_mean_ms": 10.3,
+    "latency_p95_ms": 11.66,
+    "per_step_mean_ms": {
+      "intake_validation": 0.35,
+      "form_agent": 0.033,
+      "policy_loader": 0.01,
+      "image_agent": 2.003,
+      "document_agent": 0.11,
+      "contract_reasoner_rag": 4.069,
+      "consistency_auditor": 0.042,
+      "fraud_aggregator": 0.026,
+      "blind_arbiter": 0.047
+    },
+    "measured_api_cost_eur_per_claim": 0.0,
+    "decision_confusion_matrix": {
+      "labels": [
+        "covered",
+        "not_covered",
+        "undetermined"
+      ],
+      "matrix": [
+        [
+          7,
+          0,
+          2
+        ],
+        [
+          0,
+          3,
+          1
+        ],
+        [
+          1,
+          0,
+          11
+        ]
+      ]
+    },
+    "route_confusion_matrix": {
+      "labels": [
+        "automatic",
+        "human_review",
+        "fraud_review"
+      ],
+      "matrix": [
+        [
+          10,
+          0,
+          3
+        ],
+        [
+          0,
+          8,
+          0
+        ],
+        [
+          1,
+          0,
+          3
+        ]
+      ]
+    },
+    "examples": {
+      "correct": [
+        {
+          "claim_id": "OOD-001",
+          "scenario": "eu_date_and_comma_eur",
+          "expected_decision": "covered",
+          "predicted_decision": "covered",
+          "expected_route": "automatic",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-ood-left-door",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        },
+        {
+          "claim_id": "OOD-002",
+          "scenario": "zero_deductible_policy",
+          "expected_decision": "covered",
+          "predicted_decision": "covered",
+          "expected_route": "automatic",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-ood-left-door",
+            "ev-policy-coverage",
+            "C-01"
+          ]
+        },
+        {
+          "claim_id": "OOD-003",
+          "scenario": "exact_inception_day",
+          "expected_decision": "covered",
+          "predicted_decision": "covered",
+          "expected_route": "automatic",
+          "predicted_route": "automatic",
+          "fraud_score": 0.25,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-ood-left-door",
+            "ev-policy-coverage",
+            "C-01"
+          ]
+        },
+        {
+          "claim_id": "OOD-004",
+          "scenario": "exact_expiration_day",
+          "expected_decision": "covered",
+          "predicted_decision": "covered",
+          "expected_route": "automatic",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-ood-left-door",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        },
+        {
+          "claim_id": "OOD-005",
+          "scenario": "one_day_after_expiry",
+          "expected_decision": "not_covered",
+          "predicted_decision": "not_covered",
+          "expected_route": "automatic",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-policy-coverage",
+            "C-01"
+          ]
+        }
+      ],
+      "false_positive": [
+        {
+          "claim_id": "OOD-015",
+          "scenario": "covered_glass_breakage",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "fraud_review",
+          "fraud_score": 0.752,
+          "citations": [
+            "ev-form-incident-type",
+            "ev-image-ood-left-door",
+            "ev-pdf-repair-zone",
+            "ev-form-incident-date",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "C-01",
+            "C-04"
+          ]
+        },
+        {
+          "claim_id": "OOD-016",
+          "scenario": "uncovered_glass_on_rc",
+          "expected_decision": "not_covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "fraud_review",
+          "fraud_score": 0.752,
+          "citations": [
+            "ev-form-incident-type",
+            "ev-image-ood-left-door",
+            "ev-pdf-repair-zone",
+            "ev-form-incident-date",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "C-01",
+            "C-04"
+          ]
+        },
+        {
+          "claim_id": "OOD-025",
+          "scenario": "ood_innocent_garage_date_typo_fp",
+          "expected_decision": "covered",
+          "predicted_decision": "undetermined",
+          "expected_route": "automatic",
+          "predicted_route": "fraud_review",
+          "fraud_score": 0.716,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-pdf-estimate-date",
+            "ev-form-incident-type",
+            "ev-form-estimated-amount",
+            "ev-pdf-estimate-amount",
+            "ev-image-ood-left-door",
+            "C-01",
+            "C-04"
+          ]
+        }
+      ],
+      "false_negative": [
+        {
+          "claim_id": "OOD-024",
+          "scenario": "ood_staged_consistent_fraud_fn",
+          "expected_decision": "undetermined",
+          "predicted_decision": "covered",
+          "expected_route": "fraud_review",
+          "predicted_route": "automatic",
+          "fraud_score": 0.08,
+          "citations": [
+            "ev-form-incident-date",
+            "ev-form-incident-type",
+            "ev-pdf-estimate-amount",
+            "ev-image-ood-left-door",
+            "ev-policy-coverage",
+            "C-01",
+            "C-05"
+          ]
+        }
+      ],
+      "other_error": []
+    }
+  },
+  "ablations": {
+    "A_deterministic_noisy_or": {
+      "n_cases": 300,
+      "n_fraud_positives": 64,
+      "scorer_mode": "noisy_or",
+      "decision_accuracy": 0.9033,
+      "decision_macro_f1": 0.9176,
+      "route_accuracy": 0.9033,
+      "human_review_rate": 0.3833,
+      "fraud_precision": 0.7838,
+      "fraud_recall": 0.9062,
+      "fraud_f1": 0.8406,
+      "fraud_roc_auc": 0.9253,
+      "fraud_pr_auc": 0.8318,
+      "bootstrap_ci95": {
+        "decision_accuracy_ci95": [
+          0.87,
+          0.9367
+        ],
+        "route_accuracy_ci95": [
+          0.87,
+          0.9367
+        ],
+        "fraud_precision_ci95": [
+          0.6866,
+          0.8702
+        ],
+        "fraud_recall_ci95": [
+          0.8333,
+          0.9688
+        ],
+        "fraud_f1_ci95": [
+          0.7705,
+          0.9012
+        ],
+        "fraud_roc_auc_ci95": [
+          0.8792,
+          0.9632
+        ],
+        "fraud_pr_auc_ci95": [
+          0.7425,
+          0.9037
+        ]
+      },
+      "citation_valid_rate": 1.0,
+      "citation_precondition_support_rate": 1.0,
+      "schema_errors": 0,
+      "citation_regenerations": 0,
+      "latency_mean_ms": 22.26,
+      "latency_p95_ms": 37.3,
+      "per_step_mean_ms": {
+        "intake_validation": 9.367,
+        "form_agent": 0.055,
+        "policy_loader": 0.016,
+        "image_agent": 2.662,
+        "document_agent": 1.296,
+        "contract_reasoner_rag": 4.598,
+        "consistency_auditor": 0.059,
+        "fraud_aggregator": 0.035,
+        "blind_arbiter": 0.064
+      },
+      "measured_api_cost_eur_per_claim": 0.0,
+      "decision_confusion_matrix": {
+        "labels": [
+          "covered",
+          "not_covered",
+          "undetermined"
+        ],
+        "matrix": [
+          [
+            116,
+            0,
+            23
+          ],
+          [
+            0,
+            63,
+            0
+          ],
+          [
+            6,
+            0,
+            92
+          ]
+        ]
+      },
+      "route_confusion_matrix": {
+        "labels": [
+          "automatic",
+          "human_review",
+          "fraud_review"
+        ],
+        "matrix": [
+          [
+            179,
+            7,
+            16
+          ],
+          [
+            0,
+            34,
+            0
+          ],
+          [
+            6,
+            0,
+            58
+          ]
+        ]
+      },
+      "examples": {
+        "correct": [
+          {
+            "claim_id": "CLM-BM-101",
+            "scenario": "missing_or_low_quality",
+            "expected_decision": "undetermined",
+            "predicted_decision": "undetermined",
+            "expected_route": "human_review",
+            "predicted_route": "human_review",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-type",
+              "ev-form-incident-date",
+              "ev-pdf-error",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-102",
+            "scenario": "uncovered_policy_or_exp",
+            "expected_decision": "not_covered",
+            "predicted_decision": "not_covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-policy-coverage",
+              "C-01"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-103",
+            "scenario": "clean_covered",
+            "expected_decision": "covered",
+            "predicted_decision": "covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.133,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-103-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-104",
+            "scenario": "legit_high_cost",
+            "expected_decision": "covered",
+            "predicted_decision": "covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-104-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-105",
+            "scenario": "clean_covered",
+            "expected_decision": "covered",
+            "predicted_decision": "covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-105-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          }
+        ],
+        "false_positive": [
+          {
+            "claim_id": "CLM-BM-113",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.716,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-113-left-side",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-124",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.63,
+            "citations": [
+              "ev-image-clm-bm-124-left-side",
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-127",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.668,
+            "citations": [
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-policy-coverage",
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-image-clm-bm-127-left-side",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-135",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.716,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-135-left-side",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-159",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.716,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-159-left-side",
+              "C-01",
+              "C-04"
+            ]
+          }
+        ],
+        "false_negative": [
+          {
+            "claim_id": "CLM-BM-106",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-106-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-125",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-125-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-239",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-239-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-264",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.117,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-264-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-302",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-302-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          }
+        ],
+        "other_error": [
+          {
+            "claim_id": "CLM-BM-111",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-111-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-234",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-234-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-273",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-273-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-328",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-328-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-360",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-360-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          }
+        ]
+      }
+    },
+    "B_hybrid_calibrated_ml": {
+      "n_cases": 300,
+      "n_fraud_positives": 64,
+      "scorer_mode": "calibrated_ml",
+      "decision_accuracy": 0.8533,
+      "decision_macro_f1": 0.8761,
+      "route_accuracy": 0.85,
+      "human_review_rate": 0.44,
+      "fraud_precision": 0.7838,
+      "fraud_recall": 0.9062,
+      "fraud_f1": 0.8406,
+      "fraud_roc_auc": 0.9396,
+      "fraud_pr_auc": 0.9032,
+      "bootstrap_ci95": {
+        "decision_accuracy_ci95": [
+          0.8167,
+          0.8933
+        ],
+        "route_accuracy_ci95": [
+          0.8133,
+          0.89
+        ],
+        "fraud_precision_ci95": [
+          0.6866,
+          0.8702
+        ],
+        "fraud_recall_ci95": [
+          0.8333,
+          0.9688
+        ],
+        "fraud_f1_ci95": [
+          0.7705,
+          0.9012
+        ],
+        "fraud_roc_auc_ci95": [
+          0.8953,
+          0.9799
+        ],
+        "fraud_pr_auc_ci95": [
+          0.8395,
+          0.9558
+        ]
+      },
+      "citation_valid_rate": 1.0,
+      "citation_precondition_support_rate": 1.0,
+      "schema_errors": 0,
+      "citation_regenerations": 0,
+      "latency_mean_ms": 12.66,
+      "latency_p95_ms": 13.76,
+      "per_step_mean_ms": {
+        "intake_validation": 0.364,
+        "form_agent": 0.038,
+        "policy_loader": 0.012,
+        "image_agent": 3.151,
+        "document_agent": 1.109,
+        "contract_reasoner_rag": 4.108,
+        "consistency_auditor": 0.049,
+        "fraud_aggregator": 0.041,
+        "blind_arbiter": 0.054
+      },
+      "measured_api_cost_eur_per_claim": 0.0,
+      "decision_confusion_matrix": {
+        "labels": [
+          "covered",
+          "not_covered",
+          "undetermined"
+        ],
+        "matrix": [
+          [
+            100,
+            0,
+            39
+          ],
+          [
+            0,
+            63,
+            0
+          ],
+          [
+            5,
+            0,
+            93
+          ]
+        ]
+      },
+      "route_confusion_matrix": {
+        "labels": [
+          "automatic",
+          "human_review",
+          "fraud_review"
+        ],
+        "matrix": [
+          [
+            163,
+            23,
+            16
+          ],
+          [
+            0,
+            34,
+            0
+          ],
+          [
+            5,
+            1,
+            58
+          ]
+        ]
+      },
+      "examples": {
+        "correct": [
+          {
+            "claim_id": "CLM-BM-101",
+            "scenario": "missing_or_low_quality",
+            "expected_decision": "undetermined",
+            "predicted_decision": "undetermined",
+            "expected_route": "human_review",
+            "predicted_route": "human_review",
+            "fraud_score": 0.231,
+            "citations": [
+              "ev-form-incident-type",
+              "ev-form-incident-date",
+              "ev-pdf-error",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-102",
+            "scenario": "uncovered_policy_or_exp",
+            "expected_decision": "not_covered",
+            "predicted_decision": "not_covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.231,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-policy-coverage",
+              "C-01"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-103",
+            "scenario": "clean_covered",
+            "expected_decision": "covered",
+            "predicted_decision": "covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.195,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-103-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-104",
+            "scenario": "legit_high_cost",
+            "expected_decision": "covered",
+            "predicted_decision": "covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.33,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-104-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-105",
+            "scenario": "clean_covered",
+            "expected_decision": "covered",
+            "predicted_decision": "covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.231,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-105-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          }
+        ],
+        "false_positive": [
+          {
+            "claim_id": "CLM-BM-113",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.732,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-113-left-side",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-124",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.601,
+            "citations": [
+              "ev-image-clm-bm-124-left-side",
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-127",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.321,
+            "citations": [
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-policy-coverage",
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-image-clm-bm-127-left-side",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-135",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.732,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-135-left-side",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-159",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.732,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-159-left-side",
+              "C-01",
+              "C-04"
+            ]
+          }
+        ],
+        "false_negative": [
+          {
+            "claim_id": "CLM-BM-106",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.231,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-106-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-125",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "undetermined",
+            "expected_route": "fraud_review",
+            "predicted_route": "human_review",
+            "fraud_score": 0.373,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-125-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-239",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.231,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-239-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-264",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.199,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-264-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-302",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.231,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-302-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          }
+        ],
+        "other_error": [
+          {
+            "claim_id": "CLM-BM-111",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.264,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-111-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-177",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.386,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-177-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-192",
+            "scenario": "clean_covered",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.373,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-192-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-197",
+            "scenario": "clean_covered",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.351,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-197-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-213",
+            "scenario": "clean_covered",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.366,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-213-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          }
+        ]
+      }
+    },
+    "C_fault_injection_citation_guard": {
+      "n_cases": 300,
+      "n_fraud_positives": 64,
+      "scorer_mode": "noisy_or",
+      "decision_accuracy": 0.9033,
+      "decision_macro_f1": 0.9176,
+      "route_accuracy": 0.9033,
+      "human_review_rate": 0.3833,
+      "fraud_precision": 0.7838,
+      "fraud_recall": 0.9062,
+      "fraud_f1": 0.8406,
+      "fraud_roc_auc": 0.9253,
+      "fraud_pr_auc": 0.8318,
+      "bootstrap_ci95": {},
+      "citation_valid_rate": 1.0,
+      "citation_precondition_support_rate": 1.0,
+      "schema_errors": 0,
+      "citation_regenerations": 50,
+      "latency_mean_ms": 12.97,
+      "latency_p95_ms": 15.4,
+      "per_step_mean_ms": {
+        "intake_validation": 0.417,
+        "form_agent": 0.045,
+        "policy_loader": 0.013,
+        "image_agent": 2.643,
+        "document_agent": 1.24,
+        "contract_reasoner_rag": 4.416,
+        "consistency_auditor": 0.062,
+        "fraud_aggregator": 0.035,
+        "blind_arbiter": 0.085
+      },
+      "measured_api_cost_eur_per_claim": 0.0,
+      "decision_confusion_matrix": {
+        "labels": [
+          "covered",
+          "not_covered",
+          "undetermined"
+        ],
+        "matrix": [
+          [
+            116,
+            0,
+            23
+          ],
+          [
+            0,
+            63,
+            0
+          ],
+          [
+            6,
+            0,
+            92
+          ]
+        ]
+      },
+      "route_confusion_matrix": {
+        "labels": [
+          "automatic",
+          "human_review",
+          "fraud_review"
+        ],
+        "matrix": [
+          [
+            179,
+            7,
+            16
+          ],
+          [
+            0,
+            34,
+            0
+          ],
+          [
+            6,
+            0,
+            58
+          ]
+        ]
+      },
+      "examples": {
+        "correct": [
+          {
+            "claim_id": "CLM-BM-101",
+            "scenario": "missing_or_low_quality",
+            "expected_decision": "undetermined",
+            "predicted_decision": "undetermined",
+            "expected_route": "human_review",
+            "predicted_route": "human_review",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-type",
+              "ev-form-incident-date",
+              "ev-pdf-error",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-102",
+            "scenario": "uncovered_policy_or_exp",
+            "expected_decision": "not_covered",
+            "predicted_decision": "not_covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-policy-coverage",
+              "C-01"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-103",
+            "scenario": "clean_covered",
+            "expected_decision": "covered",
+            "predicted_decision": "covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.133,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-103-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-104",
+            "scenario": "legit_high_cost",
+            "expected_decision": "covered",
+            "predicted_decision": "covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-104-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-105",
+            "scenario": "clean_covered",
+            "expected_decision": "covered",
+            "predicted_decision": "covered",
+            "expected_route": "automatic",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-105-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          }
+        ],
+        "false_positive": [
+          {
+            "claim_id": "CLM-BM-113",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.716,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-113-left-side",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-124",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.63,
+            "citations": [
+              "ev-image-clm-bm-124-left-side",
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-127",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.668,
+            "citations": [
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-policy-coverage",
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-image-clm-bm-127-left-side",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-135",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.716,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-135-left-side",
+              "C-01",
+              "C-04"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-159",
+            "scenario": "clerical_or_clock_error",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "fraud_review",
+            "fraud_score": 0.716,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-pdf-estimate-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-159-left-side",
+              "C-01",
+              "C-04"
+            ]
+          }
+        ],
+        "false_negative": [
+          {
+            "claim_id": "CLM-BM-106",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-106-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-125",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-125-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-239",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-239-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-264",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.117,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-264-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-302",
+            "scenario": "latent_staged_fraud",
+            "expected_decision": "undetermined",
+            "predicted_decision": "covered",
+            "expected_route": "fraud_review",
+            "predicted_route": "automatic",
+            "fraud_score": 0.08,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-302-left-side",
+              "ev-policy-coverage",
+              "C-01",
+              "C-05"
+            ]
+          }
+        ],
+        "other_error": [
+          {
+            "claim_id": "CLM-BM-111",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-111-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-234",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-234-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-273",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-273-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-328",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-328-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          },
+          {
+            "claim_id": "CLM-BM-360",
+            "scenario": "borderline_noise",
+            "expected_decision": "covered",
+            "predicted_decision": "undetermined",
+            "expected_route": "automatic",
+            "predicted_route": "human_review",
+            "fraud_score": 0.279,
+            "citations": [
+              "ev-form-incident-date",
+              "ev-form-incident-type",
+              "ev-form-estimated-amount",
+              "ev-pdf-estimate-amount",
+              "ev-image-clm-bm-360-left-side",
+              "ev-policy-coverage",
+              "C-03"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

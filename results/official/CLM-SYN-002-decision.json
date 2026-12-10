@@ -1,0 +1,34 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": "undetermined",
+  "coverage_decision": "undetermined",
+  "route": "human_review",
+  "fraud_risk": "unknown",
+  "fraud_score": 0.08,
+  "fraud_signals": [],
+  "eligible_amount_eur": 0.0,
+  "citations": [
+    "ev-form-missing-attachments",
+    "ev-form-incident-type",
+    "ev-form-incident-date",
+    "ev-image-damage-front-bumper",
+    "C-03"
+  ],
+  "evidence_ids": [
+    "ev-form-missing-attachments",
+    "ev-form-incident-type",
+    "ev-form-incident-date",
+    "ev-image-damage-front-bumper",
+    "ev-contract-c-03"
+  ],
+  "clause_citations": [
+    "C-03"
+  ],
+  "confidence": 0.968,
+  "needs_human_review": true,
+  "error_states": [
+    "missing_required_document",
+    "needs_human_review"
+  ],
+  "explanation": "Preuve justificative obligatoire manquante ou inexploitable : conformément a la Clause C-03, l'absence de piece ne prouve pas une fraude mais requiert une revue humaine."
+}

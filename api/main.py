@@ -1,0 +1,374 @@
+"""FastAPI Backend & WebApp Server for VeriClaim (API + Interactive InsurTech Workbench)."""
+
+from __future__ import annotations
+
+import base64
+import copy
+import json
+import mimetypes
+import tempfile
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from PIL import Image, ImageFilter
+from pydantic import BaseModel, Field
+
+from vericlaim.arbiter import arbitrate
+from vericlaim.orchestrator import REPO_ROOT, run_claim
+from vericlaim.schemas import DecisionOutput, EvidenceStore, PipelineResult
+
+WEB_DIR = REPO_ROOT / "web"
+
+app = FastAPI(
+    title="VeriClaim Arbitration API & Workbench",
+    version="2.0.0",
+    description="Explainable & Traceable Multimodal Automobile Claim Arbitrator (HackShield E2)",
+)
+
+if WEB_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+
+
+class HallucinatingDemoExplainer:
+    """Deliberately emits an invented evidence ID so users can witness CitationValidator live."""
+
+    def generate_explanation(
+        self,
+        store: EvidenceStore,
+        draft_decision: DecisionOutput,
+    ) -> tuple[str, list[str]]:
+        return "Tentative d'hallucination LLM sur preuve inventee.", ["ev-invented-999", "C-99"]
+
+
+class ClaimEvaluationRequest(BaseModel):
+    claim: dict[str, Any]
+    base_subdir: str = Field(
+        default="data/synthetic-dataset",
+        description="Relative workspace subdirectory used to resolve relative attachment paths.",
+    )
+    fraud_scorer_mode: str = Field(default="noisy_or", pattern="^(noisy_or|calibrated_ml)$")
+
+
+class PerturbationOptions(BaseModel):
+    drop_doc: bool = False
+    corrupt_pdf: bool = False
+    blur_image: bool = False
+    hallucinate_llm: bool = False
+
+
+class ScenarioRequest(BaseModel):
+    claim: dict[str, Any]
+    base_subdir: str = "data/synthetic-dataset"
+    fraud_scorer_mode: str = Field(default="noisy_or", pattern="^(noisy_or|calibrated_ml)$")
+    perturbations: PerturbationOptions = Field(default_factory=PerturbationOptions)
+
+
+@app.exception_handler(Exception)
+async def _unhandled_exception_handler(_: Request, __: Exception) -> JSONResponse:
+    return JSONResponse(status_code=500, content={"error": "internal_server_error"})
+
+
+def _safe_resolve_under(root: Path, rel_path: str) -> Path:
+    candidate = (root / rel_path).resolve()
+    try:
+        candidate.relative_to(root.resolve())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid relative path") from exc
+    return candidate
+
+
+def _load_policies_map() -> dict[str, dict[str, Any]]:
+    pol_path = REPO_ROOT / "data" / "synthetic-dataset" / "policies.json"
+    if not pol_path.exists():
+        return {}
+    return {p["policy_id"]: p for p in json.loads(pol_path.read_text(encoding="utf-8"))}
+
+
+def _build_attachment_previews(raw_claim: dict[str, Any], base_dir: Path) -> list[dict[str, Any]]:
+    data_root = (REPO_ROOT / "data").resolve()
+    previews: list[dict[str, Any]] = []
+    for entry in raw_claim.get("attachments", []):
+        raw_p = entry if isinstance(entry, str) else entry.get("path", "")
+        resolved = (base_dir / raw_p).resolve()
+        if not resolved.exists() or not resolved.is_file():
+            continue
+        try:
+            rel_data = resolved.relative_to(data_root).as_posix()
+        except ValueError:
+            continue
+        ext = resolved.suffix.lower()
+        if ext in {".svg", ".png", ".jpg", ".jpeg", ".webp"}:
+            previews.append(
+                {
+                    "kind": "image",
+                    "name": resolved.name,
+                    "url": f"/api/attachment?rel={rel_data}",
+                }
+            )
+        elif ext in {".txt", ".md"}:
+            previews.append(
+                {
+                    "kind": "text",
+                    "name": resolved.name,
+                    "content": resolved.read_text(encoding="utf-8"),
+                }
+            )
+        elif ext == ".pdf":
+            previews.append(
+                {
+                    "kind": "pdf",
+                    "name": resolved.name,
+                    "url": f"/api/attachment?rel={rel_data}",
+                }
+            )
+    return previews
+
+
+@app.get("/", include_in_schema=False)
+def serve_webapp() -> FileResponse:
+    index_file = WEB_DIR / "index.html"
+    if not index_file.exists():
+        raise HTTPException(status_code=404, detail="WebApp not found")
+    return FileResponse(str(index_file))
+
+
+@app.get("/health")
+def health_check() -> dict[str, str]:
+    return {"status": "ok", "service": "vericlaim", "version": "2.0.0"}
+
+
+@app.get("/official-cases")
+def list_official_cases() -> list[dict[str, Any]]:
+    syn_path = REPO_ROOT / "data" / "synthetic-dataset" / "claims.json"
+    demo_path = REPO_ROOT / "data" / "sample-claim" / "claim.json"
+    out: list[dict[str, Any]] = []
+    if demo_path.exists():
+        out.append({"source": "data/sample-claim", "claim": json.loads(demo_path.read_text(encoding="utf-8"))})
+    if syn_path.exists():
+        for item in json.loads(syn_path.read_text(encoding="utf-8")):
+            out.append({"source": "data/synthetic-dataset", "claim": item})
+    return out
+
+
+@app.get("/api/cases-preview")
+def list_cases_with_previews() -> list[dict[str, Any]]:
+    meta = {
+        "CLM-SYN-001": {
+            "short_title": "Collision couverte",
+            "tag": "Cas normal",
+            "summary": "Choc lateral au parking, photo et devis coherents (1 850 EUR).",
+        },
+        "CLM-SYN-002": {
+            "short_title": "Devis manquant",
+            "tag": "Revue humaine",
+            "summary": "Impact avant declare (4 200 EUR) mais aucun devis joint.",
+        },
+        "CLM-SYN-003": {
+            "short_title": "Suspicion d'anomalie",
+            "tag": "Revue fraude",
+            "summary": "Devis date 7 jours avant le sinistre et montant gonfle 5.3x.",
+        },
+        "CLM-SYN-004": {
+            "short_title": "Panne moteur exclue",
+            "tag": "Non couvert",
+            "summary": "Panne mecanique sans collision sur contrat responsabilite civile.",
+        },
+        "CLM-DEMO-001": {
+            "short_title": "Dossier complet (3 vues)",
+            "tag": "Demo FR",
+            "summary": "Dossier francais avec 3 angles photo + devis de reparation.",
+        },
+    }
+    policies = _load_policies_map()
+    ordered_ids = ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004", "CLM-DEMO-001"]
+    raw_items = list_official_cases()
+    by_id = {item["claim"]["claim_id"]: item for item in raw_items}
+
+    enriched: list[dict[str, Any]] = []
+    for cid in ordered_ids:
+        item = by_id.get(cid)
+        if not item:
+            continue
+        claim = item["claim"]
+        base_dir = REPO_ROOT / item["source"]
+        pol = claim.get("policy") or policies.get(claim.get("policy_id", ""), {})
+        enriched.append(
+            {
+                "claim_id": cid,
+                "base_subdir": item["source"],
+                "meta": meta.get(cid, {"short_title": cid, "tag": "Sinistre", "summary": ""}),
+                "claim": claim,
+                "policy": pol,
+                "previews": _build_attachment_previews(claim, base_dir),
+            }
+        )
+    return enriched
+
+
+@app.get("/api/attachment")
+def get_attachment(rel: str = Query(...)) -> FileResponse:
+    data_root = REPO_ROOT / "data"
+    target = _safe_resolve_under(data_root, rel)
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="Attachment not found")
+    media_type, _ = mimetypes.guess_type(str(target))
+    return FileResponse(str(target), media_type=media_type or "application/octet-stream")
+
+
+@app.post("/claims/evaluate", response_model=PipelineResult)
+def evaluate_claim_endpoint(payload: ClaimEvaluationRequest) -> PipelineResult:
+    candidate_dir = _safe_resolve_under(REPO_ROOT, payload.base_subdir)
+    if not candidate_dir.exists():
+        raise HTTPException(status_code=400, detail="Invalid base_subdir")
+    return run_claim(
+        payload.claim,
+        base_dir=candidate_dir,
+        fraud_scorer_mode=payload.fraud_scorer_mode,  # type: ignore[arg-type]
+    )
+
+
+@app.post("/api/evaluate-scenario")
+def evaluate_scenario_endpoint(payload: ScenarioRequest) -> dict[str, Any]:
+    base_dir = _safe_resolve_under(REPO_ROOT, payload.base_subdir)
+    if not base_dir.exists():
+        raise HTTPException(status_code=400, detail="Invalid base_subdir")
+
+    working_claim = copy.deepcopy(payload.claim)
+    pert = payload.perturbations
+    active_perturbations: list[str] = []
+
+    with tempfile.TemporaryDirectory() as tmp_str:
+        tmp_dir = Path(tmp_str)
+        if pert.drop_doc:
+            active_perturbations.append("Devis supprime")
+            atts = working_claim.get("attachments", [])
+            working_claim["attachments"] = [
+                a
+                for a in atts
+                if "estimate" not in (a if isinstance(a, str) else a.get("path", ""))
+            ]
+        if pert.corrupt_pdf:
+            active_perturbations.append("PDF corrompu injecte")
+            bad_pdf = tmp_dir / "devis-corrompu.pdf"
+            bad_pdf.write_bytes(b"CORRUPTED_NON_PDF_STREAM")
+            working_claim["attachments"] = list(working_claim.get("attachments", [])) + [str(bad_pdf)]
+        if pert.blur_image:
+            active_perturbations.append("Photo floue injectee")
+            blur_png = tmp_dir / "photo-floue.png"
+            Image.fromarray(np.full((260, 360, 3), 125, dtype=np.uint8)).filter(
+                ImageFilter.GaussianBlur(10)
+            ).save(blur_png)
+            working_claim["attachments"] = [str(blur_png)] + [
+                a
+                for a in working_claim.get("attachments", [])
+                if "estimate" in (a if isinstance(a, str) else a.get("path", ""))
+            ]
+
+        explainer = HallucinatingDemoExplainer() if pert.hallucinate_llm else None
+        if pert.hallucinate_llm:
+            active_perturbations.append("Hallucination LLM simulee (ev-invented-999)")
+
+        result = run_claim(
+            working_claim,
+            base_dir=base_dir,
+            fraud_scorer_mode=payload.fraud_scorer_mode,  # type: ignore[arg-type]
+            explainer=explainer,
+        )
+
+    # Live proof of Blind Arbiter: re-run strictly on EvidenceStore after temp files are gone
+    blind_dec, precond_ok, _ = arbitrate(result.evidence_store, fraud_risk=result.decision.fraud_risk)
+    blind_verified = (
+        blind_dec.decision == result.decision.decision
+        and blind_dec.route == result.decision.route
+        and blind_dec.eligible_amount_eur == result.decision.eligible_amount_eur
+    )
+
+    return {
+        "result": result.model_dump(),
+        "blind_arbiter_verified": blind_verified,
+        "citation_preconditions_met": precond_ok,
+        "active_perturbations": active_perturbations,
+    }
+
+
+@app.post("/api/upload-claim")
+async def upload_custom_claim(
+    claim_id: str = Form("CLM-CUSTOM-001"),
+    policy_id: str = Form("POL-SYN-AUTO-001"),
+    incident_date: str = Form("2026-11-17"),
+    incident_type: str = Form("collision"),
+    estimated_amount_eur: float = Form(1850.0),
+    description: str = Form("Choc lateral sur la portiere avant gauche."),
+    files: list[UploadFile] = File(default=[]),
+) -> dict[str, Any]:
+    previews: list[dict[str, Any]] = []
+    with tempfile.TemporaryDirectory() as tmp_str:
+        tmp_dir = Path(tmp_str)
+        att_names: list[str] = []
+        for up in files:
+            if not up.filename:
+                continue
+            safe_name = Path(up.filename).name
+            content = await up.read()
+            dst = tmp_dir / safe_name
+            dst.write_bytes(content)
+            att_names.append(safe_name)
+
+            ext = dst.suffix.lower()
+            if ext in {".png", ".jpg", ".jpeg", ".webp", ".svg"}:
+                mime = "image/svg+xml" if ext == ".svg" else (up.content_type or "image/png")
+                b64 = base64.b64encode(content).decode("ascii")
+                previews.append({"kind": "image", "name": safe_name, "url": f"data:{mime};base64,{b64}"})
+            elif ext in {".txt", ".md"}:
+                previews.append({"kind": "text", "name": safe_name, "content": content.decode("utf-8", errors="replace")})
+            else:
+                previews.append({"kind": "pdf", "name": safe_name, "size_kb": round(len(content) / 1024, 1)})
+
+        claim_payload = {
+            "claim_id": claim_id.strip() or "CLM-CUSTOM-001",
+            "policy_id": policy_id,
+            "incident": {
+                "date": incident_date,
+                "type": incident_type,
+                "description": description,
+            },
+            "estimated_amount_eur": float(estimated_amount_eur),
+            "attachments": att_names,
+            "reported_by": "policyholder",
+        }
+        result = run_claim(claim_payload, base_dir=tmp_dir, source_name="upload-form.json")
+
+    blind_dec, precond_ok, _ = arbitrate(result.evidence_store, fraud_risk=result.decision.fraud_risk)
+    return {
+        "result": result.model_dump(),
+        "blind_arbiter_verified": blind_dec.decision == result.decision.decision,
+        "citation_preconditions_met": precond_ok,
+        "previews": previews,
+        "policy": _load_policies_map().get(policy_id, {}),
+        "claim": claim_payload,
+    }
+
+
+@app.get("/api/eval-metrics")
+def get_eval_metrics() -> dict[str, Any]:
+    metrics_file = REPO_ROOT / "results" / "eval" / "metrics.json"
+    if not metrics_file.exists():
+        raise HTTPException(status_code=404, detail="Run python -m vericlaim eval first")
+    payload = json.loads(metrics_file.read_text(encoding="utf-8"))
+    vehide_file = REPO_ROOT / "models" / "vehide_metrics.json"
+    if vehide_file.exists():
+        payload["vehide_vision"] = json.loads(vehide_file.read_text(encoding="utf-8"))
+    return payload
+
+
+@app.get("/api/eval-plot/{plot_name}")
+def get_eval_plot(plot_name: str) -> FileResponse:
+    plots_dir = REPO_ROOT / "results" / "eval" / "plots"
+    target = _safe_resolve_under(plots_dir, plot_name)
+    if not target.exists():
+        raise HTTPException(status_code=404, detail="Plot not found")
+    return FileResponse(str(target), media_type="image/png")

@@ -1,0 +1,44 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "undetermined",
+  "coverage_decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_risk": "high",
+  "fraud_score": 0.935,
+  "fraud_signals": [
+    "Contradiction temporelle : le devis (ev-pdf-estimate-date: 2026-11-18) est anterieur de 7 jour(s) a la date du sinistre declaree (ev-form-incident-date: 2026-11-25).",
+    "Ecart financier majeur (ratio 5.30x) entre le montant declare (ev-form-estimated-amount: 9800 EUR) et le devis (ev-pdf-estimate-amount: 1850 EUR).",
+    "Severite/montant eleves declares (9800 EUR, 'severe' dans ev-form-estimated-amount) face a un dommage visuel 'moderate' (ev-image-damage-left-side)."
+  ],
+  "eligible_amount_eur": 0.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-pdf-estimate-date",
+    "ev-form-estimated-amount",
+    "ev-pdf-estimate-amount",
+    "ev-form-incident-type",
+    "ev-image-damage-left-side",
+    "C-01",
+    "C-04"
+  ],
+  "evidence_ids": [
+    "ev-form-incident-date",
+    "ev-pdf-estimate-date",
+    "ev-form-estimated-amount",
+    "ev-pdf-estimate-amount",
+    "ev-form-incident-type",
+    "ev-image-damage-left-side",
+    "ev-contract-c-01",
+    "ev-contract-c-04"
+  ],
+  "clause_citations": [
+    "C-01",
+    "C-04"
+  ],
+  "confidence": 0.977,
+  "needs_human_review": true,
+  "error_states": [
+    "needs_human_review"
+  ],
+  "explanation": "Incoherences materielles detectees entre les preuves du dossier (Clause C-01 & C-04). Ces signaux ne constituent pas une preuve de fraude mais exigent une revue specialisee."
+}

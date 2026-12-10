@@ -1,0 +1,59 @@
+{
+  "model": "yolo26n-seg",
+  "dataset": "VehiDE (Apache 2.0)",
+  "epochs": 12,
+  "train_images": 11621,
+  "val_images": 2324,
+  "val_valid_images": 2322,
+  "val_corrupt_images_skipped": 2,
+  "train_instances_total": 30046,
+  "val_instances_total": 6035,
+  "train_instance_counts": {
+    "missing_part": 2370,
+    "crack": 4546,
+    "dent": 4709,
+    "scratch": 12267,
+    "broken_glass": 1824,
+    "broken_part": 2006,
+    "broken_lamp": 2324
+  },
+  "val_instance_counts": {
+    "crack": 963,
+    "scratch": 2380,
+    "broken_glass": 397,
+    "missing_part": 448,
+    "broken_part": 417,
+    "dent": 972,
+    "broken_lamp": 458
+  },
+  "box_mAP50": 0.4179,
+  "box_mAP50_95": 0.2599,
+  "mask_mAP50": 0.3852,
+  "mask_mAP50_95": 0.2102,
+  "precision": 0.5253,
+  "recall": 0.4077,
+  "per_class_box_ap50": {
+    "dent": 0.221,
+    "scratch": 0.2597,
+    "crack": 0.2532,
+    "broken_glass": 0.7431,
+    "broken_lamp": 0.4446,
+    "broken_part": 0.4183,
+    "missing_part": 0.5855
+  },
+  "per_class_mask_ap50": {
+    "dent": 0.195,
+    "scratch": 0.208,
+    "crack": 0.244,
+    "broken_glass": 0.702,
+    "broken_lamp": 0.351,
+    "broken_part": 0.411,
+    "missing_part": 0.585
+  },
+  "gpu_inference_ms": 2.9,
+  "measured_cpu_latency_mean_ms": 79.34,
+  "measured_cpu_latency_p95_ms": 98.57,
+  "weights_size_mb": 6.27,
+  "parameters": 2705241,
+  "gflops": 9.2
+}

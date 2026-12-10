@@ -1,0 +1,180 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-17.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-17",
+        "declared_at": null
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/incident/type",
+      "claim": "Type de sinistre normalise : 'collision' (description : Lateral impact while parking.).",
+      "confidence": 0.98,
+      "attributes": {
+        "event_type": "collision",
+        "declared_type_raw": "collision",
+        "description_inferred_type": "collision",
+        "declared_zones": [
+          "front_left"
+        ],
+        "declared_severity": "moderate",
+        "description": "Lateral impact while parking."
+      }
+    },
+    {
+      "evidence_id": "ev-form-estimated-amount",
+      "source_type": "form",
+      "source_ref": "synthetic-dataset/claims.json#/estimated_amount_eur",
+      "claim": "Montant estime declare sur le formulaire : 1850.00 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "estimated_amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-001",
+      "claim": "Police POL-SYN-AUTO-001 (auto-premium) : garanties actives = collision_damage, theft, glass, franchise = 300.00 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "product": "auto-premium",
+        "coverages": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "deductible_eur": 300.0,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "in_effective_period": true,
+        "days_since_inception": 320,
+        "required_coverage_for_event": "collision_damage",
+        "peril_covered_by_policy": true
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#front_left",
+      "claim": "L'image synthetique damage-left-side.svg montre un dommage (moderate) sur la zone 'front_left'.",
+      "confidence": 0.9,
+      "attributes": {
+        "zone": "front_left",
+        "zones": [
+          "front_left",
+          "front_bumper"
+        ],
+        "severity": "moderate",
+        "damage_detected": true,
+        "has_red_damage_overlay": true,
+        "extraction_mode": "svg_structural",
+        "phash": "b9b7860d33716cc2",
+        "usable": true
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation (repair-estimate.txt) indique un montant de 1850.00 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "amount_eur": 1850.0,
+        "reference": "DEV-001",
+        "extraction_method": "plain_text"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis de reparation (repair-estimate.txt) est date du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_date": "2026-11-18",
+        "reference": "DEV-001"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 0.99,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "retrieval_score": 0.99
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 0.976,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "retrieval_score": 0.976
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04 (Fraud review) : Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 0.976,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review",
+        "retrieval_score": 0.976
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02 (Mechanical failure) : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "confidence": 0.946,
+      "attributes": {
+        "clause_id": "C-02",
+        "title": "Mechanical failure",
+        "retrieval_score": 0.946
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03 (Evidence requirement) : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 0.946,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement",
+        "retrieval_score": 0.946
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.08,
+    "signals": [
+      "Aucun indicateur de fraude materiel detecte sur les preuves structurees."
+    ]
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  }
+}

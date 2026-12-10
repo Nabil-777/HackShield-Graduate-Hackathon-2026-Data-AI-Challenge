@@ -1,0 +1,21 @@
+pydantic>=2.6
+jsonschema>=4.20
+filetype>=1.2
+pymupdf>=1.24,<2.0
+pillow>=10.0
+imagehash>=4.3
+numpy>=1.26
+opencv-python-headless>=4.9
+scikit-learn>=1.4
+rank-bm25>=0.2.2
+python-dotenv>=1.0
+fastapi>=0.110
+uvicorn>=0.29
+streamlit>=1.35
+matplotlib>=3.8
+reportlab>=4.1
+pytest>=8.0
+httpx>=0.27
+# Vision (YOLO26n-seg). For CPU-only machines install torch first:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+ultralytics>=8.3

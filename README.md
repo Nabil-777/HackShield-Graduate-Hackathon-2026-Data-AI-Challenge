@@ -73,3 +73,47 @@ Une implementation locale est acceptable. Les services suivants sont facultatifs
 ## Licence des donnees
 
 Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+
+---
+
+## Prototype Implemente — Installation, Execution & Verification
+
+Cette implementation couvre le niveau **Intermediaire complet + briques Avancees** (Arbitre aveugle verifie par test automatise, Validateur de citations a 2 niveaux, Segmentation `YOLO26n-seg` fine-tunee sur VehiDE, WebApp interactive a 4 vues + API FastAPI, Banc d'evaluation sans biais `VeriClaim-400` avec intervalles de confiance Bootstrap 95 %, et suite adversariale `OOD-25`). Elle fonctionne **100 % hors-ligne sur CPU sans cle API** (avec support optionnel `LiteLLM` via `.env`).
+
+### 1. Installation (Windows PowerShell & Linux / macOS)
+
+Les scripts d'installation configurent `.venv`, installent `torch`/`torchvision` en version **CPU** (evitant 2.5 Go de binaires CUDA inutiles) ainsi que `ultralytics` et toutes les dependances de `requirements.txt` :
+
+**Windows PowerShell :**
+```powershell
+.\run.ps1 install
+```
+
+**Linux / macOS :**
+```bash
+make install
+```
+
+### 2. Commandes principales
+
+| Action | Windows PowerShell | Linux / macOS | CLI Python direct |
+| --- | --- | --- | --- |
+| Executer les 5 cas officiels (`CLM-DEMO-001` + `CLM-SYN-001..004`) | `.\run.ps1 demo` | `make demo` | `python -m vericlaim demo` |
+| Lancer la suite de tests `pytest` (officiels + YOLO + arbitre aveugle + perturbations) | `.\run.ps1 test` | `make test` | `pytest -v` |
+| Executer le banc d'evaluation gele (`N=300` hidden test + `OOD-25` + ablations + courbes) | `.\run.ps1 eval` | `make eval` | `python -m vericlaim eval` |
+| Ouvrir la WebApp interactive VeriClaim (`http://localhost:8000`) | `.\run.ps1 ui` | `make ui` | `uvicorn api.main:app --port 8000` |
+| Lancer l'API REST FastAPI / Swagger (`http://localhost:8000/docs`) | `.\run.ps1 api` | `make api` | `uvicorn api.main:app --reload --port 8000` |
+
+### 3. Architecture & Garanties de Tracabilite
+
+- **Frontiere 1 (`vericlaim/intake.py`, `vericlaim/agents/`)** : seuls l'adaptateur bilingue FR/EN et les specialistes modaux (`form_agent`, `image_agent`, `document_agent`, `policy_loader`) lisent les pieces brutes et ecrivent des preuves conformes a `contracts/evidence-store.schema.json` (`^ev-[a-z0-9-]+$`).
+- **Frontiere 2 (`vericlaim/rag/`, `vericlaim/consistency.py`, `vericlaim/fraud.py`, `vericlaim/arbiter.py`)** : le raisonneur contractuel hybride (`BM25` + sous-mots bilingues + fusion `RRF`), l'auditeur de coherence inter-modale, le scoreur de fraude explicable (`Noisy-OR` + `Calibrated Logistic ML` sur signaux reels) et l'**Arbitre Aveugle** ne recoivent **que** l'`EvidenceStore`.
+- **Controle anti-hallucination (`vericlaim/rag/citation_validator.py`)** : toute citation inventee est rejetee (`citation_invalid`), regeneree jusqu'a 2 fois, puis basculee sur le redacteur deterministe, garantissant **0 % de citations invalides**.
+- **Vision VehiDE (`models/yolo26n_vehide_seg.pt`, `scripts/vehide_via_to_yolo.py`, `scripts/train_vehide_kaggle.ipynb`)** : modele `YOLO26n-seg` (6.27 Mo, Apache 2.0) fine-tune sur `11 621` photos VehiDE (`30 046` masques) et valide sur `2 322` photos (`Box mAP@50 = 0.418`, `broken_glass = 0.743`, `missing_part = 0.586`). Charge automatiquement par `image_agent.py` sur photos reelles (`extraction_mode = "yolo_seg_vehide"`), sans jamais basculer silencieusement (`vision_fallback_reason` explicite). Les dessins synthetiques des benchmarks utilisent explicitement `VERICLAIM_VISION=heuristic`.
+
+### 4. Sorties generees
+
+- `results/example-decision.json` : sortie de reference sur `CLM-SYN-001` conforme a `RESULTS_EXPECTATIONS.md`.
+- `results/official/` : `decision.json`, `evidence-store.json`, `trace.json` et `letter.md` pour `CLM-DEMO-001` et `CLM-SYN-001..004`.
+- `results/eval/metrics.json` & `results/eval/plots/` : matrices de confusion, courbes Precision-Rappel / seuil de fraude, courbes d'entrainement VehiDE, intervalles Bootstrap 95 %, latences moyenne et `p95`, et table d'ablation.
+- `report/VeriClaim_HackShield_E2_Report.pdf` : rapport technique complet en 13 sections (regenerable via `python scripts/generate_report.py`).
