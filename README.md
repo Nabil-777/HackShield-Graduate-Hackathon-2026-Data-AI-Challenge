@@ -13,6 +13,7 @@
 | **Traçabilite & Anti-Hallucination** | **100 % citations valides** · **0 erreur JSON Schema** · Arbitre Aveugle + Contrefactuels | `make test` (28 tests `pytest`, dont OCR + sensibilité) |
 | **Vision 2-Etages (VehiDE + COCO Gate)** | Stage-1 `yolo26n_coco_gate.pt` (rejet hors-sujet) + Stage-2 `yolo26n_vehide_seg.pt` (`Box mAP@50=0.418`, `broken_glass=0.743`) | `models/vehide_metrics.json` |
 | **Suite adversariale `OOD-25`** | **84.0 %** accuracy · **0.600** Fraud F1 (limites documentees dans le rapport) | `results/eval/metrics.json` |
+| **Sensibilite (±25 % poids / ±0.05 seuil)** | **0/300** bascules (74/74 `fraud_review` regis par regles Priorite 2 ; score Noisy-OR `0.54→0.67→0.78` classe et priorise la file SIU) | `results/eval/sensitivity.json` |
 
 ```bash
 # Installation + Verification complete (7 gates) + WebApp interactive (http://localhost:8000)

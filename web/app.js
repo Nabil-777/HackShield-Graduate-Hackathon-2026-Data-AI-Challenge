@@ -943,7 +943,7 @@ async function loadMetricsView() {
                 </table>
               </div>
               <p style="margin:6px 0 0;font-size:11.5px;color:var(--text-secondary);">
-                Preuve de non-fragilité : le score continu varie proprement avec les poids (±25 %), tandis que les décisions et routages restent invariants (0/300 bascules) car les contradictions structurelles (Priorité 2) gouvernent la frontière de revue.
+                Lecture honnête : le routage en revue fraude (74/74 dossiers) est déclenché par les règles déterministes de cohérence (Priorité 2, <code>status == "inconsistent"</code>) et non par le seuil 0.55 seul. Le score Noisy-OR sert à expliquer et prioriser les dossiers SIU (moyenne fraude 0.54 → 0.67 → 0.78 selon ±25 %) — confirmant qu'aucune décision ne dépend de poids réglés à la main.
               </p>
             </div>`
           : ""
