@@ -1,0 +1,300 @@
+{
+  "overall": {
+    "documents": 30,
+    "exact_match": {
+      "amount_eur": 0.9,
+      "estimate_date": 1.0,
+      "zones": 0.7,
+      "all_fields": 0.6
+    },
+    "zones_micro": {
+      "precision": 0.7567567567567568,
+      "recall": 1.0,
+      "f1": 0.8615384615384616,
+      "tp": 28,
+      "fp": 9,
+      "fn": 0
+    }
+  },
+  "text": {
+    "documents": 25,
+    "exact_match": {
+      "amount_eur": 1.0,
+      "estimate_date": 1.0,
+      "zones": 0.68,
+      "all_fields": 0.68
+    },
+    "zones_micro": {
+      "precision": 0.7419354838709677,
+      "recall": 1.0,
+      "f1": 0.8518518518518519,
+      "tp": 23,
+      "fp": 8,
+      "fn": 0
+    }
+  },
+  "scanned": {
+    "documents": 5,
+    "exact_match": {
+      "amount_eur": 0.4,
+      "estimate_date": 1.0,
+      "zones": 0.8,
+      "all_fields": 0.2
+    },
+    "zones_micro": {
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "f1": 0.9090909090909091,
+      "tp": 5,
+      "fp": 1,
+      "fn": 0
+    }
+  },
+  "failures": [
+    {
+      "file": "devis-05.pdf",
+      "kind": "text",
+      "extraction_methods": [
+        "pymupdf_text"
+      ],
+      "agent_errors": [],
+      "issues": [
+        {
+          "field": "zones",
+          "reason": "mismatch",
+          "expected": [
+            "front_right"
+          ],
+          "actual": [
+            "front_bumper",
+            "front_right"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "devis-10.pdf",
+      "kind": "text",
+      "extraction_methods": [
+        "pymupdf_text"
+      ],
+      "agent_errors": [],
+      "issues": [
+        {
+          "field": "zones",
+          "reason": "mismatch",
+          "expected": [
+            "front_left"
+          ],
+          "actual": [
+            "front_bumper",
+            "front_left"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "devis-12.pdf",
+      "kind": "scanned",
+      "extraction_methods": [
+        "rapidocr"
+      ],
+      "agent_errors": [
+        "extraction_failed"
+      ],
+      "issues": [
+        {
+          "field": "amount_eur",
+          "reason": "missing",
+          "expected": 2259.6,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "file": "devis-16.pdf",
+      "kind": "text",
+      "extraction_methods": [
+        "pymupdf_text"
+      ],
+      "agent_errors": [],
+      "issues": [
+        {
+          "field": "zones",
+          "reason": "mismatch",
+          "expected": [
+            "front_left",
+            "rear"
+          ],
+          "actual": [
+            "front_bumper",
+            "front_left",
+            "rear"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "devis-18.pdf",
+      "kind": "scanned",
+      "extraction_methods": [
+        "rapidocr"
+      ],
+      "agent_errors": [
+        "extraction_failed"
+      ],
+      "issues": [
+        {
+          "field": "amount_eur",
+          "reason": "missing",
+          "expected": 1100.4,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "file": "devis-21.pdf",
+      "kind": "text",
+      "extraction_methods": [
+        "pymupdf_text"
+      ],
+      "agent_errors": [],
+      "issues": [
+        {
+          "field": "zones",
+          "reason": "mismatch",
+          "expected": [
+            "front_right"
+          ],
+          "actual": [
+            "front_bumper",
+            "front_right"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "devis-24.pdf",
+      "kind": "scanned",
+      "extraction_methods": [
+        "rapidocr"
+      ],
+      "agent_errors": [
+        "extraction_failed"
+      ],
+      "issues": [
+        {
+          "field": "amount_eur",
+          "reason": "missing",
+          "expected": 2338.8,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "file": "devis-26.pdf",
+      "kind": "text",
+      "extraction_methods": [
+        "pymupdf_text"
+      ],
+      "agent_errors": [],
+      "issues": [
+        {
+          "field": "zones",
+          "reason": "mismatch",
+          "expected": [
+            "front_right"
+          ],
+          "actual": [
+            "front_bumper",
+            "front_right"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "devis-27.pdf",
+      "kind": "text",
+      "extraction_methods": [
+        "pymupdf_text"
+      ],
+      "agent_errors": [],
+      "issues": [
+        {
+          "field": "zones",
+          "reason": "mismatch",
+          "expected": [
+            "front_left"
+          ],
+          "actual": [
+            "front_bumper",
+            "front_left"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "devis-28.pdf",
+      "kind": "text",
+      "extraction_methods": [
+        "pymupdf_text"
+      ],
+      "agent_errors": [],
+      "issues": [
+        {
+          "field": "zones",
+          "reason": "mismatch",
+          "expected": [
+            "front_right"
+          ],
+          "actual": [
+            "front_bumper",
+            "front_right"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "devis-29.pdf",
+      "kind": "text",
+      "extraction_methods": [
+        "pymupdf_text"
+      ],
+      "agent_errors": [],
+      "issues": [
+        {
+          "field": "zones",
+          "reason": "mismatch",
+          "expected": [
+            "front_right"
+          ],
+          "actual": [
+            "front_bumper",
+            "front_right"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "devis-30.pdf",
+      "kind": "scanned",
+      "extraction_methods": [
+        "rapidocr"
+      ],
+      "agent_errors": [],
+      "issues": [
+        {
+          "field": "zones",
+          "reason": "mismatch",
+          "expected": [
+            "front_left"
+          ],
+          "actual": [
+            "front_bumper",
+            "front_left"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,9 +9,16 @@ from vericlaim.intake import parse_iso_date
 from vericlaim.ontology import extract_zones
 from vericlaim.schemas import AttachmentKind, CanonicalAttachment, ErrorState, EvidenceItem
 
+_AMOUNT_VALUE = (
+    r"\s*[:=：-]?\s*"
+    r"([0-9]{1,3}(?:[\s.,][0-9]{3})*(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)\s*(?:eur|€)"
+)
+_TTC_AMOUNT_RE = re.compile(
+    r"(?<!sous[- ])\b(?:montant\s*(?:total\s*)?|total\s*)ttc" + _AMOUNT_VALUE,
+    re.IGNORECASE,
+)
 _AMOUNT_RE = re.compile(
-    r"(?:montant(?:\s*total)?(?:\s*ttc)?|total(?:\s*ttc)?|amount|estimate)\s*[:=：-]?\s*"
-    r"([0-9]{1,3}(?:[\s.,][0-9]{3})*(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)\s*(?:eur|€)",
+    r"(?<!sous[- ])\b(?:montant(?:\s*total)?|total|amount|estimate)" + _AMOUNT_VALUE,
     re.IGNORECASE,
 )
 _DATE_LINE_RE = re.compile(
@@ -19,7 +26,10 @@ _DATE_LINE_RE = re.compile(
     re.IGNORECASE,
 )
 _REF_RE = re.compile(r"(?:reference|ref)\s*[:=：-]?\s*([A-Z0-9-]+)", re.IGNORECASE)
-_ZONE_LINE_RE = re.compile(r"(?:zone|damaged\s*area|reparation)\s*[:=：-]?\s*(.+)", re.IGNORECASE)
+_ZONE_LINE_RE = re.compile(
+    r"\b(?:zone|damaged[^\S\r\n]*area|r[ée]paration)[^\S\r\n]*[:=：-]?[^\S\r\n]*([^\s:=：-].*)",
+    re.IGNORECASE,
+)
 _RAPID_OCR_INSTANCE: object | None = None
 
 
@@ -145,7 +155,7 @@ def run_document_agent(
         doc_ref = ref_match.group(1) if ref_match else None
         base_conf = 0.99 if method in {"plain_text", "pymupdf_text"} else 0.88
 
-        amt_match = _AMOUNT_RE.search(text)
+        amt_match = _TTC_AMOUNT_RE.search(text) or _AMOUNT_RE.search(text)
         amount = _parse_amount(amt_match.group(1)) if amt_match else None
         if amount is not None:
             evidences.append(
