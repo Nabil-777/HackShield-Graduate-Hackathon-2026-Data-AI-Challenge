@@ -1,0 +1,130 @@
+{
+  "n_cases": 300,
+  "baseline": {
+    "weight_scale": 1.0,
+    "fraud_threshold": 0.55
+  },
+  "max_decision_accuracy": 0.9033,
+  "min_decision_accuracy": 0.9033,
+  "max_decisions_changed": 0,
+  "max_routes_changed": 0,
+  "grid": [
+    {
+      "weight_scale": 0.75,
+      "fraud_threshold": 0.5,
+      "is_baseline": false,
+      "decision_accuracy": 0.9033,
+      "fraud_f1": 0.8406,
+      "human_review_rate": 0.3833,
+      "mean_score_fraud": 0.5369,
+      "mean_score_legit": 0.1209,
+      "decisions_changed_vs_baseline": 0,
+      "routes_changed_vs_baseline": 0,
+      "stability_pct": 100.0
+    },
+    {
+      "weight_scale": 0.75,
+      "fraud_threshold": 0.55,
+      "is_baseline": false,
+      "decision_accuracy": 0.9033,
+      "fraud_f1": 0.8406,
+      "human_review_rate": 0.3833,
+      "mean_score_fraud": 0.5369,
+      "mean_score_legit": 0.1209,
+      "decisions_changed_vs_baseline": 0,
+      "routes_changed_vs_baseline": 0,
+      "stability_pct": 100.0
+    },
+    {
+      "weight_scale": 0.75,
+      "fraud_threshold": 0.6,
+      "is_baseline": false,
+      "decision_accuracy": 0.9033,
+      "fraud_f1": 0.8406,
+      "human_review_rate": 0.3833,
+      "mean_score_fraud": 0.5369,
+      "mean_score_legit": 0.1209,
+      "decisions_changed_vs_baseline": 0,
+      "routes_changed_vs_baseline": 0,
+      "stability_pct": 100.0
+    },
+    {
+      "weight_scale": 1.0,
+      "fraud_threshold": 0.5,
+      "is_baseline": false,
+      "decision_accuracy": 0.9033,
+      "fraud_f1": 0.8406,
+      "human_review_rate": 0.3833,
+      "mean_score_fraud": 0.6676,
+      "mean_score_legit": 0.1335,
+      "decisions_changed_vs_baseline": 0,
+      "routes_changed_vs_baseline": 0,
+      "stability_pct": 100.0
+    },
+    {
+      "weight_scale": 1.0,
+      "fraud_threshold": 0.55,
+      "is_baseline": true,
+      "decision_accuracy": 0.9033,
+      "fraud_f1": 0.8406,
+      "human_review_rate": 0.3833,
+      "mean_score_fraud": 0.6676,
+      "mean_score_legit": 0.1335,
+      "decisions_changed_vs_baseline": 0,
+      "routes_changed_vs_baseline": 0,
+      "stability_pct": 100.0
+    },
+    {
+      "weight_scale": 1.0,
+      "fraud_threshold": 0.6,
+      "is_baseline": false,
+      "decision_accuracy": 0.9033,
+      "fraud_f1": 0.8406,
+      "human_review_rate": 0.3833,
+      "mean_score_fraud": 0.6676,
+      "mean_score_legit": 0.1335,
+      "decisions_changed_vs_baseline": 0,
+      "routes_changed_vs_baseline": 0,
+      "stability_pct": 100.0
+    },
+    {
+      "weight_scale": 1.25,
+      "fraud_threshold": 0.5,
+      "is_baseline": false,
+      "decision_accuracy": 0.9033,
+      "fraud_f1": 0.8406,
+      "human_review_rate": 0.3833,
+      "mean_score_fraud": 0.7815,
+      "mean_score_legit": 0.1461,
+      "decisions_changed_vs_baseline": 0,
+      "routes_changed_vs_baseline": 0,
+      "stability_pct": 100.0
+    },
+    {
+      "weight_scale": 1.25,
+      "fraud_threshold": 0.55,
+      "is_baseline": false,
+      "decision_accuracy": 0.9033,
+      "fraud_f1": 0.8406,
+      "human_review_rate": 0.3833,
+      "mean_score_fraud": 0.7815,
+      "mean_score_legit": 0.1461,
+      "decisions_changed_vs_baseline": 0,
+      "routes_changed_vs_baseline": 0,
+      "stability_pct": 100.0
+    },
+    {
+      "weight_scale": 1.25,
+      "fraud_threshold": 0.6,
+      "is_baseline": false,
+      "decision_accuracy": 0.9033,
+      "fraud_f1": 0.8406,
+      "human_review_rate": 0.3833,
+      "mean_score_fraud": 0.7815,
+      "mean_score_legit": 0.1461,
+      "decisions_changed_vs_baseline": 0,
+      "routes_changed_vs_baseline": 0,
+      "stability_pct": 100.0
+    }
+  ]
+}

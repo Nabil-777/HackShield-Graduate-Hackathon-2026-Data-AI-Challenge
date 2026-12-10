@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from vericlaim.agents.document_agent import run_document_agent
 from vericlaim.arbiter import arbitrate
+from vericlaim.counterfactual import compute_counterfactuals
 from vericlaim.intake import parse_iso_date
 from vericlaim.ontology import extract_zones
 from vericlaim.orchestrator import REPO_ROOT, run_claim
@@ -302,6 +303,7 @@ def evaluate_scenario_endpoint(payload: ScenarioRequest) -> dict[str, Any]:
         "blind_arbiter_verified": blind_verified,
         "citation_preconditions_met": precond_ok,
         "active_perturbations": active_perturbations,
+        "counterfactuals": compute_counterfactuals(result.evidence_store, result.decision),
     }
 
 
@@ -455,6 +457,7 @@ async def upload_custom_claim(
         "previews": previews,
         "policy": _load_policies_map().get(policy_id, {}),
         "claim": claim_payload,
+        "counterfactuals": compute_counterfactuals(result.evidence_store, result.decision),
     }
 
 
@@ -467,6 +470,9 @@ def get_eval_metrics() -> dict[str, Any]:
     vehide_file = REPO_ROOT / "models" / "vehide_metrics.json"
     if vehide_file.exists():
         payload["vehide_vision"] = json.loads(vehide_file.read_text(encoding="utf-8"))
+    sens_file = REPO_ROOT / "results" / "eval" / "sensitivity.json"
+    if sens_file.exists():
+        payload["sensitivity"] = json.loads(sens_file.read_text(encoding="utf-8"))
     return payload
 
 

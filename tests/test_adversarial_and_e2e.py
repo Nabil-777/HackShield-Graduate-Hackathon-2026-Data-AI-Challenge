@@ -299,6 +299,53 @@ def test_scanned_image_only_pdf_uses_rapidocr_and_autofills(tmp_path: Path) -> N
     assert "front_bumper" in ext["zones"]
 
 
+def test_counterfactual_explainer_identifies_decisive_evidence_without_disk_access(tmp_path: Path) -> None:
+    """Boundary-2 leave-one-out ablation must detect that dropping the PDF flips covered -> human_review."""
+    from vericlaim.counterfactual import compute_counterfactuals
+
+    img = _make_raster_image(tmp_path / "pare-chocs-avant.jpg", red_damage=True)
+    pdf = _make_pdf(
+        tmp_path / "devis_cf.pdf",
+        "Date du devis : 18/11/2026\nZone : pare-chocs avant\nMontant total TTC : 2400 EUR",
+    )
+    claim = {
+        "claim_id": "CLM-CF-001",
+        "policy_id": "POL-SYN-AUTO-001",
+        "incident": {
+            "date": "2026-11-17",
+            "type": "collision",
+            "description": "Choc frontal sur le pare-chocs avant.",
+        },
+        "estimated_amount_eur": 2400,
+        "attachments": [img.name, pdf.name],
+    }
+    res = run_claim(claim, base_dir=tmp_path)
+    assert res.decision.decision == "covered"
+
+    # Delete raw files first to prove counterfactuals operate strictly inside Boundary 2
+    img.unlink()
+    pdf.unlink()
+    cfs = compute_counterfactuals(res.evidence_store, res.decision)
+    pdf_cf = next(c for c in cfs if "devis PDF complet" in c["intervention"])
+    assert pdf_cf["flipped"] is True
+    assert pdf_cf["new_decision"] == "undetermined"
+    assert pdf_cf["new_route"] == "human_review"
+    assert pdf_cf["new_eligible_amount_eur"] == 0.0
+
+
+def test_sensitivity_report_exists_and_verifies_3x3_grid() -> None:
+    """Verify 3x3 Noisy-OR weight/threshold sensitivity sweep artifact is committed and valid."""
+    sens_path = REPO_ROOT / "results" / "eval" / "sensitivity.json"
+    assert sens_path.exists(), "Run python scripts/run_sensitivity.py to generate sensitivity.json"
+    sens = json.loads(sens_path.read_text(encoding="utf-8"))
+    assert sens["n_cases"] == 300
+    assert len(sens["grid"]) == 9
+    assert any(r["is_baseline"] for r in sens["grid"])
+    # Verify scores respond to weight scaling (not a no-op)
+    by_scale = {r["weight_scale"]: r["mean_score_fraud"] for r in sens["grid"] if r["fraud_threshold"] == 0.55}
+    assert by_scale[0.75] < by_scale[1.0] < by_scale[1.25]
+
+
 def test_submission_deliverables_and_security_hygiene() -> None:
     """Automated release gate verifying PDF report, artifacts, weights, and zero leaked secrets."""
     ex = json.loads((REPO_ROOT / "results" / "example-decision.json").read_text(encoding="utf-8"))

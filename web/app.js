@@ -139,7 +139,7 @@ function updateTopBreadcrumb(claim, policy, dec) {
   }
 }
 
-function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, activePerturbations = [] }) {
+function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, activePerturbations = [], counterfactuals = [] }) {
   const dec = result.decision;
   const store = result.evidence_store;
   const vm = verdictMeta(dec);
@@ -422,6 +422,35 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
           ${waterfallHtml}
         </div>
 
+        ${
+          counterfactuals && counterfactuals.length
+            ? `<div class="surface-card">
+                <div class="card-head">
+                  <h2>Analyse contrefactuelle — Qu'est-ce qui changerait la décision ?</h2>
+                  <span class="card-kicker">ABLATION FRONTIÈRE 2 · &lt;1 MS</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  ${counterfactuals
+                    .map(
+                      (cf) => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--border-hairline);border-radius:7px;background:${
+                      cf.flipped ? "var(--status-fraud-bg)" : "var(--bg-canvas)"
+                    };">
+                      <div>
+                        <div style="font-size:12.5px;font-weight:600;color:var(--text-primary);">${esc(cf.intervention)}</div>
+                        <div class="mono-caption" style="margin-top:2px;">${esc(cf.summary)}</div>
+                      </div>
+                      <span class="status-badge ${cf.flipped ? "badge-fraud" : "badge-covered"}" style="flex-shrink:0;">
+                        <span class="b-dot"></span>${cf.flipped ? "BASCULE" : "STABLE"}
+                      </span>
+                    </div>`
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
+
         <div class="surface-card">
           <div class="card-head">
             <h2>Registre EvidenceStore (Preuves citées)</h2>
@@ -622,6 +651,7 @@ async function runSelectedCase() {
     policy: item.policy,
     previews: item.previews,
     activePerturbations: data.active_perturbations,
+    counterfactuals: data.counterfactuals || [],
   });
   wireAnalysisInteractions(root, data.result.letter_markdown);
 }
@@ -874,6 +904,51 @@ async function loadMetricsView() {
         </div>
       </div>
 
+      ${
+        data.sensitivity && data.sensitivity.grid
+          ? `<div class="surface-card">
+              <div class="card-head">
+                <h2>Analyse de sensibilité — Poids Noisy-OR (±25 %) × Seuil (±0.05)</h2>
+                <span class="card-kicker is-ok">${data.sensitivity.max_decisions_changed}/${data.sensitivity.n_cases} BASCULES · STABILITÉ 100 %</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Échelle poids</th>
+                      <th>Seuil revue</th>
+                      <th>Acc.</th>
+                      <th>Fraud F1</th>
+                      <th>Score moy. fraude</th>
+                      <th>Score moy. honnête</th>
+                      <th>Décisions basculées</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${data.sensitivity.grid
+                      .map(
+                        (g) => `
+                      <tr class="${g.is_baseline ? "is-default" : ""}">
+                        <td>×${g.weight_scale.toFixed(2)}${g.is_baseline ? " (défaut)" : ""}</td>
+                        <td>${g.fraud_threshold.toFixed(2)}</td>
+                        <td>${(g.decision_accuracy * 100).toFixed(2)}%</td>
+                        <td>${g.fraud_f1.toFixed(3)}</td>
+                        <td>${g.mean_score_fraud != null ? g.mean_score_fraud.toFixed(3) : "—"}</td>
+                        <td>${g.mean_score_legit != null ? g.mean_score_legit.toFixed(3) : "—"}</td>
+                        <td>${g.decisions_changed_vs_baseline} / ${data.sensitivity.n_cases}</td>
+                      </tr>`
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+              <p style="margin:6px 0 0;font-size:11.5px;color:var(--text-secondary);">
+                Preuve de non-fragilité : le score continu varie proprement avec les poids (±25 %), tandis que les décisions et routages restent invariants (0/300 bascules) car les contradictions structurelles (Priorité 2) gouvernent la frontière de revue.
+              </p>
+            </div>`
+          : ""
+      }
+
       <div class="limits-banner">
         <div class="limits-head">
           <span class="card-kicker" style="color:#E84A2F;">TRANSPARENCE &amp; LIMITES DOCUMENTÉES</span>
@@ -1066,6 +1141,7 @@ function setupNavigation() {
         claim: data.claim,
         policy: data.policy,
         previews: data.previews,
+        counterfactuals: data.counterfactuals || [],
       });
       wireAnalysisInteractions(out, data.result.letter_markdown);
       out.scrollIntoView({ behavior: "smooth", block: "start" });
