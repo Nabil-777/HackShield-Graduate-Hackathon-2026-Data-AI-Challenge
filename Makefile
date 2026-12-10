@@ -1,6 +1,6 @@
 PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 
-.PHONY: install demo test eval ui api
+.PHONY: install demo test verify eval ui api
 
 install:
 	python3 -m venv .venv
@@ -13,6 +13,9 @@ demo:
 
 test:
 	$(PYTHON) -m pytest -v
+
+verify:
+	$(PYTHON) scripts/verify_all.py
 
 eval:
 	$(PYTHON) -m vericlaim eval

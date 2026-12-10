@@ -99,7 +99,8 @@ make install
 | Action | Windows PowerShell | Linux / macOS | CLI Python direct |
 | --- | --- | --- | --- |
 | Executer les 5 cas officiels (`CLM-DEMO-001` + `CLM-SYN-001..004`) | `.\run.ps1 demo` | `make demo` | `python -m vericlaim demo` |
-| Lancer la suite de tests `pytest` (officiels + YOLO + arbitre aveugle + perturbations) | `.\run.ps1 test` | `make test` | `pytest -v` |
+| Lancer la suite de tests `pytest` (24 tests : officiels + YOLO + adversarial + API) | `.\run.ps1 test` | `make test` | `pytest -v` |
+| Audit automatise complet en 7 gates (code, schema, metriques, PDF, securite) | `.\run.ps1 verify` | `make verify` | `python scripts/verify_all.py` |
 | Executer le banc d'evaluation gele (`N=300` hidden test + `OOD-25` + ablations + courbes) | `.\run.ps1 eval` | `make eval` | `python -m vericlaim eval` |
 | Ouvrir la WebApp interactive VeriClaim (`http://localhost:8000`) | `.\run.ps1 ui` | `make ui` | `uvicorn api.main:app --port 8000` |
 | Lancer l'API REST FastAPI / Swagger (`http://localhost:8000/docs`) | `.\run.ps1 api` | `make api` | `uvicorn api.main:app --reload --port 8000` |

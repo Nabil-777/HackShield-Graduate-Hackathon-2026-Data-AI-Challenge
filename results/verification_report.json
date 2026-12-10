@@ -1,0 +1,48 @@
+{
+  "passed": 7,
+  "total": 7,
+  "gates": [
+    {
+      "gate": "1. Official Starter Cases (5/5)",
+      "status": "PASS",
+      "duration_s": 1.86,
+      "detail": "5/5 official cases PASS (CLM-DEMO-001 + CLM-SYN-001..004)"
+    },
+    {
+      "gate": "2. Full Automated Pytest Suite",
+      "status": "PASS",
+      "duration_s": 102.44,
+      "detail": "24 passed, 1 warning in 98.04s (0:01:38)"
+    },
+    {
+      "gate": "3. EvidenceStore JSON Schema Contract",
+      "status": "PASS",
+      "duration_s": 0.09,
+      "detail": "5/5 official EvidenceStores strictly match JSON Schema"
+    },
+    {
+      "gate": "4. Frozen Evaluation Metrics & Plots",
+      "status": "PASS",
+      "duration_s": 0.02,
+      "detail": "primary=noisy_or acc=90.33% fraud_f1=0.841 cit=100% (5 plots verified)"
+    },
+    {
+      "gate": "5. VehiDE YOLO26n-seg Weights & Metrics",
+      "status": "PASS",
+      "duration_s": 0.0,
+      "detail": "yolo26n_vehide_seg.pt (6.27 MB) | Box mAP@50=0.418 | Mask mAP@50=0.385"
+    },
+    {
+      "gate": "6. Technical PDF Report Integrity",
+      "status": "PASS",
+      "duration_s": 0.02,
+      "detail": "VeriClaim_HackShield_E2_Report.pdf (5 pages, 975.9 KB, 0 placeholders)"
+    },
+    {
+      "gate": "7. Repository Security & Cleanliness",
+      "status": "PASS",
+      "duration_s": 0.06,
+      "detail": "102 tracked files audited \u2014 0 secrets, 0 raw VehiDE photos"
+    }
+  ]
+}

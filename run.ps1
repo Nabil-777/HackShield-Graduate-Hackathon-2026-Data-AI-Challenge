@@ -1,6 +1,6 @@
 param(
     [Parameter(Position=0)]
-    [ValidateSet("install", "demo", "test", "eval", "ui", "api")]
+    [ValidateSet("install", "demo", "test", "verify", "eval", "ui", "api")]
     [string]$Task = "demo"
 )
 
@@ -19,6 +19,9 @@ switch ($Task) {
     }
     "test" {
         & $PythonExe -m pytest -v
+    }
+    "verify" {
+        & $PythonExe scripts\verify_all.py
     }
     "eval" {
         & $PythonExe -m vericlaim eval
