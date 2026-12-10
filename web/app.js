@@ -200,22 +200,29 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
         .join("")}</div>`
     : "";
 
-  // Media previews (Frontière 1)
+  // Media previews (Frontière 1 — Taste Skill Rule 1: clean framed visual, metadata chips above, no caption below)
   const imgPreviews = (previews || []).filter((p) => p.kind === "image");
   const docPreviews = (previews || []).filter((p) => p.kind === "text" || p.kind === "pdf");
   const imgAttrs = imgEv?.attributes || {};
-  const imgMode = imgAttrs.extraction_mode ? ` · ${imgAttrs.extraction_mode}` : "";
-  const imgZone = imgAttrs.zone ? ` · zone: ${imgAttrs.zone}` : "";
+  const imgMetaChips = [
+    imgAttrs.zone ? `zone: ${imgAttrs.zone}` : null,
+    imgAttrs.extraction_mode ? imgAttrs.extraction_mode : null,
+    imgAttrs.vehicle_detected === false ? "no_vehicle" : null,
+  ]
+    .filter(Boolean)
+    .map((m) => `<span class="img-meta-chip">${esc(m)}</span>`)
+    .join("");
 
   const imgHtml = imgPreviews.length
-    ? `<div class="img-gallery">${imgPreviews
-        .slice(0, 2)
-        .map(
-          (img) => `
-          <div class="img-stage"><img src="${esc(img.url)}" alt="${esc(img.name)}" /></div>
-          <div class="mono-caption">${esc(img.name)}${esc(imgZone)}${esc(imgMode)}</div>`
-        )
-        .join("")}</div>`
+    ? `<div class="img-gallery">
+        ${imgMetaChips ? `<div class="img-meta-bar">${imgMetaChips}</div>` : ""}
+        ${imgPreviews
+          .slice(0, 2)
+          .map(
+            (img) => `<div class="img-stage"><img src="${esc(img.url)}" alt="${esc(img.name)}" /></div>`
+          )
+          .join("")}
+      </div>`
     : `<div class="missing-box">Aucune photo exploitable jointe à ce dossier.</div>`;
 
   let docHtml = "";
@@ -357,7 +364,7 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
     : "";
 
   return `
-    <article class="verdict-ledger ${vm.theme}">
+    <article class="verdict-ledger ${vm.theme}" data-enter="1">
       <div class="verdict-stripe"></div>
       <div class="verdict-body">
         <div class="verdict-meta-row">
@@ -371,10 +378,16 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
       <div class="kpi-ledger-strip">
         ${kpiCells
           .map(
-            (k) => `
+            (k, idx) => `
           <div class="kpi-cell">
             <span class="kpi-cell-label">${esc(k.label)}</span>
-            <span class="kpi-cell-val ${k.valClass}">${esc(k.val)}</span>
+            <span class="kpi-cell-val ${k.valClass}" ${
+              idx === 0
+                ? `data-count-eur="${Number(dec.eligible_amount_eur || 0)}"`
+                : idx === 1
+                  ? `data-count-score="${Number(dec.fraud_score || 0)}"`
+                  : ""
+            }>${esc(k.val)}</span>
             <span class="kpi-cell-sub">${esc(k.sub)}</span>
           </div>`
           )
@@ -384,7 +397,7 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
 
     <div class="desk-grid">
       <!-- LEFT COLUMN -->
-      <div class="desk-col">
+      <div class="desk-col" data-enter="2">
         <div class="surface-card">
           <div class="card-head">
             <h2>Pièces multimodales analysées</h2>
@@ -420,7 +433,7 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
       </div>
 
       <!-- RIGHT COLUMN -->
-      <div class="desk-col">
+      <div class="desk-col" data-enter="3">
         ${adjusterDeskHtml}
 
         <div class="obsidian-card">
@@ -430,13 +443,30 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
               ? `L'arbitre n'a lu aucun fichier brut — uniquement les ${store.evidences.length} preuves typées ci-contre.`
               : "Vérification d'isolation en attente."
           }</div>
-          <div class="boundary-flow">
-            <span class="bf-step">1. Agents Modaux</span>
-            <span class="bf-arrow">→</span>
-            <span class="bf-step">2. EvidenceStore</span>
-            <span class="bf-arrow">→</span>
-            <span class="bf-step ${blindVerified ? "is-ok" : "is-warn"}">3. Arbitre ${blindVerified ? "✓" : "!"}</span>
-          </div>
+          <svg class="pulse-diagram" viewBox="0 0 360 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Flux Frontière 1 vers EvidenceStore vers Arbitre Aveugle">
+            <rect x="2" y="4" width="76" height="18" rx="4" fill="#13243E" stroke="#243B5E"/>
+            <text x="40" y="16" text-anchor="middle" fill="#B8C7DC" font-family="IBM Plex Mono, monospace" font-size="8.5">FORM + POL</text>
+            <rect x="2" y="29" width="76" height="18" rx="4" fill="#13243E" stroke="#243B5E"/>
+            <text x="40" y="41" text-anchor="middle" fill="#B8C7DC" font-family="IBM Plex Mono, monospace" font-size="8.5">YOLO 2-STG</text>
+            <rect x="2" y="54" width="76" height="18" rx="4" fill="#13243E" stroke="#243B5E"/>
+            <text x="40" y="66" text-anchor="middle" fill="#B8C7DC" font-family="IBM Plex Mono, monospace" font-size="8.5">PDF / OCR</text>
+
+            <path d="M78 13 H102 V38 H126" stroke="#2B466E" stroke-width="1.2"/>
+            <path d="M78 38 H126" stroke="#2B466E" stroke-width="1.2"/>
+            <path d="M78 63 H102 V38" stroke="#2B466E" stroke-width="1.2"/>
+            <circle class="pulse-dot" cx="80" cy="38" r="2.6" fill="#E84A2F"/>
+
+            <rect x="126" y="18" width="98" height="40" rx="6" fill="#172D4F" stroke="#365A8C"/>
+            <text x="175" y="35" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">EvidenceStore</text>
+            <text x="175" y="49" text-anchor="middle" fill="#8FA8C9" font-family="IBM Plex Mono, monospace" font-size="7.5">${store.evidences.length} preuves JSON</text>
+
+            <line x1="224" y1="38" x2="268" y2="38" stroke="#2B466E" stroke-width="1.4" stroke-dasharray="3 3"/>
+            <circle class="pulse-dot-2" cx="224" cy="38" r="2.6" fill="${blindVerified ? "#4ADE80" : "#F59E0B"}"/>
+
+            <rect x="268" y="18" width="90" height="40" rx="6" fill="${blindVerified ? "#0D3326" : "#3B2811"}" stroke="${blindVerified ? "#1D7F58" : "#B45309"}"/>
+            <text x="313" y="35" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">Arbitre ${blindVerified ? "✓" : "!"}</text>
+            <text x="313" y="49" text-anchor="middle" fill="${blindVerified ? "#6EE7B7" : "#FCD34D"}" font-family="IBM Plex Mono, monospace" font-size="7.5">0 accès disque</text>
+          </svg>
         </div>
 
         <div class="surface-card">
@@ -476,7 +506,36 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
   `;
 }
 
+function animateCountUps(container) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const dur = 320;
+  container.querySelectorAll("[data-count-eur]").forEach((el) => {
+    const target = Number(el.dataset.countEur || 0);
+    if (!target) return;
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmtEur(target * eased);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  container.querySelectorAll("[data-count-score]").forEach((el) => {
+    const target = Number(el.dataset.countScore || 0);
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toFixed(2);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 function wireAnalysisInteractions(container, letterText) {
+  animateCountUps(container);
   container.querySelectorAll(".cit-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
       const targetId = pill.dataset.target;
@@ -915,11 +974,21 @@ function setupNavigation() {
     showToast(`Décision ${state.lastResult.decision.claim_id} exportée en JSON`);
   });
 
+  const dropzone = document.getElementById("dropzone");
   const fileInput = document.getElementById("file-input");
   const fileList = document.getElementById("file-list");
   const autofillBtn = document.getElementById("btn-autofill-doc");
   const autofillStatus = document.getElementById("autofill-status");
   const uploadForm = document.getElementById("upload-form");
+
+  if (dropzone) {
+    ["dragenter", "dragover"].forEach((evt) =>
+      dropzone.addEventListener(evt, () => dropzone.classList.add("is-dragover"))
+    );
+    ["dragleave", "drop"].forEach((evt) =>
+      dropzone.addEventListener(evt, () => dropzone.classList.remove("is-dragover"))
+    );
+  }
 
   async function autoFillFromFiles() {
     const files = Array.from(fileInput.files || []);

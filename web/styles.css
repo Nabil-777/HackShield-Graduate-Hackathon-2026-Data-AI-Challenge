@@ -1656,7 +1656,169 @@ html, body {
   border-radius: 8px;
   font-size: 12.5px;
   font-weight: 500;
+  box-shadow: 0 12px 32px rgba(10, 22, 40, 0.24);
   z-index: 100;
+}
+
+/* === TASTE SKILL 2.5 CRAFT & MOTION LAYER === */
+:root {
+  --ease-taste: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Rule 5: Buttons step cleanly on hover and tactile-press on click */
+.btn-outline,
+.btn-obsidian,
+.btn-vermilion,
+.btn-subtle,
+.cit-pill {
+  transition: transform 160ms var(--ease-taste), background 140ms ease, border-color 140ms ease, box-shadow 160ms var(--ease-taste), color 140ms ease;
+}
+
+.btn-outline:hover:not(:disabled),
+.btn-obsidian:hover:not(:disabled),
+.btn-vermilion:hover:not(:disabled),
+.btn-subtle:hover:not(:disabled),
+.cit-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(10, 22, 40, 0.08);
+}
+
+.btn-outline:active:not(:disabled),
+.btn-obsidian:active:not(:disabled),
+.btn-vermilion:active:not(:disabled),
+.btn-subtle:active:not(:disabled),
+.cit-pill:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: none;
+}
+
+/* Rule 5: Interactive cards lift 2px cleanly on hover */
+.dossier-card,
+.queue-card,
+.kpi-box,
+.clause-item {
+  transition: transform 200ms var(--ease-taste), border-color 160ms ease, box-shadow 200ms var(--ease-taste);
+}
+
+.dossier-card:hover,
+.queue-card:hover,
+.kpi-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(10, 22, 40, 0.06);
+}
+
+/* Rule 1 & 5: Clean photo framing with quiet 1.03 hover zoom inside clipped frame */
+.img-stage {
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.img-stage img {
+  display: block;
+  width: 100%;
+  transition: transform 420ms var(--ease-taste);
+}
+
+.img-stage:hover img {
+  transform: scale(1.03);
+}
+
+.img-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.img-meta-chip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+/* Rule 7: Pulsing Blind-Arbiter architectural diagram */
+.pulse-diagram {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 12px;
+}
+
+.pulse-dot {
+  animation: pulseTravel 2.8s var(--ease-taste) infinite;
+}
+
+.pulse-dot-2 {
+  animation: pulseTravel2 2.8s var(--ease-taste) infinite;
+  animation-delay: 0.7s;
+}
+
+@keyframes pulseTravel {
+  0%   { opacity: 0; transform: translateX(0px); }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(46px); }
+}
+
+@keyframes pulseTravel2 {
+  0%   { opacity: 0; transform: translateX(0px); }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(46px); }
+}
+
+/* Staggered entrance on rendered verdict & cards */
+@keyframes tasteEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-enter] {
+  animation: tasteEnter 320ms var(--ease-taste) both;
+}
+
+[data-enter="2"] { animation-delay: 60ms; }
+[data-enter="3"] { animation-delay: 120ms; }
+
+/* Tactile drag-over highlight on dropzone */
+.dropzone {
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms var(--ease-taste), box-shadow 180ms ease;
+}
+
+.dropzone.is-dragover {
+  border-color: var(--accent-vermilion);
+  background: #FFF9F7;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px rgba(217, 56, 30, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-enter],
+  .pulse-dot,
+  .pulse-dot-2 {
+    animation: none !important;
+  }
+  .btn-outline,
+  .btn-obsidian,
+  .btn-vermilion,
+  .btn-subtle,
+  .dossier-card,
+  .queue-card,
+  .kpi-box,
+  .img-stage img {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 /* === RESPONSIVE === */
