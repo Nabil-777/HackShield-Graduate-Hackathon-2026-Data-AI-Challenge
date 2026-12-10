@@ -124,7 +124,7 @@ const ZONE_LABELS_FR = {
 // each traced to the evidence ids / clauses (or error state) it comes from.
 // Wording never accuses the policyholder.
 function buildNextSteps(dec, store) {
-  const evidences = store.evidences || [];
+  const evidences = (store.evidences || []).map((e) => ({ ...e, attributes: e.attributes || {} }));
   const errors = dec.error_states || [];
   const byId = Object.fromEntries(evidences.map((e) => [e.evidence_id, e]));
   const known = (...ids) => ids.filter((id) => byId[id]);
@@ -134,9 +134,12 @@ function buildNextSteps(dec, store) {
   const add = (text, refs) => steps.push({ text, refs });
 
   if (dec.route === "fraud_review") {
-    const signalIds = (dec.fraud_signal_details || []).flatMap((s) => s.evidence_ids);
+    let signalIds = (dec.fraud_signal_details || []).flatMap((s) => s.evidence_ids || []);
+    if (!signalIds.length) {
+      signalIds = (dec.evidence_ids || []).filter((id) => byId[id] && byId[id].source_type !== "contract");
+    }
     add(
-      "Un gestionnaire va vérifier les pièces ; aucune action n'est requise de votre part. Aucune accusation n'est portée.",
+      "Une vérification par un gestionnaire est requise avant toute décision ; aucune action n'est attendue de votre part. Aucune accusation n'est portée.",
       [...known(...new Set(signalIds)), ...clauses("C-04")]
     );
     return steps;
@@ -144,7 +147,7 @@ function buildNextSteps(dec, store) {
 
   if (dec.decision === "covered" && dec.route === "automatic") {
     add(
-      `Le règlement de ${fmtEur(dec.eligible_amount_eur)} sera initié ; conservez la facture finale du garage.`,
+      `Proposition d'indemnisation : ${fmtEur(dec.eligible_amount_eur)}, sous réserve de validation par l'assureur. Conservez la facture finale du garage.`,
       [...known("ev-pdf-estimate-amount", "ev-policy-coverage"), ...clauses("C-01", "C-05")]
     );
     return steps;
@@ -160,7 +163,7 @@ function buildNextSteps(dec, store) {
         : "Consultez le motif du refus dans le projet de lettre ci-dessous.",
       [...known("ev-form-incident-type", "ev-form-incident-date"), ...clauses(...(dec.clause_citations || []))]
     );
-    add("Vous pouvez contester cette décision auprès d'un gestionnaire.", known("ev-policy-coverage"));
+    add("Vous pouvez demander un réexamen de cette proposition par un gestionnaire.", known("ev-policy-coverage"));
     return steps;
   }
 
@@ -172,9 +175,27 @@ function buildNextSteps(dec, store) {
   ].find((z) => z && z !== "unknown");
   const zone = rawZone ? ` (${ZONE_LABELS_FR[rawZone] || rawZone})` : "";
 
+  // Blocking form errors come first: attachments alone cannot unblock them.
+  if (errors.includes("invalid_input")) {
+    if (!byId["ev-form-incident-date"]) {
+      add("Corrigez la date du sinistre (format JJ/MM/AAAA) dans le formulaire, puis soumettez à nouveau le dossier.", [
+        "État invalid_input",
+      ]);
+    }
+    const amt = byId["ev-form-estimated-amount"]?.attributes.estimated_amount_eur;
+    if (amt === undefined || amt === null || Number(amt) <= 0) {
+      add("Indiquez un montant estimé positif (en euros) dans le formulaire.", [
+        ...known("ev-form-estimated-amount"),
+        "État invalid_input",
+      ]);
+    }
+  }
+
   if (byId["ev-policy-not-found"]) {
     add("Vérifiez le numéro de contrat déclaré : aucune police active n'a été trouvée.", ["ev-policy-not-found"]);
   }
+
+  const missingKinds = byId["ev-form-missing-attachments"]?.attributes.missing_required_kinds || [];
 
   // Files received but unreadable (corrupted, wrong format, never uploaded).
   const broken = evidences.filter((e) => e.attributes.usable === false && e.attributes.error);
@@ -184,7 +205,9 @@ function buildNextSteps(dec, store) {
     add(
       e.source_type === "image"
         ? `Renvoyez la photo${name} au format JPG ou PNG : le fichier reçu est illisible ou absent.`
-        : `Renvoyez le document${name} au format PDF : le fichier reçu est illisible ou absent.`,
+        : missingKinds.includes("repair_estimate_document")
+          ? `Le document${name} est illisible : joignez le devis de réparation du garage au format PDF (même scanné).`
+          : `Renvoyez le document${name} au format PDF : le fichier reçu est illisible ou absent.`,
       [e.evidence_id, ...clauses("C-03")]
     );
   });
@@ -205,6 +228,8 @@ function buildNextSteps(dec, store) {
   evidences
     .filter((e) => ["low_quality", "no_vehicle_detected"].includes(e.attributes.quality_status))
     .forEach((e) => {
+      const own = e.attributes.zone && e.attributes.zone !== "unknown" ? e.attributes.zone : null;
+      const zone = own ? ` (${ZONE_LABELS_FR[own] || own})` : "";
       add(
         e.attributes.quality_status === "no_vehicle_detected"
           ? `Aucun véhicule n'est reconnu sur la photo : reprenez-la en cadrant le véhicule et la zone endommagée${zone}.`
@@ -215,13 +240,13 @@ function buildNextSteps(dec, store) {
 
   const failed = ["extraction_failed", "model_unavailable"].filter((s) => errors.includes(s));
   if (failed.length) {
-    add("Une analyse automatique a échoué ; le dossier est transmis à un gestionnaire.", [
+    add("Une analyse automatique a échoué ; une revue par un gestionnaire est requise.", [
       ...broken.filter((e) => e.attributes.error === "extraction_failed").map((e) => e.evidence_id),
       ...failed.map((s) => `État ${s}`),
     ]);
   }
 
-  if (!steps.length && errors.includes("invalid_input")) {
+  if (!steps.length && errors.includes("invalid_input") && !broken.length) {
     add("Vérifiez la date du sinistre, le montant et le contrat déclarés, puis soumettez à nouveau le dossier.", [
       ...known("ev-form-incident-date", "ev-form-estimated-amount"),
       "État invalid_input",
@@ -231,11 +256,11 @@ function buildNextSteps(dec, store) {
   // Nothing for the policyholder to fix (e.g. ambiguity between pieces).
   if (!steps.length) {
     add(
-      "Un gestionnaire va vérifier les pièces ; aucune action n'est requise de votre part. Aucune accusation n'est portée.",
+      "Une revue par un gestionnaire est requise ; aucune action n'est attendue de votre part. Aucune accusation n'est portée.",
       [...(dec.evidence_ids || []).filter((id) => byId[id]?.source_type !== "contract"), ...clauses("C-03")]
     );
   } else if (steps.length < 3 && !failed.length) {
-    add("Un gestionnaire reprendra ensuite votre dossier. Une pièce à compléter n'est pas un indice de fraude.", clauses("C-03"));
+    add("Une fois le dossier complété, il pourra être réexaminé. Une pièce à compléter n'est pas un indice de fraude.", clauses("C-03"));
   }
 
   return steps.slice(0, 3);
