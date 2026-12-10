@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from typing import Any, Literal
 
+from vericlaim.agents.base import AgentSpec, run_modal_agents
 from vericlaim.agents.document_agent import run_document_agent
 from vericlaim.agents.form_agent import run_form_agent
 from vericlaim.agents.image_agent import run_image_agent
@@ -78,66 +79,32 @@ def run_claim(
     evidences: list[EvidenceItem] = []
 
     # 2. Modal Specialists (Boundary 1 — authorized raw-file access)
-    t0 = time.perf_counter()
-    form_evs = run_form_agent(claim, source_name=source_name)
-    evidences.extend(form_evs)
-    trace.append(
-        TraceStep(
-            step_name="form_agent",
-            duration_ms=round((time.perf_counter() - t0) * 1000, 3),
-            produced_evidence_ids=[e.evidence_id for e in form_evs],
-        )
-    )
-
-    t0 = time.perf_counter()
-    pol_evs = run_policy_loader(claim)
-    evidences.extend(pol_evs)
-    trace.append(
-        TraceStep(
-            step_name="policy_loader",
-            duration_ms=round((time.perf_counter() - t0) * 1000, 3),
-            produced_evidence_ids=[e.evidence_id for e in pol_evs],
-        )
-    )
-
-    t0 = time.perf_counter()
-    img_evs, img_errs = run_image_agent(
-        claim.claim_id,
-        claim.attachments,
-        known_phashes=known_phashes,
-        yolo_weights_path=yolo_weights_path,
-        vision_backend=vision_backend or os.getenv("VERICLAIM_VISION", "auto"),
-        vehicle_gate_weights_path=vehicle_gate_weights_path,
-    )
-    evidences.extend(img_evs)
-    for err in img_errs:
-        if err not in accumulated_errors:
-            accumulated_errors.append(err)
-    trace.append(
-        TraceStep(
-            step_name="image_agent",
-            duration_ms=round((time.perf_counter() - t0) * 1000, 3),
-            status="degraded" if img_errs else "ok",
-            error_states=img_errs,
-            produced_evidence_ids=[e.evidence_id for e in img_evs],
-        )
-    )
-
-    t0 = time.perf_counter()
-    doc_evs, doc_errs = run_document_agent(claim.attachments)
-    evidences.extend(doc_evs)
-    for err in doc_errs:
-        if err not in accumulated_errors:
-            accumulated_errors.append(err)
-    trace.append(
-        TraceStep(
-            step_name="document_agent",
-            duration_ms=round((time.perf_counter() - t0) * 1000, 3),
-            status="degraded" if doc_errs else "ok",
-            error_states=doc_errs,
-            produced_evidence_ids=[e.evidence_id for e in doc_evs],
-        )
-    )
+    # Each agent is isolated (a crash becomes `extraction_failed`, the claim continues to human
+    # review) and the agents run in parallel. Results are merged in this fixed order so the
+    # EvidenceStore is identical to a sequential run. To add an agent, append an AgentSpec.
+    resolved_vision = vision_backend or os.getenv("VERICLAIM_VISION", "auto")
+    agent_specs = [
+        AgentSpec("form_agent", lambda: (run_form_agent(claim, source_name=source_name), [])),
+        AgentSpec("policy_loader", lambda: (run_policy_loader(claim), [])),
+        AgentSpec(
+            "image_agent",
+            lambda: run_image_agent(
+                claim.claim_id,
+                claim.attachments,
+                known_phashes=known_phashes,
+                yolo_weights_path=yolo_weights_path,
+                vision_backend=resolved_vision,
+            vehicle_gate_weights_path=vehicle_gate_weights_path,
+            ),
+        ),
+        AgentSpec("document_agent", lambda: run_document_agent(claim.attachments)),
+    ]
+    for agent_run in run_modal_agents(agent_specs):
+        evidences.extend(agent_run.evidences)
+        for err in agent_run.errors:
+            if err not in accumulated_errors:
+                accumulated_errors.append(err)
+        trace.append(agent_run.step)
 
     store = EvidenceStore(claim_id=claim.claim_id, domain="auto", evidences=evidences)
 
