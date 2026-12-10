@@ -19,6 +19,7 @@ verify:
 
 eval:
 	$(PYTHON) -m vericlaim eval
+	$(PYTHON) scripts/plot_fraud_histogram.py
 
 ui:
 	$(PYTHON) -m uvicorn api.main:app --host 0.0.0.0 --port 8000

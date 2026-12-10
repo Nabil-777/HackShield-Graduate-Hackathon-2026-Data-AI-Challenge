@@ -91,6 +91,7 @@ def _gate_eval_artifacts() -> str:
     plots = [
         "confusion_matrices.png",
         "fraud_pr_threshold_curve.png",
+        "fraud_score_histogram.png",
         "vehide_results.png",
         "vehide_MaskPR_curve.png",
         "vehide_confusion_matrix_normalized.png",
