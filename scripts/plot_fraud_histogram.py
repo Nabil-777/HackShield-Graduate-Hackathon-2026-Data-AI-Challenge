@@ -154,7 +154,7 @@ def plot_distribution(dist: dict[str, Any], out_path: Path) -> None:
                 f"{genuine[i]} authentiques + {fraud[i]} frauduleux (axe coupé)",
                 va="center", ha="left", fontsize=9.5, color=MUTED)
 
-    ax_top.text(THRESHOLD + 0.01, 0.96, f"seuil fraud_review {THRESHOLD:.2f}",
+    ax_top.text(THRESHOLD + 0.01, 0.96, f"Seuil du score ≥ {THRESHOLD:.2f}".replace(".", ","),
                 transform=ax_top.get_xaxis_transform(), va="top", ha="left",
                 fontsize=11, fontweight="bold")
 
