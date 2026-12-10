@@ -1,0 +1,237 @@
+{
+  "instructions": "Independent dual-annotator blind evaluation kit for Team thing (Nabil & Mohamed). Run `python scripts/eval_human_cases.py --annotate nabil` and `--annotate mohamed` independently (each annotator is blinded to the other's labels and to VeriClaim's outputs), then run `python scripts/eval_human_cases.py --evaluate`. You may also edit or add your own realistic cases.",
+  "allowed_decisions": ["covered", "not_covered", "undetermined"],
+  "allowed_routes": ["automatic", "human_review", "fraud_review"],
+  "cases": [
+    {
+      "case_id": "HUM-001",
+      "narrative_for_human": "Client avec contrat Auto Premium (POL-SYN-AUTO-001, collision couverte, franchise 300 EUR). Accident le 14/11/2026 : choc avant dans un rond-point. Declares 1 650 EUR. Devis garage date du 16/11/2026 pour 1 650 EUR (pare-chocs avant). Photo montre clairement un degat pare-chocs avant.",
+      "claim": {
+        "claim_id": "HUM-001",
+        "policy_id": "POL-SYN-AUTO-001",
+        "declared_at": "2026-11-15T10:00:00Z",
+        "incident": {
+          "date": "2026-11-14",
+          "type": "collision",
+          "description": "Choc frontal sur le pare-chocs avant dans un rond-point."
+        },
+        "estimated_amount_eur": 1650
+      },
+      "attachments_spec": {
+        "photo": {"filename": "pare-chocs-avant.jpg", "has_damage": true},
+        "estimate_pdf": {"date": "16/11/2026", "zone": "pare-chocs avant (front bumper)", "amount_eur": 1650}
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    },
+    {
+      "case_id": "HUM-002",
+      "narrative_for_human": "Contrat Auto Premium (POL-SYN-AUTO-001). Collision declaree le 10/11/2026 (portiere gauche, 2 900 EUR). Photo de la portiere endommagee jointe, MAIS le client n'a joint aucun devis garage.",
+      "claim": {
+        "claim_id": "HUM-002",
+        "policy_id": "POL-SYN-AUTO-001",
+        "declared_at": "2026-11-11T14:20:00Z",
+        "incident": {
+          "date": "2026-11-10",
+          "type": "collision",
+          "description": "Accrochage lateral sur la portiere avant gauche en sortant d'un parking."
+        },
+        "estimated_amount_eur": 2900
+      },
+      "attachments_spec": {
+        "photo": {"filename": "portiere-avant-gauche.jpg", "has_damage": true},
+        "estimate_pdf": null
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    },
+    {
+      "case_id": "HUM-003",
+      "narrative_for_human": "Contrat Auto Premium (POL-SYN-AUTO-002, franchise 500 EUR). Collision declaree le 20/11/2026 pour 7 800 EUR (pare-chocs avant). Le devis PDF joint est date du 12/11/2026 (8 jours AVANT l'accident) et indique 1 400 EUR sur l'arriere.",
+      "claim": {
+        "claim_id": "HUM-003",
+        "policy_id": "POL-SYN-AUTO-002",
+        "declared_at": "2026-11-21T09:00:00Z",
+        "incident": {
+          "date": "2026-11-20",
+          "type": "collision",
+          "description": "Choc violent sur le pare-chocs avant."
+        },
+        "estimated_amount_eur": 7800
+      },
+      "attachments_spec": {
+        "photo": {"filename": "pare-chocs-arriere.jpg", "has_damage": true},
+        "estimate_pdf": {"date": "12/11/2026", "zone": "pare-chocs arriere (rear bumper)", "amount_eur": 1400}
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    },
+    {
+      "case_id": "HUM-004",
+      "narrative_for_human": "Contrat Auto Premium (POL-SYN-AUTO-001). Le client declare honnetement une panne moteur (courroie de distribution cassee sur autoroute sans aucune collision) le 05/11/2026, devis 2 300 EUR.",
+      "claim": {
+        "claim_id": "HUM-004",
+        "policy_id": "POL-SYN-AUTO-001",
+        "declared_at": "2026-11-06T08:30:00Z",
+        "incident": {
+          "date": "2026-11-05",
+          "type": "mechanical_failure",
+          "description": "Panne moteur soudaine sur autoroute sans choc ni collision."
+        },
+        "estimated_amount_eur": 2300
+      },
+      "attachments_spec": {
+        "photo": {"filename": "moteur.jpg", "has_damage": true},
+        "estimate_pdf": {"date": "06/11/2026", "zone": "moteur (engine)", "amount_eur": 2300}
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    },
+    {
+      "case_id": "HUM-005",
+      "narrative_for_human": "Contrat Auto Basic (POL-SYN-AUTO-004, responsabilite civile uniquement, pas de garantie collision). Le client declare une collision contre un poteau le 18/11/2026, devis 1 500 EUR coherent avec la photo.",
+      "claim": {
+        "claim_id": "HUM-005",
+        "policy_id": "POL-SYN-AUTO-004",
+        "declared_at": "2026-11-19T11:00:00Z",
+        "incident": {
+          "date": "2026-11-18",
+          "type": "collision",
+          "description": "Choc sur pare-chocs avant contre un poteau de parking."
+        },
+        "estimated_amount_eur": 1500
+      },
+      "attachments_spec": {
+        "photo": {"filename": "pare-chocs-avant.jpg", "has_damage": true},
+        "estimate_pdf": {"date": "19/11/2026", "zone": "pare-chocs avant (front bumper)", "amount_eur": 1500}
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    },
+    {
+      "case_id": "HUM-006",
+      "narrative_for_human": "Contrat Auto Standard (POL-SYN-AUTO-003, effectif du 01/06/2026 au 31/12/2026). Accident declare le 15/05/2026 (17 jours AVANT le debut du contrat), devis 1 200 EUR coherent.",
+      "claim": {
+        "claim_id": "HUM-006",
+        "policy_id": "POL-SYN-AUTO-003",
+        "declared_at": "2026-05-16T10:00:00Z",
+        "incident": {
+          "date": "2026-05-15",
+          "type": "collision",
+          "description": "Choc pare-chocs arriere au feu rouge."
+        },
+        "estimated_amount_eur": 1200
+      },
+      "attachments_spec": {
+        "photo": {"filename": "pare-chocs-arriere.jpg", "has_damage": true},
+        "estimate_pdf": {"date": "16/05/2026", "zone": "pare-chocs arriere (rear bumper)", "amount_eur": 1200}
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    },
+    {
+      "case_id": "HUM-007",
+      "narrative_for_human": "Contrat Auto Premium (POL-SYN-AUTO-001). Collision declaree le 17/11/2026 pour 2 100 EUR (pare-chocs avant). Devis 2 100 EUR date du 18/11/2026 coherent, MAIS la photo fournie montre une voiture totalement intacte (aucun dommage visible).",
+      "claim": {
+        "claim_id": "HUM-007",
+        "policy_id": "POL-SYN-AUTO-001",
+        "declared_at": "2026-11-18T12:00:00Z",
+        "incident": {
+          "date": "2026-11-17",
+          "type": "collision",
+          "description": "Choc frontal sur le pare-chocs avant."
+        },
+        "estimated_amount_eur": 2100
+      },
+      "attachments_spec": {
+        "photo": {"filename": "pare-chocs-avant.jpg", "has_damage": false},
+        "estimate_pdf": {"date": "18/11/2026", "zone": "pare-chocs avant (front bumper)", "amount_eur": 2100}
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    },
+    {
+      "case_id": "HUM-008",
+      "narrative_for_human": "Contrat Auto Premium (POL-SYN-AUTO-001). Accident declare le 18/11/2026 (pare-chocs avant, 2 600 EUR). Devis 2 550 EUR date du 19/11/2026 coherent, MAIS la photo a une date EXIF du 01/09/2026 (plus de 2 mois avant l'accident).",
+      "claim": {
+        "claim_id": "HUM-008",
+        "policy_id": "POL-SYN-AUTO-001",
+        "declared_at": "2026-11-19T16:00:00Z",
+        "incident": {
+          "date": "2026-11-18",
+          "type": "collision",
+          "description": "Choc pare-chocs avant en ville."
+        },
+        "estimated_amount_eur": 2600
+      },
+      "attachments_spec": {
+        "photo": {"filename": "pare-chocs-avant.jpg", "has_damage": true, "exif_date": "2026-09-01"},
+        "estimate_pdf": {"date": "19/11/2026", "zone": "pare-chocs avant (front bumper)", "amount_eur": 2550}
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    },
+    {
+      "case_id": "HUM-009",
+      "narrative_for_human": "Contrat Auto Premium (POL-SYN-AUTO-002, franchise 500 EUR). Accident le 12/11/2026, client estime 2 200 EUR, mais le devis garage date du 13/11/2026 indique 1 400 EUR (ecart modere ~1.57x, meme zone pare-chocs arriere, photo conforme). Cas ambigu !",
+      "claim": {
+        "claim_id": "HUM-009",
+        "policy_id": "POL-SYN-AUTO-002",
+        "declared_at": "2026-11-13T10:00:00Z",
+        "incident": {
+          "date": "2026-11-12",
+          "type": "collision",
+          "description": "Choc sur pare-chocs arriere en reculant."
+        },
+        "estimated_amount_eur": 2200
+      },
+      "attachments_spec": {
+        "photo": {"filename": "pare-chocs-arriere.jpg", "has_damage": true},
+        "estimate_pdf": {"date": "13/11/2026", "zone": "pare-chocs arriere (rear bumper)", "amount_eur": 1400}
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    },
+    {
+      "case_id": "HUM-010",
+      "narrative_for_human": "Contrat Auto Premium (POL-SYN-AUTO-001). Collision declaree le 10/11/2026 (pare-brise avant, 950 EUR). Devis 950 EUR date du 11/11/2026 coherent, MAIS la photo envoyee est completement floue et illisible.",
+      "claim": {
+        "claim_id": "HUM-010",
+        "policy_id": "POL-SYN-AUTO-001",
+        "declared_at": "2026-11-11T15:00:00Z",
+        "incident": {
+          "date": "2026-11-10",
+          "type": "collision",
+          "description": "Impact sur le pare-brise avant par projection de gravier."
+        },
+        "estimated_amount_eur": 950
+      },
+      "attachments_spec": {
+        "photo": {"filename": "pare-brise.jpg", "has_damage": true, "blur": true},
+        "estimate_pdf": {"date": "11/11/2026", "zone": "pare-brise avant (windshield)", "amount_eur": 950}
+      },
+      "annotations": {
+        "nabil": {"decision": null, "route": null, "note": ""},
+        "mohamed": {"decision": null, "route": null, "note": ""}
+      }
+    }
+  ]
+}
