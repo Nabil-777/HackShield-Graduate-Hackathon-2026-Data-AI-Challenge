@@ -455,6 +455,18 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
           <div class="letter-sheet">${esc(result.letter_markdown)}</div>
         </div>
 
+        <div class="surface-card" style="border-left:3px solid var(--review);">
+          <div class="card-head">
+            <h2>Limites connues du prototype</h2>
+            <span class="card-kicker">TRANSPARENCE · EVALUATION.MD</span>
+          </div>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--text-secondary);">
+            <li><strong>Données synthétiques :</strong> benchmark N=300 généré en interne (OOD-25 Fraud F1 = 0.600 ; aucun jeu terrain réel labellisé).</li>
+            <li><strong>Vision VehiDE (support uniquement) :</strong> fiable sur bris de glace (AP@50 0.74) et pièce manquante (0.59), plus faible sur bosses/rayures (0.22–0.26) ; zone déduite du nom de fichier.</li>
+            <li><strong>Aide à la décision uniquement :</strong> le score de fraude ne prouve jamais une fraude — 6.8 % des dossiers honnêtes en benchmark ont déclenché une revue SIU humaine obligatoire.</li>
+          </ul>
+        </div>
+
         <details class="tech-drawer">
           <summary>Inspecter le JSON EvidenceStore validé (jury / développeurs)</summary>
           <pre class="json-pre">${esc(JSON.stringify(store, null, 2))}</pre>
@@ -934,6 +946,7 @@ function setupNavigation() {
           uploadForm.elements.description.value = ext.description;
         }
         const parts = [];
+        if (ext.extraction_method === "rapidocr") parts.push("OCR RapidOCR");
         if (ext.estimated_amount_eur != null) parts.push(`${fmtEur(ext.estimated_amount_eur)}`);
         if (ext.zones && ext.zones.length) parts.push(ext.zones.join(", "));
         if (ext.estimate_date) parts.push(`devis ${ext.estimate_date}`);

@@ -257,6 +257,48 @@ def test_live_upload_and_report_pdf_endpoints(tmp_path: Path) -> None:
     assert "vehide_vision" in m
 
 
+def test_scanned_image_only_pdf_uses_rapidocr_and_autofills(tmp_path: Path) -> None:
+    """Scanned image-only PDF (zero selectable text) must be read via RapidOCR and auto-extracted."""
+    # Render a clean text PDF first, rasterize it to a bitmap PNG, then wrap the bitmap into an image-only PDF
+    src_pdf = _make_pdf(
+        tmp_path / "src_quote.pdf",
+        "GARAGE ATLAS CARROSSERIE\n"
+        "Reference : DEV-2026-9001\n"
+        "Date du devis : 18/11/2026\n"
+        "Zone : pare-chocs avant (front bumper)\n"
+        "Montant total TTC : 2400 EUR",
+    )
+    src_doc = fitz.open(str(src_pdf))
+    src_rect = src_doc[0].rect
+    pix = src_doc[0].get_pixmap(dpi=180)
+    src_doc.close()
+
+    scanned_pdf = tmp_path / "devis_scanne_ocr.pdf"
+    img_doc = fitz.open()
+    page = img_doc.new_page(width=src_rect.width, height=src_rect.height)
+    page.insert_image(page.rect, stream=pix.tobytes("png"))
+    img_doc.save(str(scanned_pdf))
+    img_doc.close()
+
+    # Confirm the PDF truly has ZERO embedded text layer before OCR
+    verify_doc = fitz.open(str(scanned_pdf))
+    assert verify_doc[0].get_text("text").strip() == ""
+    verify_doc.close()
+
+    client = TestClient(app)
+    ext_resp = client.post(
+        "/api/extract-preview",
+        files=[("files", (scanned_pdf.name, scanned_pdf.read_bytes(), "application/pdf"))],
+    )
+    assert ext_resp.status_code == 200
+    ext = ext_resp.json()
+    assert ext["extracted"] is True
+    assert ext["extraction_method"] == "rapidocr"
+    assert ext["estimated_amount_eur"] == 2400.0
+    assert ext["suggested_incident_date"] == "2026-11-17"
+    assert "front_bumper" in ext["zones"]
+
+
 def test_submission_deliverables_and_security_hygiene() -> None:
     """Automated release gate verifying PDF report, artifacts, weights, and zero leaked secrets."""
     ex = json.loads((REPO_ROOT / "results" / "example-decision.json").read_text(encoding="utf-8"))

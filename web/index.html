@@ -157,13 +157,25 @@
         <header class="utility-bar utility-bar-tall">
           <div class="header-editorial">
             <h1>Tester votre propre dossier sinistre</h1>
-            <p class="header-sub">Renseignez la déclaration et joignez une photo véhicule (PNG, JPG, SVG — segmentée par YOLO26n-seg VehiDE) et un devis (PDF ou TXT).</p>
+            <p class="header-sub">Déposez votre devis (PDF, scan OCR ou TXT) et vos photos véhicule : le formulaire se pré-remplit automatiquement (et reste modifiable pour tester une fraude).</p>
           </div>
         </header>
 
         <div class="workspace-body">
           <div class="surface-card upload-card">
             <form id="upload-form" class="upload-form">
+              <div id="dropzone" class="dropzone">
+                <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt" />
+                <div class="dropzone-title">1. Glissez vos pièces ici (devis PDF / scan OCR / TXT + photos véhicule)</div>
+                <div class="dropzone-hint">Extraction automatique du montant, date et zone dès le dépôt · Stage-1 Vehicle Gate + YOLO26n-seg VehiDE</div>
+                <div id="file-list" class="file-pills"></div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:-4px 0 4px;">
+                <span id="autofill-status" class="mono-caption" style="margin:0;">Étape 2 (optionnelle) : vérifiez ou modifiez la déclaration ci-dessous avant analyse.</span>
+                <button type="button" class="btn-outline" id="btn-autofill-doc" disabled>Ré-extraire du devis</button>
+              </div>
+
               <div class="form-grid">
                 <label class="field">
                   <span class="field-label">NUMÉRO DE DOSSIER</span>
@@ -202,18 +214,7 @@
                 <textarea name="description" rows="2" required>Choc latéral gauche sur la portière avant gauche lors d'une manœuvre de stationnement.</textarea>
               </label>
 
-              <div id="dropzone" class="dropzone">
-                <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt" />
-                <div class="dropzone-title">Glissez vos photos véhicule et devis ici, ou cliquez pour parcourir</div>
-                <div class="dropzone-hint">Formats vérifiés par magic bytes : PNG, JPG, SVG (photos) et PDF, TXT (devis) — pré-remplissage auto du formulaire depuis le devis</div>
-                <div id="file-list" class="file-pills"></div>
-              </div>
-
-              <div class="form-actions" style="justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <button type="button" class="btn-outline" id="btn-autofill-doc" disabled>Extraire infos du devis</button>
-                  <span id="autofill-status" class="mono-caption" style="margin:0;"></span>
-                </div>
+              <div class="form-actions">
                 <button type="submit" class="btn-obsidian btn-lg" id="btn-submit-upload">Analyser ce dossier</button>
               </div>
             </form>

@@ -331,6 +331,7 @@ async def extract_preview_from_files(
     suggested_incident_date: str | None = None
     zones: list[str] = []
     source_file: str | None = None
+    extraction_method: str | None = None
     img_zones: list[str] = []
 
     with tempfile.TemporaryDirectory() as tmp_str:
@@ -362,6 +363,8 @@ async def extract_preview_from_files(
         if doc_atts:
             doc_evs, _ = run_document_agent(doc_atts)
             for ev in doc_evs:
+                if extraction_method is None and ev.attributes.get("extraction_method"):
+                    extraction_method = str(ev.attributes["extraction_method"])
                 if ev.evidence_id == "ev-pdf-estimate-amount" and ev.attributes.get("amount_eur") is not None:
                     amount_eur = float(ev.attributes["amount_eur"])
                 elif ev.evidence_id == "ev-pdf-estimate-date" and ev.attributes.get("estimate_date"):
@@ -387,6 +390,7 @@ async def extract_preview_from_files(
     return {
         "extracted": extracted,
         "source_file": source_file,
+        "extraction_method": extraction_method,
         "estimated_amount_eur": amount_eur,
         "estimate_date": estimate_date,
         "suggested_incident_date": suggested_incident_date,

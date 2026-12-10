@@ -1,0 +1,21 @@
+# Exact tested direct dependency snapshot (Python 3.12 CPU — verified 26/26 pytest & 7/7 gates)
+pydantic==2.14.4
+jsonschema==4.26.0
+filetype==1.2.0
+PyMuPDF==1.28.2
+pillow==13.0.0
+imagehash==4.3.2
+numpy==2.5.5
+scikit-learn==1.9.1
+rank-bm25==0.2.2
+python-dotenv==1.2.4
+fastapi==0.166.0
+uvicorn==0.56.0
+python-multipart==0.0.34
+streamlit==1.68.0
+matplotlib==3.11.2
+reportlab==5.1.3
+pytest==9.2.0
+httpx==0.29.0
+rapidocr-onnxruntime==1.4.4
+ultralytics==8.4.231

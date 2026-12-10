@@ -10,20 +10,30 @@ from vericlaim.ontology import extract_zones
 from vericlaim.schemas import AttachmentKind, CanonicalAttachment, ErrorState, EvidenceItem
 
 _AMOUNT_RE = re.compile(
-    r"(?:montant(?:\s+total)?(?:\s+ttc)?|total(?:\s+ttc)?|amount|estimate)\s*[:=-]?\s*"
+    r"(?:montant(?:\s*total)?(?:\s*ttc)?|total(?:\s*ttc)?|amount|estimate)\s*[:=：-]?\s*"
     r"([0-9]{1,3}(?:[\s.,][0-9]{3})*(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]{1,2})?)\s*(?:eur|€)",
     re.IGNORECASE,
 )
 _DATE_LINE_RE = re.compile(
-    r"(?:date(?:\s+du\s+devis)?|estimate\s+date|issued)\s*[:=-]?\s*([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{2}/[0-9]{2}/[0-9]{4})",
+    r"(?:date(?:\s*du\s*devis)?|estimate\s*date|issued)\s*[:=：-]?\s*([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{2}/[0-9]{2}/[0-9]{4})",
     re.IGNORECASE,
 )
-_REF_RE = re.compile(r"(?:reference|ref)\s*[:=-]?\s*([A-Z0-9-]+)", re.IGNORECASE)
-_ZONE_LINE_RE = re.compile(r"(?:zone|damaged\s+area|reparation)\s*[:=-]?\s*(.+)", re.IGNORECASE)
+_REF_RE = re.compile(r"(?:reference|ref)\s*[:=：-]?\s*([A-Z0-9-]+)", re.IGNORECASE)
+_ZONE_LINE_RE = re.compile(r"(?:zone|damaged\s*area|reparation)\s*[:=：-]?\s*(.+)", re.IGNORECASE)
+_RAPID_OCR_INSTANCE: object | None = None
+
+
+def _get_rapid_ocr():
+    global _RAPID_OCR_INSTANCE
+    if _RAPID_OCR_INSTANCE is None:
+        from rapidocr_onnxruntime import RapidOCR
+
+        _RAPID_OCR_INSTANCE = RapidOCR()
+    return _RAPID_OCR_INSTANCE
 
 
 def _read_document_text(path: Path) -> tuple[str, str]:
-    """Return (extracted_text, extraction_method) across TXT and PDF (+ optional RapidOCR)."""
+    """Return (extracted_text, extraction_method) across TXT and PDF (+ RapidOCR for scans)."""
     ext = path.suffix.lower()
     if ext in {".txt", ".md"}:
         return path.read_text(encoding="utf-8").strip(), "plain_text"
@@ -39,9 +49,7 @@ def _read_document_text(path: Path) -> tuple[str, str]:
             return joined, "pymupdf_text"
 
         try:
-            from rapidocr_onnxruntime import RapidOCR
-
-            ocr = RapidOCR()
+            ocr = _get_rapid_ocr()
             ocr_lines: list[str] = []
             for page in doc:
                 pix = page.get_pixmap(dpi=150)
@@ -49,7 +57,9 @@ def _read_document_text(path: Path) -> tuple[str, str]:
                 if result:
                     ocr_lines.extend(line[1] for line in result if len(line) >= 2)
             doc.close()
-            return "\n".join(ocr_lines).strip(), "rapidocr"
+            raw_ocr = "\n".join(ocr_lines).strip()
+            normalized = raw_ocr.replace("：", ":").replace("，", ",").replace("．", ".")
+            return normalized, "rapidocr"
         except Exception:
             doc.close()
             return "", "pdf_empty"
@@ -166,7 +176,11 @@ def run_document_agent(
                     source_ref=f"{fname}#Date du devis",
                     claim=f"Le devis de reparation ({fname}) est date du {est_date.isoformat()}.",
                     confidence=base_conf,
-                    attributes={"estimate_date": est_date.isoformat(), "reference": doc_ref},
+                    attributes={
+                        "estimate_date": est_date.isoformat(),
+                        "reference": doc_ref,
+                        "extraction_method": method,
+                    },
                 )
             )
 
@@ -187,6 +201,7 @@ def run_document_agent(
                     attributes={
                         "zones": [z.value for z in zones],
                         "raw_zone_text": zone_source.strip()[:120],
+                        "extraction_method": method,
                     },
                 )
             )
