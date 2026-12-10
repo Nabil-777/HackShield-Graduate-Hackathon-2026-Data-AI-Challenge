@@ -1,7 +1,7 @@
 # VeriClaim — Team `thing` (`BRANCH_thing`)
 
 > **HackShield Graduate Hackathon 2026 E2 (Data & AI Challenge)** — **Equipe `thing`** (Nabil Baghoughi · Mohamed Ouzerzou)
-> **Rapport PDF (5 pages) :** [`report/VeriClaim_HackShield_E2_Report.pdf`](report/VeriClaim_HackShield_E2_Report.pdf) · **100 % Offline CPU · 0 cle API requise**
+> **Rapport PDF (5 pages) :** [`report/VeriClaim_HackShield_E2_Report.pdf`](report/VeriClaim_HackShield_E2_Report.pdf) · **Slides Soutenance (7 slides 16:9) :** [`report/VeriClaim_HackShield_E2_Slides.pdf`](report/VeriClaim_HackShield_E2_Slides.pdf) · **100 % Offline CPU · 0 cle API requise**
 
 ### Resultats en 30 secondes (verifiables via `make verify`)
 

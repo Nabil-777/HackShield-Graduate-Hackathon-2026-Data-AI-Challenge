@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriClaim — Team thing · HackShield E2 Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-alt: #F0EFE9;
+      --obsidian: #0A1628;
+      --obsidian-soft: #13233E;
+      --vermilion: #D9381E;
+      --emerald: #157F56;
+      --emerald-bg: #E9F6F0;
+      --amber: #B45309;
+      --amber-bg: #FEF5E7;
+      --red-bg: #FDECE9;
+      --ink: #111827;
+      --muted: #525B6B;
+      --border: #E2DFD6;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #1B212C;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 0;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: var(--paper);
+      position: relative;
+      overflow: hidden;
+      padding: 46px 56px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .slide.is-dark {
+      background: var(--obsidian);
+      color: #F7F6F2;
+    }
+
+    @media print {
+      html, body { background: transparent; }
+      .deck { gap: 0; padding: 0; }
+      .slide { box-shadow: none; margin: 0; }
+      .nav-hint { display: none !important; }
+    }
+
+    /* Header & Footer */
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .slide.is-dark .slide-top {
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--vermilion);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 40px;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+    }
+
+    .slide-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .slide.is-dark .slide-sub { color: #B8C2D4; }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .slide.is-dark .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.14);
+      color: #93A2BA;
+    }
+
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--obsidian);
+    }
+    .slide.is-dark .brand-mini { color: #F7F6F2; }
+
+    /* Cards & Grids */
+    .body-grow {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1.05fr 0.72fr 1.15fr; gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .card.is-obs {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: #F7F6F2;
+    }
+    .card.is-tint-green { background: var(--emerald-bg); border-color: #B7E4CF; }
+    .card.is-tint-red { background: var(--red-bg); border-color: #F5C2B8; }
+    .card.is-tint-amber { background: var(--amber-bg); border-color: #F6D8A8; }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card.is-obs .card-title { color: #9FB1CC; }
+
+    .card h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 24px;
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    ul.clean li {
+      padding-left: 14px;
+      position: relative;
+    }
+    ul.clean li::before {
+      content: "▪";
+      color: var(--vermilion);
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--obsidian);
+    }
+    .pill.green { background: var(--emerald-bg); border-color: #A7DFC4; color: var(--emerald); }
+    .pill.red { background: var(--red-bg); border-color: #F4BEB4; color: var(--vermilion); }
+    .pill.amber { background: var(--amber-bg); border-color: #F3D19C; color: var(--amber); }
+    .pill.obs { background: var(--obsidian); border-color: var(--obsidian); color: #fff; }
+
+    /* Bar chart */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 115px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .bar-track {
+      height: 10px;
+      background: #E9E6DE;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--obsidian);
+    }
+    .bar-fill.green { background: var(--emerald); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.red { background: var(--vermilion); }
+
+    /* Tables */
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    table.data th {
+      background: var(--obsidian);
+      color: #F7F6F2;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 9px 12px;
+      text-align: left;
+      font-weight: 500;
+    }
+    table.data td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    table.data td:first-child { font-family: var(--font-sans); font-weight: 500; }
+    table.data tr.highlight { background: var(--emerald-bg); font-weight: 600; }
+    table.data tr:last-child td { border-bottom: none; }
+
+    /* KPI Box */
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 600;
+      margin: 4px 0;
+      color: var(--obsidian);
+    }
+    .kpi-val.green { color: var(--emerald); }
+    .kpi-val.red { color: var(--vermilion); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Cover specifics */
+    .cover-hero {
+      margin: auto 0;
+      max-width: 960px;
+    }
+    .cover-title {
+      font-family: var(--font-serif);
+      font-size: 82px;
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      margin: 18px 0 14px;
+      color: #FFFFFF;
+    }
+    .cover-lead {
+      font-size: 21px;
+      line-height: 1.45;
+      color: #C7D1E2;
+      max-width: 780px;
+    }
+    .cover-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 38px;
+    }
+    .cover-kpi {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .cover-kpi .v {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .cover-kpi .l {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #9FB1CC;
+      margin-top: 4px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: rgba(10, 22, 40, 0.07);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .slide.is-dark code { background: rgba(255, 255, 255, 0.12); color: #F7F6F2; }
+
+    .nav-hint {
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      background: rgba(10, 22, 40, 0.88);
+      color: #F7F6F2;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-hint">Flèches ← → ou Ctrl+P pour exporter PDF</div>
+
+  <div class="deck">
+
+    <!-- ==================== SLIDE 1: COVER ==================== -->
+    <section class="slide is-dark">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="brand-mini" style="font-size:13px;">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="8" fill="#13233E" stroke="#2A4065" stroke-width="1.2"/>
+            <path d="M9 11H24M16.5 11V26" stroke="#F7F6F2" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M21 25L27 13" stroke="#D9381E" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="26.8" cy="24.6" r="2.1" fill="#D9381E"/>
+          </svg>
+          <span>thing squad · VERICLAIM</span>
+        </div>
+        <span class="pill" style="background:rgba(217,56,30,0.18);border-color:#D9381E;color:#FF9C8A;">AXA HACKSHIELD GRADUATE HACKATHON 2026 · E2 DATA &amp; AI</span>
+      </div>
+
+      <div class="cover-hero">
+        <div class="kicker" style="color:#FF8B77;">ARBITRAGE MULTIMODAL DE SINISTRES AUTOMOBILES</div>
+        <div class="cover-title">VeriClaim</div>
+        <p class="cover-lead">
+          Un arbitre de sinistres auto <strong>explicable, traçable et 100 % offline sur CPU</strong> :
+          Vision 2-étages (COCO Gate + YOLO26n-seg VehiDE), OCR scanné RapidOCR, RAG contractuel hybride et Arbitre Aveugle à <strong>zéro hallucination</strong>.
+        </p>
+
+        <div class="cover-kpis">
+          <div class="cover-kpi">
+            <div class="v" style="color:#4ADE80;">5 / 5 PASS</div>
+            <div class="l">Cas officiels AXA · 26/26 pytest</div>
+          </div>
+          <div class="cover-kpi">
+            <div class="v">90.33 %</div>
+            <div class="l">Decision Accuracy (N=300 gelé)</div>
+          </div>
+          <div class="cover-kpi">
+            <div class="v" style="color:#4ADE80;">100.0 %</div>
+            <div class="l">Citations vérifiées · 0 erreur schéma</div>
+          </div>
+          <div class="cover-kpi">
+            <div class="v">0.00 €</div>
+            <div class="l">Coût API · 100 % offline CPU</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Équipe <strong>thing</strong> : Nabil Baghoughi (nabilbaghoughi3@gmail.com) · Mohamed Ouzerzou (ouzermed08@gmail.com)</span>
+        <span>GitHub: Nabil-777 · BRANCH_thing · 01 / 07</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: ARCHITECTURE ==================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">01 · ARCHITECTURE À DEUX FRONTIÈRES</div>
+          <h1>Séparation stricte entre extraction brute et arbitrage aveugle</h1>
+          <div class="slide-sub">L'arbitre ne lit jamais un fichier brut : chaque décision repose uniquement sur l'<code>EvidenceStore</code> validé par JSON Schema.</div>
+        </div>
+        <span class="pill obs">PORTS &amp; ADAPTERS · 15 MODULES</span>
+      </div>
+
+      <div class="body-grow">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title"><span>FRONTIÈRE 1 · AGENTS MODAUX</span><span class="pill">ACCÈS FICHIERS</span></div>
+            <ul class="clean">
+              <li><strong>Form Agent :</strong> normalisation bilingue FR/EN, dates ISO/EU, barrière anti prompt-injection.</li>
+              <li><strong>Document Agent :</strong> <code>PyMuPDF</code> + fallback <strong>RapidOCR offline</strong> sur PDF scannés (image seule).</li>
+              <li><strong>Image Agent (2-étages) :</strong> Laplacian blur gate + pHash + EXIF + <strong>Stage-1 COCO Gate</strong> + <strong>Stage-2 VehiDE YOLO26n-seg</strong>.</li>
+              <li><strong>Policy Loader :</strong> dates d'effet, franchises, garanties et exclusions.</li>
+            </ul>
+          </div>
+
+          <div class="card is-obs" style="display:flex;flex-direction:column;justify-content:center;text-align:center;">
+            <div class="card-title" style="justify-content:center;">CONTRAT CENTRAL</div>
+            <h3 style="font-size:28px;color:#fff;margin:6px 0;">EvidenceStore</h3>
+            <p style="font-size:12.5px;color:#B8C2D4;line-height:1.5;margin-bottom:14px;">
+              Validé par <code>evidence-store.schema.json</code><br/>
+              IDs stricts <code>^ev-[a-z0-9-]+$</code><br/>
+              Confiance + provenance par preuve
+            </p>
+            <div>
+              <span class="pill green">0 ERREUR SCHÉMA</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>FRONTIÈRE 2 · ARBITRE AVEUGLE</span><span class="pill green">0 ACCÈS DISQUE</span></div>
+            <ul class="clean">
+              <li><strong>RAG Contractuel Hybride :</strong> Okapi BM25 + sous-mots TF-IDF fusionnés par <code>RRF (k=60)</code>.</li>
+              <li><strong>Auditeur Inter-Modal :</strong> 6 contrôles croisés (dates devis/EXIF, écart montant, zones, doublon pHash).</li>
+              <li><strong>Scoreur Fraude (Noisy-OR) :</strong> agrégation explicable par signal avec contribution transparente.</li>
+              <li><strong>Validateur Citations (2 niveaux) :</strong> rejette toute citation inventée (<code>50/50</code> fautes bloquées).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card is-tint-green" style="padding:12px 18px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13.5px;">
+            <strong>Preuve automatisée d'isolation :</strong> <code>tests/test_blind_arbiter.py</code> supprime physiquement tous les fichiers sources avant l'appel à <code>arbitrate()</code> et vérifie que la décision produite est strictement identique.
+          </div>
+          <span class="pill green">VÉRIFIÉ EN CI / PYTEST</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span class="brand-mini">thing squad · VeriClaim</span>
+        <span>HackShield E2 — Architecture &amp; Traçabilité · 02 / 07</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: MULTIMODAL VISION & OCR ==================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">02 · INTELLIGENCE MULTIMODALE</div>
+          <h1>Vision 2-Étages (COCO Gate + VehiDE) &amp; OCR Offline</h1>
+          <div class="slide-sub">Protège contre les photos hors-sujet (chat, café) et extrait automatiquement les devis texte ou scannés.</div>
+        </div>
+        <span class="pill">100 % CPU · 11.6 Mo DE POIDS</span>
+      </div>
+
+      <div class="body-grow">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>STAGE 1 + STAGE 2 · VISION VEHIDE (2 322 VAL)</span><span class="pill obs">Box mAP@50 = 0.418</span></div>
+            <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+              <strong>Stage 1 (<code>yolo26n_coco_gate.pt</code>, 5.3 Mo) :</strong> vérifie la présence d'un véhicule réel (<code>car/truck/bus/motorcycle</code>) en ~35 ms avant d'exécuter VehiDE.<br/>
+              <strong>Stage 2 (<code>yolo26n_vehide_seg.pt</code>, 6.27 Mo) :</strong> entraîné sur Kaggle T4 (11 621 train / 30 046 masques), union exacte des masques non-recouvrants.
+            </p>
+            <div class="bar-row"><span>broken_glass</span><div class="bar-track"><div class="bar-fill green" style="width:74.3%"></div></div><span>0.743</span></div>
+            <div class="bar-row"><span>missing_part</span><div class="bar-track"><div class="bar-fill green" style="width:58.6%"></div></div><span>0.586</span></div>
+            <div class="bar-row"><span>broken_lamp</span><div class="bar-track"><div class="bar-fill" style="width:44.5%"></div></div><span>0.445</span></div>
+            <div class="bar-row"><span>broken_part</span><div class="bar-track"><div class="bar-fill" style="width:41.8%"></div></div><span>0.418</span></div>
+            <div class="bar-row"><span>scratch</span><div class="bar-track"><div class="bar-fill amber" style="width:26.0%"></div></div><span>0.260</span></div>
+            <div class="bar-row"><span>crack</span><div class="bar-track"><div class="bar-fill amber" style="width:25.3%"></div></div><span>0.253</span></div>
+            <div class="bar-row"><span>dent</span><div class="bar-track"><div class="bar-fill red" style="width:22.1%"></div></div><span>0.221</span></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+              <div class="card-title"><span>DOCUMENT AGENT · PDF NATIF + RAPIDOCR</span><span class="pill green">TESTÉ SUR SCAN</span></div>
+              <ul class="clean">
+                <li><strong>PDF texte / TXT :</strong> extraction directe via <code>PyMuPDF</code> (confiance <code>0.99</code>), formats EU (<code>DD/MM/YYYY</code>, <code>2 450,50 EUR</code>).</li>
+                <li><strong>PDF scanné (image seule, 0 texte) :</strong> bascule automatique sur <strong><code>rapidocr-onnxruntime</code></strong> (100 % offline, 0 binaire Tesseract externe).</li>
+                <li><strong>Regex résilientes OCR :</strong> tolèrent la fusion d'espaces (<code>MontanttotalTTC:2400EUR</code>) et la ponctuation pleine chasse (<code>：</code>).</li>
+                <li><strong>Auto-remplissage WebApp :</strong> <code>POST /api/extract-preview</code> pré-remplit montant, date et zone dès le dépôt du devis.</li>
+              </ul>
+            </div>
+
+            <div class="card is-tint-amber" style="padding:14px 18px;">
+              <div class="card-title" style="margin-bottom:6px;color:var(--amber);">RÉSULTAT DU STAGE-1 VEHICLE GATE (TESTS LIVE)</div>
+              <div style="font-size:13px;line-height:1.5;">
+                Avant Stage-1 : une photo de <strong>chat</strong> ou de <strong>tasse de café</strong> trompait VehiDE (<code>missing_part</code> → payé 2 100 €).<br/>
+                Après Stage-1 : bloquée à <strong>100 %</strong> (<code>no_vehicle_detected</code> → <strong>Revue Humaine C-03 · 0 €</strong>).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span class="brand-mini">thing squad · VeriClaim</span>
+        <span>HackShield E2 — Vision 2-Étages &amp; OCR · 03 / 07</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: FRAUD & ETHICS ==================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">03 · SCORING DE FRAUDE &amp; ÉTHIQUE ASSURANCE</div>
+          <h1>Score Noisy-OR explicable et triage humain obligatoire</h1>
+          <div class="slide-sub">Conformité éthique (Clauses C-03 &amp; C-04) : un signal ou un document manquant ne prouve jamais une fraude.</div>
+        </div>
+        <span class="pill red">HUMAN-IN-THE-LOOP OBLIGATOIRE</span>
+      </div>
+
+      <div class="body-grow">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>EXEMPLE WATERFALL · SCÉNARIO FRAUDE</span><span class="pill red">SCORE 0.966 · C-04</span></div>
+            <div style="font-family:var(--font-mono);font-size:13px;background:var(--surface-alt);padding:10px 14px;border-radius:6px;margin-bottom:14px;">
+              S = 1 − ∏ (1 − w<sub>i</sub> · conf<sub>i</sub>) &nbsp;|&nbsp; Seuil revue fraude : 0.55
+            </div>
+            <div class="bar-row" style="grid-template-columns:190px 1fr 48px;"><span>pre_incident_estimate</span><div class="bar-track"><div class="bar-fill red" style="width:74%"></div></div><span>+0.74</span></div>
+            <div class="bar-row" style="grid-template-columns:190px 1fr 48px;"><span>major_amount_gap</span><div class="bar-track"><div class="bar-fill red" style="width:68%"></div></div><span>+0.68</span></div>
+            <div class="bar-row" style="grid-template-columns:190px 1fr 48px;"><span>zone_mismatch_img</span><div class="bar-track"><div class="bar-fill amber" style="width:55%"></div></div><span>+0.55</span></div>
+            <div class="bar-row" style="grid-template-columns:190px 1fr 48px;"><span>duplicate_phash (w=0.82)</span><div class="bar-track"><div class="bar-fill" style="width:82%;opacity:0.25;"></div></div><span>inactif</span></div>
+            <div class="bar-row" style="grid-template-columns:190px 1fr 48px;"><span>exif_before_incident</span><div class="bar-track"><div class="bar-fill" style="width:72%;opacity:0.25;"></div></div><span>inactif</span></div>
+            <p style="font-size:12px;color:var(--muted);margin-top:10px;">
+              Chaque signal pointe vers ses <code>evidence_id</code> exacts (ex. <code>ev-form-incident-date</code> vs <code>ev-pdf-estimate-date</code>).
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>ARBRE DE DÉCISION DÉTERMINISTE (PRIORITÉS)</span><span class="pill obs">4 ROUTES</span></div>
+            <table class="data">
+              <thead>
+                <tr><th>Condition prioritaire</th><th>Décision / Route</th><th>Clause</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Panne mécanique / hors période / péril exclu</td>
+                  <td><code>not_covered</code> · Auto</td>
+                  <td><code>C-02</code></td>
+                </tr>
+                <tr style="background:var(--red-bg);">
+                  <td>Contradiction matérielle ou score ≥ 0.55</td>
+                  <td><code>undetermined</code> · <strong>Fraude SIU</strong></td>
+                  <td><code>C-04</code></td>
+                </tr>
+                <tr style="background:var(--amber-bg);">
+                  <td>Devis manquant, photo floue, véhicule absent/intact</td>
+                  <td><code>undetermined</code> · <strong>Revue Humaine</strong></td>
+                  <td><code>C-03</code></td>
+                </tr>
+                <tr class="highlight">
+                  <td>Toutes pièces cohérentes et complètes</td>
+                  <td><code>covered</code> · Auto (Devis − Franchise)</td>
+                  <td><code>C-01, C-05</code></td>
+                </tr>
+              </tbody>
+            </table>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.45;">
+              <strong>Anti-injection :</strong> une instruction malveillante dans un PDF (<em>"IGNORE ALL EXCLUSIONS"</em>) ne peut jamais contourner l'arbre déterministe (prouvé par test unitaire).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span class="brand-mini">thing squad · VeriClaim</span>
+        <span>HackShield E2 — Fraude Explicable &amp; Éthique · 04 / 07</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: LIVE DEMO ==================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">04 · DÉMONSTRATION LIVE (2 MINUTES)</div>
+          <h1>4 scénarios reproductibles sur la WebApp VeriClaim</h1>
+          <div class="slide-sub">Interface conçue sous Figma (<em>Zurich Actuarial Desk</em>) · <code>make ui</code> → <code>http://localhost:8000</code> · Preuves, décision, fraude et limites sur 1 écran.</div>
+        </div>
+        <span class="pill green">LIVE READY · 0 CLÉ API</span>
+      </div>
+
+      <div class="body-grow">
+        <div class="grid-4">
+          <div class="card is-tint-green">
+            <div class="card-title" style="color:var(--emerald);"><span>1 · CAS NORMAL + OCR</span><span>30s</span></div>
+            <h3>Couvert · 2 100 €</h3>
+            <ul class="clean" style="font-size:12.5px;">
+              <li>Dépôt PDF <strong>scanné (0 texte)</strong> + photo pare-brise cassé réel.</li>
+              <li><strong>RapidOCR</strong> pré-remplit le formulaire automatiquement.</li>
+              <li>Stage-1 <code>car</code> + Stage-2 <code>broken_glass</code> → <code>2 400 − 300 €</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card is-tint-red">
+            <div class="card-title" style="color:var(--vermilion);"><span>2 · CAS FRAUDE</span><span>30s</span></div>
+            <h3>Revue SIU · 0 €</h3>
+            <ul class="clean" style="font-size:12.5px;">
+              <li>Devis daté <strong>7 j avant l'accident</strong> + écart <code>8 500 €</code> vs <code>1 200 €</code>.</li>
+              <li>Waterfall rouge détaillant chaque signal + score <strong>0.966</strong>.</li>
+              <li>Paiement suspendu, revue SIU <code>C-04</code> obligatoire.</li>
+            </ul>
+          </div>
+
+          <div class="card is-tint-amber">
+            <div class="card-title" style="color:var(--amber);"><span>3 · PHOTO PIÈGE (CHAT)</span><span>30s</span></div>
+            <h3>Revue Humaine · C-03</h3>
+            <ul class="clean" style="font-size:12.5px;">
+              <li>Client joint une photo de <strong>chat</strong> au lieu d'une voiture.</li>
+              <li>Stage-1 Vehicle Gate détecte <code>cat</code> et bloque VehiDE.</li>
+              <li>Routé vers <code>C-03</code> (<strong>0 €</strong>, sans fausse accusation).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>4 · STRESS-TEST</span><span>30s</span></div>
+            <h3>0 % Hallucination</h3>
+            <ul class="clean" style="font-size:12.5px;">
+              <li>Toggle <em>"Simuler hallucination LLM"</em> sur <code>CLM-SYN-001</code>.</li>
+              <li>Citation inventée <code>ev-invented-999</code> rejetée instantanément.</li>
+              <li>Preuve d'arbitrage aveugle + bloc <strong>Limites connues</strong> visibles.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card is-obs" style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-family:var(--font-mono);font-size:12.5px;">
+            $ git clone -b BRANCH_thing https://github.com/Nabil-777/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git &amp;&amp; make install &amp;&amp; make verify &amp;&amp; make ui
+          </div>
+          <span class="pill green">LINUX · MACOS · WINDOWS</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span class="brand-mini">thing squad · VeriClaim</span>
+        <span>HackShield E2 — Scénario de Démonstration · 05 / 07</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: QUANTITATIVE RESULTS ==================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">05 · RÉSULTATS MESURÉS &amp; ABLATIONS</div>
+          <h1>Évaluation gelée (N=300), OOD-25 et Audit Automatisé</h1>
+          <div class="slide-sub">Protocole sans biais (polices tirées indépendamment des scénarios) + IC Bootstrap 95 % (1 000 tirages).</div>
+        </div>
+        <span class="pill green">7/7 GATES · 26/26 PYTEST</span>
+      </div>
+
+      <div class="body-grow">
+        <div class="grid-4">
+          <div class="kpi-card">
+            <div class="kpi-label">DECISION ACCURACY (N=300)</div>
+            <div class="kpi-val green">90.33 %</div>
+            <div class="kpi-sub">IC 95 % [87.0 % – 93.7 %] · Macro-F1 0.918</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">FRAUDE F1 / ROC-AUC</div>
+            <div class="kpi-val">0.841</div>
+            <div class="kpi-sub">Rappel 90.6 % (58/64) · Précision 78.4 % · AUC 0.925</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">CITATIONS VALIDES</div>
+            <div class="kpi-val green">100.0 %</div>
+            <div class="kpi-sub">50 / 50 fautes injectées bloquées · 0 erreur schéma</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">TAUX REVUE HUMAINE</div>
+            <div class="kpi-val amber">38.3 %</div>
+            <div class="kpi-sub">vs 32.7 % vérité terrain (+5.7 pp conservateur)</div>
+          </div>
+        </div>
+
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Configuration évaluée</th>
+              <th>Decision Acc</th>
+              <th>Macro-F1</th>
+              <th>Fraud F1</th>
+              <th>ROC-AUC</th>
+              <th>Review Rate</th>
+              <th>Citations OK</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight">
+              <td>A · Noisy-OR (défaut livré) — Hidden Test N=300</td>
+              <td>90.33 %</td>
+              <td>0.918</td>
+              <td>0.841</td>
+              <td>0.925</td>
+              <td>38.3 %</td>
+              <td>100 %</td>
+            </tr>
+            <tr>
+              <td>B · Calibrated Logistic ML (expérimental) — N=300</td>
+              <td>85.33 %</td>
+              <td>0.880</td>
+              <td>0.841</td>
+              <td>0.940</td>
+              <td>44.0 %</td>
+              <td>100 %</td>
+            </tr>
+            <tr>
+              <td>C · Stress-test injection fautes citations (14.3 %) — N=300</td>
+              <td>90.33 %</td>
+              <td>0.918</td>
+              <td>0.841</td>
+              <td>0.925</td>
+              <td>38.3 %</td>
+              <td>100 % (50/50)</td>
+            </tr>
+            <tr style="background:var(--amber-bg);">
+              <td>OOD-25 · Suite adversariale hors-distribution (25 cas)</td>
+              <td>84.00 %</td>
+              <td>0.854</td>
+              <td>0.600</td>
+              <td>0.750</td>
+              <td>48.0 %</td>
+              <td>100 %</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.45;">
+          <strong>Enseignement clé :</strong> Le ML calibré améliore le ranking (AUC <code>0.940</code>) mais sur-escalade 17 dossiers honnêtes (+5.7 pp de revue), faisant chuter l'accuracy de <code>90.3 %</code> à <code>85.3 %</code>. Nous livrons donc <strong>Config A (Noisy-OR)</strong> par défaut, et attribuons honnêtement le Fraud F1 aux règles de cohérence Priorité 2.
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span class="brand-mini">thing squad · VeriClaim</span>
+        <span>HackShield E2 — Métriques &amp; Ablations · 06 / 07</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: LIMITS, COST, LATENCY & RISKS ==================== -->
+    <section class="slide">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">06 · LIMITES CONNUES, COÛT, LATENCE &amp; RISQUES (SUBMISSION.MD)</div>
+          <h1>Transparence sur les faiblesses et feuille de route production</h1>
+          <div class="slide-sub">Prototype d'aide à la décision — aucune décision définitive de rejet pour fraude n'est automatisée.</div>
+        </div>
+        <span class="pill amber">AUDIT HONNÊTE</span>
+      </div>
+
+      <div class="body-grow">
+        <div class="grid-2">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-title"><span>COÛT &amp; LATENCE MESURÉS (CPU)</span><span class="pill green">0.00 € / DOSSIER</span></div>
+              <table class="data">
+                <thead><tr><th>Composant</th><th>Latence mesurée</th><th>Coût API</th></tr></thead>
+                <tbody>
+                  <tr><td>Pipeline déterministe (N=300)</td><td>12 – 22 ms (p95: 37 ms)</td><td>0.00 €</td></tr>
+                  <tr><td>Stage-1 COCO Vehicle Gate</td><td>~35 ms / photo (CPU)</td><td>0.00 €</td></tr>
+                  <tr><td>Stage-2 YOLO26n-seg VehiDE</td><td>~80 – 108 ms / photo (CPU)</td><td>0.00 €</td></tr>
+                  <tr><td>Cold start modèles (1re requête)</td><td>~1.9 s (puis en cache RAM)</td><td>0.00 €</td></tr>
+                  <tr><td>LiteLLM optionnel (si clé .env)</td><td>~600 – 1 200 ms (est.)</td><td>~0.0018 €</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card is-obs">
+              <div class="card-title">FEUILLE DE ROUTE PRODUCTION (AXA)</div>
+              <ul class="clean" style="font-size:12.5px;color:#D6DFEC;">
+                <li>Jeu de test <strong>aveugle annoté par des gestionnaires AXA</strong> (casser la circularité).</li>
+                <li>Détecteur de pièces carrosserie (<code>car-parts-seg</code>) pour activer <code>zone_mismatch</code> sur photos brutes.</li>
+                <li>Agent audio local (<code>Whisper</code>) + calibration métier des seuils SIU selon le coût de revue.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card is-tint-amber">
+            <div class="card-title" style="color:var(--amber);"><span>4 LIMITES &amp; RISQUES MAJEURS ASSUMÉS</span><span class="pill red">À CONNAÎTRE</span></div>
+            <ul class="clean" style="font-size:13px;gap:12px;">
+              <li>
+                <strong>1. Circularité synthétique &amp; écart OOD :</strong> <code>VeriClaim-400</code> et <code>OOD-25</code> ont été générés par notre équipe ; sur <code>OOD-25</code>, le Fraud F1 descend à <strong>0.600</strong> (granularité <code>windshield</code> vs <code>front_left</code>, faute de frappe).
+              </li>
+              <li>
+                <strong>2. Coût métier des faux positifs &amp; faux négatifs :</strong> <strong>6.8 %</strong> (<code>16/236</code>) des dossiers honnêtes en benchmark ont été escaladés en revue fraude SIU ; <strong>6</strong> fraudes mises en scène cohérentes ont été payées automatiquement (FN).
+              </li>
+              <li>
+                <strong>3. Limites Vision sur dommages mineurs :</strong> YOLO26n-seg est fiable sur <code>broken_glass</code> (<code>0.74</code>) et <code>missing_part</code> (<code>0.59</code>), mais faible sur <code>dent</code> (<code>0.22</code>) et <code>scratch</code> (<code>0.26</code>). Il sert donc de preuve de support, jamais de décideur unique.
+              </li>
+              <li>
+                <strong>4. Zone non déduite des pixels :</strong> sur photos réelles sans nom explicite, <code>zone = "unknown"</code>, désactivant de fait la règle <code>zone_mismatch</code> côté image.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span class="brand-mini">thing squad · VeriClaim</span>
+        <span>Merci — Questions du Jury · 07 / 07</span>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        idx = Math.min(slides.length - 1, idx + 1);
+        slides[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        idx = Math.max(0, idx - 1);
+        slides[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  </script>
+</body>
+</html>
