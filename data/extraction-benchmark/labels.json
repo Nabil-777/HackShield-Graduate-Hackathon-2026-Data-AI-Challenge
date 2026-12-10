@@ -1,0 +1,266 @@
+[
+  {
+    "file": "devis-01.pdf",
+    "kind": "text",
+    "amount_eur": 2400.0,
+    "estimate_date": "2026-03-02",
+    "zones": [
+      "front_bumper"
+    ]
+  },
+  {
+    "file": "devis-02.pdf",
+    "kind": "text",
+    "amount_eur": 1328.4,
+    "estimate_date": "2026-09-15",
+    "zones": [
+      "engine"
+    ]
+  },
+  {
+    "file": "devis-03.pdf",
+    "kind": "text",
+    "amount_eur": 1272.0,
+    "estimate_date": "2026-02-22",
+    "zones": [
+      "rear"
+    ]
+  },
+  {
+    "file": "devis-04.pdf",
+    "kind": "text",
+    "amount_eur": 2379.6,
+    "estimate_date": "2026-11-15",
+    "zones": [
+      "engine"
+    ]
+  },
+  {
+    "file": "devis-05.pdf",
+    "kind": "text",
+    "amount_eur": 1431.6,
+    "estimate_date": "2026-10-08",
+    "zones": [
+      "front_right"
+    ]
+  },
+  {
+    "file": "devis-06.pdf",
+    "kind": "scanned",
+    "amount_eur": 1548.0,
+    "estimate_date": "2026-09-09",
+    "zones": [
+      "front_bumper"
+    ]
+  },
+  {
+    "file": "devis-07.pdf",
+    "kind": "text",
+    "amount_eur": 828.0,
+    "estimate_date": "2026-10-28",
+    "zones": []
+  },
+  {
+    "file": "devis-08.pdf",
+    "kind": "text",
+    "amount_eur": 1202.4,
+    "estimate_date": "2026-01-02",
+    "zones": [
+      "engine",
+      "front_bumper"
+    ]
+  },
+  {
+    "file": "devis-09.pdf",
+    "kind": "text",
+    "amount_eur": 547.2,
+    "estimate_date": "2026-02-20",
+    "zones": []
+  },
+  {
+    "file": "devis-10.pdf",
+    "kind": "text",
+    "amount_eur": 919.2,
+    "estimate_date": "2026-09-09",
+    "zones": [
+      "front_left"
+    ]
+  },
+  {
+    "file": "devis-11.pdf",
+    "kind": "text",
+    "amount_eur": 842.4,
+    "estimate_date": "2026-04-18",
+    "zones": []
+  },
+  {
+    "file": "devis-12.pdf",
+    "kind": "scanned",
+    "amount_eur": 2259.6,
+    "estimate_date": "2026-06-28",
+    "zones": [
+      "windshield"
+    ]
+  },
+  {
+    "file": "devis-13.pdf",
+    "kind": "text",
+    "amount_eur": 1422.0,
+    "estimate_date": "2026-11-23",
+    "zones": [
+      "front_bumper"
+    ]
+  },
+  {
+    "file": "devis-14.pdf",
+    "kind": "text",
+    "amount_eur": 1218.0,
+    "estimate_date": "2026-06-24",
+    "zones": [
+      "front_bumper"
+    ]
+  },
+  {
+    "file": "devis-15.pdf",
+    "kind": "text",
+    "amount_eur": 886.8,
+    "estimate_date": "2026-10-03",
+    "zones": [
+      "windshield"
+    ]
+  },
+  {
+    "file": "devis-16.pdf",
+    "kind": "text",
+    "amount_eur": 2457.6,
+    "estimate_date": "2026-08-23",
+    "zones": [
+      "front_left",
+      "rear"
+    ]
+  },
+  {
+    "file": "devis-17.pdf",
+    "kind": "text",
+    "amount_eur": 564.0,
+    "estimate_date": "2026-10-23",
+    "zones": [
+      "windshield"
+    ]
+  },
+  {
+    "file": "devis-18.pdf",
+    "kind": "scanned",
+    "amount_eur": 1100.4,
+    "estimate_date": "2026-07-08",
+    "zones": [
+      "windshield"
+    ]
+  },
+  {
+    "file": "devis-19.pdf",
+    "kind": "text",
+    "amount_eur": 1023.6,
+    "estimate_date": "2026-08-05",
+    "zones": [
+      "front_bumper"
+    ]
+  },
+  {
+    "file": "devis-20.pdf",
+    "kind": "text",
+    "amount_eur": 1378.8,
+    "estimate_date": "2026-10-27",
+    "zones": [
+      "engine"
+    ]
+  },
+  {
+    "file": "devis-21.pdf",
+    "kind": "text",
+    "amount_eur": 1455.6,
+    "estimate_date": "2026-09-17",
+    "zones": [
+      "front_right"
+    ]
+  },
+  {
+    "file": "devis-22.pdf",
+    "kind": "text",
+    "amount_eur": 1022.4,
+    "estimate_date": "2026-11-04",
+    "zones": []
+  },
+  {
+    "file": "devis-23.pdf",
+    "kind": "text",
+    "amount_eur": 1050.0,
+    "estimate_date": "2026-09-26",
+    "zones": [
+      "windshield"
+    ]
+  },
+  {
+    "file": "devis-24.pdf",
+    "kind": "scanned",
+    "amount_eur": 2338.8,
+    "estimate_date": "2026-10-16",
+    "zones": [
+      "engine"
+    ]
+  },
+  {
+    "file": "devis-25.pdf",
+    "kind": "text",
+    "amount_eur": 808.8,
+    "estimate_date": "2026-01-13",
+    "zones": [
+      "engine"
+    ]
+  },
+  {
+    "file": "devis-26.pdf",
+    "kind": "text",
+    "amount_eur": 594.0,
+    "estimate_date": "2026-03-08",
+    "zones": [
+      "front_right"
+    ]
+  },
+  {
+    "file": "devis-27.pdf",
+    "kind": "text",
+    "amount_eur": 660.0,
+    "estimate_date": "2026-09-25",
+    "zones": [
+      "front_left"
+    ]
+  },
+  {
+    "file": "devis-28.pdf",
+    "kind": "text",
+    "amount_eur": 1479.6,
+    "estimate_date": "2026-11-15",
+    "zones": [
+      "front_right"
+    ]
+  },
+  {
+    "file": "devis-29.pdf",
+    "kind": "text",
+    "amount_eur": 682.8,
+    "estimate_date": "2026-04-28",
+    "zones": [
+      "front_right"
+    ]
+  },
+  {
+    "file": "devis-30.pdf",
+    "kind": "scanned",
+    "amount_eur": 1094.4,
+    "estimate_date": "2026-11-17",
+    "zones": [
+      "front_left"
+    ]
+  }
+]

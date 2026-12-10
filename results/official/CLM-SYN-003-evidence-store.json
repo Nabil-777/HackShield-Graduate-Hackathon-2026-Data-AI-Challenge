@@ -104,6 +104,21 @@
       }
     },
     {
+      "evidence_id": "ev-pdf-repair-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis (repair-estimate.txt) porte sur la zone : front_left, front_bumper.",
+      "confidence": 0.97,
+      "attributes": {
+        "zones": [
+          "front_left",
+          "front_bumper"
+        ],
+        "raw_zone_text": "aile avant gauche et portiere avant gauche",
+        "extraction_method": "plain_text"
+      }
+    },
+    {
       "evidence_id": "ev-contract-c-05",
       "source_type": "contract",
       "source_ref": "auto-policy-synthetic.md#C-05",

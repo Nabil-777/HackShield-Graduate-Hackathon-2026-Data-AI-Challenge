@@ -29,3 +29,7 @@ streamlit:
 
 api:
 	$(PYTHON) -m uvicorn api.main:app --reload --port 8000
+
+.PHONY: extraction
+extraction:
+	$(PYTHON) -m scripts.eval_extraction
