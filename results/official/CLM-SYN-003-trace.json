@@ -1,7 +1,7 @@
 [
   {
     "step_name": "intake_validation",
-    "duration_ms": 0.345,
+    "duration_ms": 0.624,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [],
@@ -9,7 +9,7 @@
   },
   {
     "step_name": "form_agent",
-    "duration_ms": 0.049,
+    "duration_ms": 0.08,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [
@@ -21,7 +21,7 @@
   },
   {
     "step_name": "policy_loader",
-    "duration_ms": 0.012,
+    "duration_ms": 0.036,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [
@@ -31,7 +31,7 @@
   },
   {
     "step_name": "image_agent",
-    "duration_ms": 9.766,
+    "duration_ms": 14.288,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [
@@ -41,7 +41,7 @@
   },
   {
     "step_name": "document_agent",
-    "duration_ms": 0.254,
+    "duration_ms": 3.172,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [
@@ -52,8 +52,16 @@
     "notes": []
   },
   {
+    "step_name": "audio_agent",
+    "duration_ms": 0.007,
+    "status": "ok",
+    "error_states": [],
+    "produced_evidence_ids": [],
+    "notes": []
+  },
+  {
     "step_name": "contract_reasoner_rag",
-    "duration_ms": 2.518,
+    "duration_ms": 3.318,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [
@@ -67,7 +75,7 @@
   },
   {
     "step_name": "consistency_auditor",
-    "duration_ms": 0.041,
+    "duration_ms": 0.109,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [],
@@ -78,7 +86,7 @@
   },
   {
     "step_name": "fraud_aggregator",
-    "duration_ms": 0.039,
+    "duration_ms": 0.089,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [],
@@ -89,7 +97,7 @@
   },
   {
     "step_name": "blind_arbiter",
-    "duration_ms": 0.038,
+    "duration_ms": 0.051,
     "status": "ok",
     "error_states": [],
     "produced_evidence_ids": [],

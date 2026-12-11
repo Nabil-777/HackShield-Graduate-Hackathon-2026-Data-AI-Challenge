@@ -47,7 +47,8 @@ make install && make verify
 1. **Official Normal & Fraud Cases (`Analyseur de sinistres`):** Inspect `CLM-SYN-001` (`COUVERT · 1 550 €`) and `CLM-SYN-003` (`REVUE FRAUDE · C-04 · 0 €`), click any citation pill to highlight its row in `EvidenceStore`, and inspect **Analyse contrefactuelle** + **Que faire maintenant ?** + **Limites connues**.
 2. **Stress-Test Panel (`Simuler une panne`):** Toggle *Simuler hallucination LLM* on `CLM-SYN-001` to watch `ev-invented-999` rejected live (**100% valid citations**).
 3. **Custom Real-Photo / Scanned-PDF Upload (`Déposer un dossier`):**
-   - Drop a repair estimate PDF (even an image-only scan) + damaged car photo → auto-fills form via `POST /api/extract-preview` (`PyMuPDF` / `RapidOCR`).
-   - Drop an off-topic photo (e.g., cat or coffee cup) → Stage-1 COCO Vehicle Gate blocks it cleanly to `REVUE HUMAINE (C-03 · 0 €)`.
-   - Select `POL-UNKNOWN-999` → triggers `Priority 1` missing-policy escalation (`C-03`).
+   - Drop a repair estimate PDF (even an image-only scan) + damaged car photo → auto-fills form via `POST /api/extract-preview` (`PyMuPDF` / `RapidOCR`) and displays the **live `YOLO26n-seg` segmentation mask overlay** (with Original / Mask toggle).
+   - Change the claim ID (`CLM-TEST-001` → `CLM-TEST-002`) and resubmit the exact same photo → live session pHash memory catches **`duplicate_image_phash` (`REVUE FRAUDE · C-04`)** + flags reused estimate SHA-256!
+   - Drop an off-topic photo (e.g., cat or coffee cup) → Stage-1 COCO Vehicle Gate draws the rejection box and blocks it cleanly to `REVUE HUMAINE (C-03 · 0 €)`.
+   - Select `POL-UNKNOWN-999` → triggers `Priority 1` missing-policy escalation (`C-03`), and log reviewer decisions via the persisted audit trail (`Exporter Audit .jsonl`).
 4. **Metrics & Report (`Évaluation & Métriques`):** Inspect ablations, VehiDE per-class AP@50, 3×3 sensitivity table, and download the 5-page PDF report directly.

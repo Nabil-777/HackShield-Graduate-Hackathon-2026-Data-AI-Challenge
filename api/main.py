@@ -7,23 +7,29 @@ import copy
 import json
 import mimetypes
 import tempfile
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageFilter
 from pydantic import BaseModel, Field
 
 from vericlaim.agents.document_agent import run_document_agent
+from vericlaim.agents.image_agent import render_yolo_overlay_png
 from vericlaim.arbiter import arbitrate
 from vericlaim.counterfactual import compute_counterfactuals
 from vericlaim.intake import parse_iso_date
 from vericlaim.ontology import extract_zones
-from vericlaim.orchestrator import REPO_ROOT, run_claim
+from vericlaim.orchestrator import (
+    DEFAULT_VEHICLE_GATE_WEIGHTS,
+    DEFAULT_YOLO_WEIGHTS,
+    REPO_ROOT,
+    run_claim,
+)
 from vericlaim.schemas import (
     AttachmentKind,
     CanonicalAttachment,
@@ -76,6 +82,22 @@ class ScenarioRequest(BaseModel):
     base_subdir: str = "data/synthetic-dataset"
     fraud_scorer_mode: str = Field(default="noisy_or", pattern="^(noisy_or|calibrated_ml)$")
     perturbations: PerturbationOptions = Field(default_factory=PerturbationOptions)
+
+
+class ReviewDecisionRequest(BaseModel):
+    claim_id: str = Field(min_length=1, max_length=120)
+    action: str = Field(min_length=1, max_length=200)
+    reviewer: str = Field(default="Gestionnaire AXA (demo)", max_length=120)
+    route: str = Field(default="human_review", max_length=40)
+    decision: str = Field(default="undetermined", max_length=40)
+    fraud_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    notes: str = Field(default="", max_length=500)
+
+
+# In-memory cross-claim anti-duplicate registries & human review audit log (keeps Git tree clean)
+_SESSION_PHASHES: dict[str, str] = {}
+_SESSION_DOC_HASHES: dict[str, str] = {}
+_REVIEW_AUDIT_LOG: list[dict[str, Any]] = []
 
 
 @app.exception_handler(Exception)
@@ -232,13 +254,14 @@ def get_attachment(rel: str = Query(...)) -> FileResponse:
 
 @app.post("/claims/evaluate", response_model=PipelineResult)
 def evaluate_claim_endpoint(payload: ClaimEvaluationRequest) -> PipelineResult:
-    candidate_dir = _safe_resolve_under(REPO_ROOT, payload.base_subdir)
+    candidate_dir = _safe_resolve_under(REPO_ROOT / "data", payload.base_subdir.removeprefix("data/"))
     if not candidate_dir.exists():
         raise HTTPException(status_code=400, detail="Invalid base_subdir")
     return run_claim(
         payload.claim,
         base_dir=candidate_dir,
         fraud_scorer_mode=payload.fraud_scorer_mode,  # type: ignore[arg-type]
+        allowed_root=REPO_ROOT / "data",
     )
 
 
@@ -413,6 +436,8 @@ async def upload_custom_claim(
     files: list[UploadFile] = File(default=[]),
 ) -> dict[str, Any]:
     previews: list[dict[str, Any]] = []
+    saved_images: dict[str, Path] = {}
+    resolved_claim_id = claim_id.strip() or "CLM-CUSTOM-001"
     with tempfile.TemporaryDirectory() as tmp_str:
         tmp_dir = Path(tmp_str)
         att_names: list[str] = []
@@ -430,13 +455,17 @@ async def upload_custom_claim(
                 mime = "image/svg+xml" if ext == ".svg" else (up.content_type or "image/png")
                 b64 = base64.b64encode(content).decode("ascii")
                 previews.append({"kind": "image", "name": safe_name, "url": f"data:{mime};base64,{b64}"})
+                if ext != ".svg":
+                    saved_images[safe_name] = dst
             elif ext in {".txt", ".md"}:
                 previews.append({"kind": "text", "name": safe_name, "content": content.decode("utf-8", errors="replace")})
+            elif ext in {".wav", ".mp3", ".ogg", ".m4a"}:
+                previews.append({"kind": "audio", "name": safe_name, "size_kb": round(len(content) / 1024, 1)})
             else:
                 previews.append({"kind": "pdf", "name": safe_name, "size_kb": round(len(content) / 1024, 1)})
 
         claim_payload = {
-            "claim_id": claim_id.strip() or "CLM-CUSTOM-001",
+            "claim_id": resolved_claim_id,
             "policy_id": policy_id,
             "incident": {
                 "date": incident_date,
@@ -447,7 +476,50 @@ async def upload_custom_claim(
             "attachments": att_names,
             "reported_by": "policyholder",
         }
-        result = run_claim(claim_payload, base_dir=tmp_dir, source_name="upload-form.json")
+        result = run_claim(
+            claim_payload,
+            base_dir=tmp_dir,
+            source_name="upload-form.json",
+            known_phashes=_SESSION_PHASHES,
+            allowed_root=tmp_dir,
+        )
+
+        # Render live YOLO26n-seg / Vehicle Gate overlay PNGs for uploaded raster photos
+        ev_by_img_name: dict[str, dict[str, Any]] = {}
+        for ev in result.evidence_store.evidences:
+            if ev.source_type == "image" and ev.source_ref:
+                img_fname = ev.source_ref.split("#", 1)[0]
+                ev_by_img_name[img_fname] = ev.attributes
+
+        for prev in previews:
+            if prev.get("kind") != "image":
+                continue
+            img_path = saved_images.get(prev["name"])
+            if not img_path:
+                continue
+            attrs = ev_by_img_name.get(prev["name"], {})
+            mode = str(attrs.get("extraction_mode", ""))
+            if mode in {"yolo_seg_vehide", "yolo_vehicle_gate"}:
+                overlay_png, detections = render_yolo_overlay_png(
+                    img_path,
+                    DEFAULT_YOLO_WEIGHTS,
+                    vehicle_gate_weights_path=DEFAULT_VEHICLE_GATE_WEIGHTS,
+                    extraction_mode=mode,
+                )
+                if overlay_png:
+                    prev["overlay_url"] = f"data:image/png;base64,{base64.b64encode(overlay_png).decode('ascii')}"
+                    prev["detections"] = detections
+                    prev["overlay_mode"] = mode
+
+    # Advisory cross-claim duplicate estimate SHA-256 check (does not alter official decisions)
+    reused_doc_claim: str | None = None
+    for ev in result.evidence_store.evidences:
+        doc_sha = ev.attributes.get("doc_sha256")
+        if isinstance(doc_sha, str):
+            prev_cid = _SESSION_DOC_HASHES.get(doc_sha)
+            if prev_cid and prev_cid != resolved_claim_id:
+                reused_doc_claim = prev_cid
+            _SESSION_DOC_HASHES.setdefault(doc_sha, resolved_claim_id)
 
     blind_dec, precond_ok, _ = arbitrate(result.evidence_store, fraud_risk=result.decision.fraud_risk)
     return {
@@ -458,7 +530,58 @@ async def upload_custom_claim(
         "policy": _load_policies_map().get(policy_id, {}),
         "claim": claim_payload,
         "counterfactuals": compute_counterfactuals(result.evidence_store, result.decision),
+        "reused_document_of_claim_id": reused_doc_claim,
+        "session_memory": {
+            "remembered_photos": len(_SESSION_PHASHES),
+            "remembered_documents": len(_SESSION_DOC_HASHES),
+        },
     }
+
+
+@app.get("/api/session/status")
+def get_session_status() -> dict[str, Any]:
+    return {
+        "remembered_photos": len(_SESSION_PHASHES),
+        "remembered_documents": len(_SESSION_DOC_HASHES),
+        "audit_decisions_count": len(_REVIEW_AUDIT_LOG),
+    }
+
+
+@app.post("/api/session/reset-memory")
+def reset_session_memory() -> dict[str, Any]:
+    _SESSION_PHASHES.clear()
+    _SESSION_DOC_HASHES.clear()
+    return {"status": "cleared", "remembered_photos": 0, "remembered_documents": 0}
+
+
+@app.post("/api/review-decision")
+def record_review_decision(payload: ReviewDecisionRequest) -> dict[str, Any]:
+    entry = {
+        "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
+        **payload.model_dump(),
+    }
+    _REVIEW_AUDIT_LOG.append(entry)
+    return {"status": "recorded", "entry": entry, "total_entries": len(_REVIEW_AUDIT_LOG)}
+
+
+@app.get("/api/review-decisions")
+def list_review_decisions() -> dict[str, Any]:
+    latest_by_claim: dict[str, dict[str, Any]] = {}
+    for entry in _REVIEW_AUDIT_LOG:
+        latest_by_claim[entry["claim_id"]] = entry
+    return {"entries": list(_REVIEW_AUDIT_LOG), "latest_by_claim": latest_by_claim}
+
+
+@app.get("/api/audit-log/export", response_class=PlainTextResponse)
+def export_review_audit_log() -> PlainTextResponse:
+    body = "\n".join(json.dumps(e, ensure_ascii=False) for e in _REVIEW_AUDIT_LOG)
+    if body:
+        body += "\n"
+    return PlainTextResponse(
+        content=body,
+        media_type="application/x-ndjson",
+        headers={"Content-Disposition": 'attachment; filename="vericlaim-review-audit.jsonl"'},
+    )
 
 
 @app.get("/api/eval-metrics")

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261210d" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261211a" />
 </head>
 <body>
   <div class="app-shell">
@@ -157,7 +157,11 @@
         <header class="utility-bar utility-bar-tall">
           <div class="header-editorial">
             <h1>Tester votre propre dossier sinistre</h1>
-            <p class="header-sub">Déposez votre devis (PDF, scan OCR ou TXT) et vos photos véhicule : le formulaire se pré-remplit automatiquement (et reste modifiable pour tester une fraude).</p>
+            <p class="header-sub">Déposez votre devis (PDF, scan OCR ou TXT), vos photos véhicule ou un audio FNOL (.wav) : le formulaire se pré-remplit automatiquement et la segmentation YOLO26n-seg s'affiche en direct.</p>
+          </div>
+          <div class="utility-actions">
+            <span id="session-memory-pill" class="img-meta-chip" title="Empreintes pHash et SHA-256 mémorisées dans cette session pour détecter les réutilisations inter-dossiers">Mémoire anti-doublon : 0 photo</span>
+            <button type="button" class="btn-outline" id="btn-reset-session">Réinitialiser</button>
           </div>
         </header>
 
@@ -165,9 +169,9 @@
           <div class="surface-card upload-card">
             <form id="upload-form" class="upload-form">
               <div id="dropzone" class="dropzone">
-                <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt" />
-                <div class="dropzone-title">1. Glissez vos pièces ici (devis PDF / scan OCR / TXT + photos véhicule)</div>
-                <div class="dropzone-hint">Extraction automatique du montant, date et zone dès le dépôt · Stage-1 Vehicle Gate + YOLO26n-seg VehiDE</div>
+                <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt,.wav,.mp3" />
+                <div class="dropzone-title">1. Glissez vos pièces ici (devis PDF / scan OCR / TXT + photos véhicule + audio WAV)</div>
+                <div class="dropzone-hint">Extraction automatique du montant, date et zone · Stage-1 Vehicle Gate + Masques YOLO26n-seg · Détection pHash multi-dossiers</div>
                 <div id="file-list" class="file-pills"></div>
               </div>
 
@@ -233,6 +237,7 @@
             <p class="header-sub">Aucun dossier ambigu ou suspect n'est rejeté automatiquement (Clauses C-03 &amp; C-04). Un gestionnaire arbitre ici les preuves signalées.</p>
           </div>
           <div class="utility-actions">
+            <a href="/api/audit-log/export" class="btn-outline" download="vericlaim-review-audit.jsonl">Exporter Audit (.jsonl)</a>
             <span class="status-badge badge-fraud"><span class="b-dot"></span>HUMAN-IN-THE-LOOP OBLIGATOIRE</span>
           </div>
         </header>
@@ -265,6 +270,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/static/app.js?v=20261210d"></script>
+  <script src="/static/app.js?v=20261211a"></script>
 </body>
 </html>

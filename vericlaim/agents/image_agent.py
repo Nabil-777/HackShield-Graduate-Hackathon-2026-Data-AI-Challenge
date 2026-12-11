@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from vericlaim.intake import parse_iso_date
 from vericlaim.ontology import DamageSeverity, VehicleZone, extract_zones, normalize_text
@@ -253,6 +254,108 @@ def _run_yolo(path: Path, yolo_weights_path: Path | None) -> tuple[dict[str, Any
         }, None
     except Exception as exc:
         return None, f"inference_error:{type(exc).__name__}"
+
+
+_DAMAGE_PALETTE: dict[str, tuple[int, int, int]] = {
+    "broken_glass": (232, 74, 47),   # Vermilion
+    "broken_part": (220, 38, 38),    # Crimson
+    "missing_part": (190, 24, 93),   # Deep Magenta
+    "broken_lamp": (15, 76, 129),    # Zurich Navy
+    "dent": (217, 119, 6),           # Ochre / Amber
+    "crack": (180, 83, 9),           # Dark Amber
+    "scratch": (13, 148, 136),       # Teal
+}
+
+
+def render_yolo_overlay_png(
+    path: Path,
+    yolo_weights_path: Path | None,
+    *,
+    vehicle_gate_weights_path: Path | None = None,
+    extraction_mode: str = "yolo_seg_vehide",
+) -> tuple[bytes | None, list[dict[str, Any]]]:
+    """Render translucent YOLO26n-seg masks + bounding boxes + labels onto a PNG copy for WebApp display."""
+    is_gate_rejection = extraction_mode == "yolo_vehicle_gate"
+    target_weights = vehicle_gate_weights_path if is_gate_rejection else yolo_weights_path
+    if not target_weights or not target_weights.exists():
+        return None, []
+
+    model, _ = _load_yolo(target_weights)
+    if model is None:
+        return None, []
+
+    try:
+        conf_arg = 0.20 if is_gate_rejection else 0.25
+        results = model(str(path), verbose=False, device="cpu", conf=conf_arg)
+        if not results:
+            return None, []
+        res = results[0]
+        if res.boxes is None or len(res.boxes) == 0:
+            return None, []
+
+        names = res.names or {}
+        with Image.open(path) as src:
+            base = src.convert("RGBA")
+        w, h = base.size
+
+        # Blend translucent segmentation masks if present (Stage-2 YOLO26n-seg)
+        if not is_gate_rejection and res.masks is not None and res.masks.data is not None and len(res.masks.data) > 0:
+            overlay_arr = np.zeros((h, w, 4), dtype=np.uint8)
+            masks_np = res.masks.data.detach().cpu().numpy()
+            cls_ids = res.boxes.cls.tolist()
+            for idx, m_bin in enumerate(masks_np):
+                label = str(names.get(int(cls_ids[idx]), int(cls_ids[idx]))) if idx < len(cls_ids) else "damage"
+                r, g, b = _DAMAGE_PALETTE.get(label, (232, 74, 47))
+                m_pil = Image.fromarray((m_bin > 0.5).astype(np.uint8) * 255).resize((w, h), Image.NEAREST)
+                mask_bool = np.asarray(m_pil) > 127
+                overlay_arr[mask_bool, 0] = r
+                overlay_arr[mask_bool, 1] = g
+                overlay_arr[mask_bool, 2] = b
+                overlay_arr[mask_bool, 3] = 105
+            base = Image.alpha_composite(base, Image.fromarray(overlay_arr, mode="RGBA"))
+
+        draw = ImageDraw.Draw(base, "RGBA")
+        try:
+            font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", max(13, min(20, int(h * 0.032))))
+        except Exception:
+            font = ImageFont.load_default()
+
+        detections: list[dict[str, Any]] = []
+        stroke_w = max(2, min(4, int(min(w, h) * 0.005)))
+        for cls_idx, conf, xyxy in zip(
+            res.boxes.cls.tolist(), res.boxes.conf.tolist(), res.boxes.xyxy.tolist()
+        ):
+            label = str(names.get(int(cls_idx), int(cls_idx)))
+            x1, y1, x2, y2 = [float(v) for v in xyxy]
+            r, g, b = (220, 38, 38) if is_gate_rejection else _DAMAGE_PALETTE.get(label, (232, 74, 47))
+            draw.rectangle([x1, y1, x2, y2], outline=(r, g, b, 245), width=stroke_w)
+
+            tag = f"{label} {conf * 100:.0f}% · HORS VEHICULE" if is_gate_rejection else f"{label} {conf * 100:.0f}%"
+            tb = draw.textbbox((0, 0), tag, font=font)
+            tw, th = tb[2] - tb[0], tb[3] - tb[1]
+            pad_x, pad_y = 6, 3
+            bx1 = max(0.0, min(x1, w - tw - 2 * pad_x - 2))
+            by1 = max(0.0, y1 - th - 2 * pad_y - 2) if y1 > th + 2 * pad_y + 4 else min(h - th - 2 * pad_y, y1 + 2)
+            draw.rectangle(
+                [bx1, by1, bx1 + tw + 2 * pad_x, by1 + th + 2 * pad_y],
+                fill=(10, 22, 40, 225),
+                outline=(r, g, b, 255),
+                width=1,
+            )
+            draw.text((bx1 + pad_x, by1 + pad_y), tag, fill=(255, 255, 255, 255), font=font)
+            detections.append(
+                {
+                    "label": label,
+                    "confidence": round(float(conf), 3),
+                    "bbox": [round(x1, 1), round(y1, 1), round(x2, 1), round(y2, 1)],
+                }
+            )
+
+        buf = io.BytesIO()
+        base.convert("RGB").save(buf, format="PNG", optimize=True)
+        return buf.getvalue(), detections
+    except Exception:
+        return None, []
 
 
 def _analyze_raster(

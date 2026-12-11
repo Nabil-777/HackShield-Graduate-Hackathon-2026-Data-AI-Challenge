@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -165,6 +166,10 @@ def run_document_agent(
         ref_match = _REF_RE.search(text)
         doc_ref = ref_match.group(1) if ref_match else None
         base_conf = 0.99 if method in {"plain_text", "pymupdf_text"} else 0.88
+        try:
+            doc_sha256 = hashlib.sha256(Path(att.resolved_path).read_bytes()).hexdigest()[:16]
+        except OSError:
+            doc_sha256 = None
 
         has_eur_currency = bool(re.search(r"(?:eur|€)", text, re.IGNORECASE))
         amt_match = (
@@ -174,6 +179,13 @@ def run_document_agent(
         )
         amount = _parse_amount(amt_match.group(1)) if amt_match else None
         if amount is not None:
+            amt_attrs = {
+                "amount_eur": amount,
+                "reference": doc_ref,
+                "extraction_method": method,
+            }
+            if doc_sha256:
+                amt_attrs["doc_sha256"] = doc_sha256
             evidences.append(
                 EvidenceItem(
                     evidence_id=f"ev-pdf-estimate-amount{suffix}",
@@ -181,11 +193,7 @@ def run_document_agent(
                     source_ref=f"{fname}#Montant total TTC",
                     claim=f"Le devis de reparation ({fname}) indique un montant de {amount:.2f} EUR TTC.",
                     confidence=base_conf,
-                    attributes={
-                        "amount_eur": amount,
-                        "reference": doc_ref,
-                        "extraction_method": method,
-                    },
+                    attributes=amt_attrs,
                 )
             )
         else:

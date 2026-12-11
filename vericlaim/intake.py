@@ -120,19 +120,38 @@ def _validate_file_bytes(path: Path, kind: AttachmentKind) -> tuple[str | None, 
             return "text/plain", None
         except UnicodeDecodeError:
             return None, ErrorState.EXTRACTION_FAILED
+    if ext == ".wav":
+        if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+            return None, ErrorState.INVALID_INPUT
+        return "audio/wav", None
     guessed = filetype.guess(data)
     mime = guessed.mime if guessed else None
     if kind == AttachmentKind.IMAGE and (not mime or not mime.startswith("image/")):
+        return mime, ErrorState.INVALID_INPUT
+    if kind == AttachmentKind.AUDIO and (not mime or not mime.startswith("audio/")):
         return mime, ErrorState.INVALID_INPUT
     if kind == AttachmentKind.UNKNOWN:
         return mime, ErrorState.INVALID_INPUT
     return mime, None
 
 
-def _inspect_attachments(raw_list: Any, base_dir: Path) -> list[CanonicalAttachment]:
+def _is_within(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def _inspect_attachments(
+    raw_list: Any,
+    base_dir: Path,
+    allowed_root: Path | None = None,
+) -> list[CanonicalAttachment]:
     if not isinstance(raw_list, list):
         return []
     results: list[CanonicalAttachment] = []
+    safe_parent = base_dir.resolve().parent
     for entry in raw_list:
         if isinstance(entry, str):
             raw_path, declared_type = entry, None
@@ -140,8 +159,30 @@ def _inspect_attachments(raw_list: Any, base_dir: Path) -> list[CanonicalAttachm
             raw_path, declared_type = str(entry["path"]), entry.get("type")
         else:
             continue
+        raw_p = Path(raw_path)
         resolved = (base_dir / raw_path).resolve()
         kind = _infer_kind(resolved, declared_type)
+
+        # Boundary-1 path-traversal guard: reject escapes outside allowed_root (or relative '..' escapes above base_dir.parent)
+        escapes_allowed = allowed_root is not None and not _is_within(resolved, allowed_root)
+        escapes_relative = (
+            allowed_root is None
+            and not raw_p.is_absolute()
+            and ".." in raw_p.parts
+            and not _is_within(resolved, safe_parent)
+        )
+        if escapes_allowed or escapes_relative:
+            results.append(
+                CanonicalAttachment(
+                    raw_path=raw_path,
+                    resolved_path=str(resolved),
+                    declared_kind=kind,
+                    exists=False,
+                    error=ErrorState.INVALID_INPUT,
+                )
+            )
+            continue
+
         if not resolved.exists() or not resolved.is_file():
             results.append(
                 CanonicalAttachment(
@@ -190,6 +231,7 @@ def adapt_claim(
     raw_claim: dict[str, Any],
     base_dir: Path,
     policy_index: dict[str, dict[str, Any]] | None = None,
+    allowed_root: Path | None = None,
 ) -> CanonicalClaim:
     """Validate and normalize a Format A or Format B claim dict into CanonicalClaim."""
     errors: list[ErrorState] = []
@@ -227,7 +269,11 @@ def adapt_claim(
         errors.append(ErrorState.INVALID_INPUT)
         notes.append(f"Police {policy.policy_id} introuvable.")
 
-    attachments = _inspect_attachments(raw_claim.get("attachments", []), base_dir)
+    attachments = _inspect_attachments(
+        raw_claim.get("attachments", []),
+        base_dir,
+        allowed_root=allowed_root,
+    )
     for att in attachments:
         if att.error and att.error not in errors:
             errors.append(att.error)

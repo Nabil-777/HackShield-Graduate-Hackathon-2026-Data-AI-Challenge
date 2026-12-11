@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from typing import Any, Literal
 
+from vericlaim.agents.audio_agent import run_audio_agent
 from vericlaim.agents.base import AgentSpec, run_modal_agents
 from vericlaim.agents.document_agent import run_document_agent
 from vericlaim.agents.form_agent import run_form_agent
@@ -55,6 +56,7 @@ def run_claim(
     fraud_threshold: float = 0.55,
     explainer: ExplanationGeneratorPort | None = None,
     source_name: str = "claim.json",
+    allowed_root: Path | None = None,
 ) -> PipelineResult:
     """Execute the complete VeriClaim deterministic pipeline on a single claim."""
     t_pipeline = time.perf_counter()
@@ -64,7 +66,12 @@ def run_claim(
     # 1. Intake & Validation
     t0 = time.perf_counter()
     policy_index = load_policy_index(policies_path)
-    claim = adapt_claim(raw_claim, base_dir=base_dir, policy_index=policy_index)
+    claim = adapt_claim(
+        raw_claim,
+        base_dir=base_dir,
+        policy_index=policy_index,
+        allowed_root=allowed_root,
+    )
     accumulated_errors.extend(claim.intake_errors)
     trace.append(
         TraceStep(
@@ -99,6 +106,7 @@ def run_claim(
             ),
         ),
         AgentSpec("document_agent", lambda: run_document_agent(claim.attachments)),
+        AgentSpec("audio_agent", lambda: run_audio_agent(claim.attachments)),
     ]
     for agent_run in run_modal_agents(agent_specs):
         evidences.extend(agent_run.evidences)

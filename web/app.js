@@ -315,7 +315,7 @@ function updateTopBreadcrumb(claim, policy, dec) {
   }
 }
 
-function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, activePerturbations = [], counterfactuals = [] }) {
+function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, activePerturbations = [], counterfactuals = [], reusedDocClaim = null }) {
   const dec = result.decision;
   const store = result.evidence_store;
   const vm = verdictMeta(dec);
@@ -376,27 +376,42 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
         .join("")}</div>`
     : "";
 
-  // Media previews (Frontière 1 — Taste Skill Rule 1: clean framed visual, metadata chips above, no caption below)
+  // Media previews (Frontière 1 — clean framed visual, metadata chips & optional YOLO26n-seg overlay toggle above)
   const imgPreviews = (previews || []).filter((p) => p.kind === "image");
   const docPreviews = (previews || []).filter((p) => p.kind === "text" || p.kind === "pdf");
   const imgAttrs = imgEv?.attributes || {};
+  const hasOverlay = imgPreviews.some((p) => Boolean(p.overlay_url));
+  const topDetChips = imgPreviews
+    .flatMap((p) => (p.detections || []).slice(0, 3))
+    .slice(0, 3)
+    .map((d) => `${d.label} ${Math.round((d.confidence || 0) * 100)}%`);
   const imgMetaChips = [
     imgAttrs.zone ? `zone: ${imgAttrs.zone}` : null,
     imgAttrs.extraction_mode ? imgAttrs.extraction_mode : null,
     imgAttrs.vehicle_detected === false ? "no_vehicle" : null,
+    ...topDetChips,
   ]
     .filter(Boolean)
     .map((m) => `<span class="img-meta-chip">${esc(m)}</span>`)
     .join("");
 
+  const overlayToggleHtml = hasOverlay
+    ? `<button type="button" class="btn-subtle btn-toggle-overlay" data-mode="overlay" style="margin-left:auto;padding:2px 8px;font-size:11px;">Afficher originale</button>`
+    : "";
+
   const imgHtml = imgPreviews.length
     ? `<div class="img-gallery">
-        ${imgMetaChips ? `<div class="img-meta-bar">${imgMetaChips}</div>` : ""}
+        ${
+          imgMetaChips || overlayToggleHtml
+            ? `<div class="img-meta-bar" style="align-items:center;">${imgMetaChips}${overlayToggleHtml}</div>`
+            : ""
+        }
         ${imgPreviews
           .slice(0, 2)
-          .map(
-            (img) => `<div class="img-stage"><img src="${esc(img.url)}" alt="${esc(img.name)}" /></div>`
-          )
+          .map((img) => {
+            const initSrc = img.overlay_url || img.url;
+            return `<div class="img-stage"><img class="vericlaim-photo" src="${esc(initSrc)}" data-orig="${esc(img.url)}" data-overlay="${esc(img.overlay_url || "")}" alt="${esc(img.name)}" /></div>`;
+          })
           .join("")}
       </div>`
     : `<div class="missing-box">Aucune photo exploitable jointe à ce dossier.</div>`;
@@ -407,7 +422,11 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
   } else {
     const ratioStr =
       docAmt && estAmount ? ` (ratio ${(Number(estAmount) / Number(docAmt)).toFixed(2)}x)` : "";
+    const dupDocBanner = reusedDocClaim
+      ? `<div class="err-chip" style="margin-bottom:8px;">! Empreinte SHA-256 du devis déjà soumise dans ${esc(reusedDocClaim)}</div>`
+      : "";
     docHtml = `
+      ${dupDocBanner}
       <div class="kv-list">
         <div class="kv-row"><span class="kv-k">Fichier analysé</span><span class="kv-v">${esc(docPreviews[0].name)}</span></div>
         <div class="kv-row"><span class="kv-k">Date du devis</span><span class="kv-v">${esc(docDateEv?.attributes?.estimate_date || "Non extraite")}</span></div>
@@ -687,7 +706,11 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
         <div class="surface-card">
           <div class="card-head">
             <h2>Projet de lettre assuré</h2>
-            <button type="button" class="btn-subtle btn-copy-letter">Copier</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="btn-subtle btn-copy-letter">Copier</button>
+              <button type="button" class="btn-subtle btn-dl-letter">Lettre .md</button>
+              <button type="button" class="btn-subtle btn-dl-decision">Décision .json</button>
+            </div>
           </div>
           <div class="letter-sheet">${esc(result.letter_markdown)}</div>
         </div>
@@ -741,7 +764,53 @@ function animateCountUps(container) {
   });
 }
 
-function wireAnalysisInteractions(container, letterText) {
+function triggerDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function recordHumanDecision(claimId, action, dec = null) {
+  state.queueDecisions[claimId] = action;
+  try {
+    const resp = await fetch("/api/review-decision", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        claim_id: claimId,
+        action,
+        route: dec?.route || "human_review",
+        decision: dec?.decision || "undetermined",
+        fraud_score: Number(dec?.fraud_score || 0),
+      }),
+    });
+    if (resp.ok) {
+      const saved = await resp.json();
+      const ts = (saved.entry?.recorded_at_utc || "").slice(11, 19);
+      state.queueDecisions[claimId] = ts ? `${action} (${ts} UTC)` : action;
+    }
+  } catch (_err) {
+    // Keep local UI state even if network call fails
+  }
+}
+
+function updateSessionMemoryPill(mem) {
+  const el = document.getElementById("session-memory-pill");
+  if (!el || !mem) return;
+  const p = Number(mem.remembered_photos || 0);
+  const d = Number(mem.remembered_documents || 0);
+  el.textContent = `Mémoire anti-doublon : ${p} photo${p > 1 ? "s" : ""} · ${d} devis`;
+}
+
+function wireAnalysisInteractions(container, resultObj) {
+  const letterText = typeof resultObj === "string" ? resultObj : resultObj?.letter_markdown || "";
+  const decObj = typeof resultObj === "object" ? resultObj?.decision : null;
+  const claimId = decObj?.claim_id || "CLM-VERICLAIM";
+
   animateCountUps(container);
   container.querySelectorAll(".cit-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
@@ -756,6 +825,20 @@ function wireAnalysisInteractions(container, letterText) {
     });
   });
 
+  const toggleOverlayBtn = container.querySelector(".btn-toggle-overlay");
+  if (toggleOverlayBtn) {
+    toggleOverlayBtn.addEventListener("click", () => {
+      const showingOverlay = toggleOverlayBtn.dataset.mode === "overlay";
+      const nextMode = showingOverlay ? "orig" : "overlay";
+      toggleOverlayBtn.dataset.mode = nextMode;
+      toggleOverlayBtn.textContent = nextMode === "overlay" ? "Afficher originale" : "Afficher masque YOLO-seg";
+      container.querySelectorAll("img.vericlaim-photo").forEach((imgEl) => {
+        const target = nextMode === "overlay" ? imgEl.dataset.overlay || imgEl.dataset.orig : imgEl.dataset.orig;
+        if (target) imgEl.src = target;
+      });
+    });
+  }
+
   const copyBtn = container.querySelector(".btn-copy-letter");
   if (copyBtn) {
     copyBtn.addEventListener("click", async () => {
@@ -768,11 +851,35 @@ function wireAnalysisInteractions(container, letterText) {
     });
   }
 
+  const dlLetterBtn = container.querySelector(".btn-dl-letter");
+  if (dlLetterBtn) {
+    dlLetterBtn.addEventListener("click", () => {
+      triggerDownload(`${claimId}-lettre.md`, letterText, "text/markdown;charset=utf-8");
+      showToast(`Lettre ${claimId} téléchargée (.md)`);
+    });
+  }
+
+  const dlDecBtn = container.querySelector(".btn-dl-decision");
+  if (dlDecBtn && decObj) {
+    dlDecBtn.addEventListener("click", () => {
+      triggerDownload(`${claimId}-decision.json`, JSON.stringify(decObj, null, 2), "application/json");
+      showToast(`Décision ${claimId} téléchargée (.json)`);
+    });
+  }
+
   container.querySelectorAll(".inline-q-act").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.queueDecisions[btn.dataset.id] = btn.dataset.action;
-      showToast(`${btn.dataset.id} : ${btn.dataset.action}`);
-      runSelectedCase();
+    btn.addEventListener("click", async () => {
+      await recordHumanDecision(btn.dataset.id, btn.dataset.action, decObj);
+      showToast(`Audit enregistré — ${btn.dataset.id} : ${btn.dataset.action}`);
+      if (state.cases.some((c) => c.claim_id === btn.dataset.id)) {
+        runSelectedCase();
+      } else {
+        const parent = btn.closest(".surface-card");
+        const pair = parent?.querySelector(".action-pair");
+        if (pair) {
+          pair.outerHTML = `<div class="signal-ok-banner">✓ Statut gestionnaire enregistré : ${esc(state.queueDecisions[btn.dataset.id])}</div>`;
+        }
+      }
       loadHumanReviewQueue();
     });
   });
@@ -831,7 +938,7 @@ async function runSelectedCase() {
     activePerturbations: data.active_perturbations,
     counterfactuals: data.counterfactuals || [],
   });
-  wireAnalysisInteractions(root, data.result.letter_markdown);
+  wireAnalysisInteractions(root, data.result);
 }
 
 function renderCaseSelector() {
@@ -926,9 +1033,9 @@ async function loadHumanReviewQueue() {
     .join("");
 
   listEl.querySelectorAll(".q-act").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.queueDecisions[btn.dataset.id] = btn.dataset.action;
-      showToast(`${btn.dataset.id} : ${btn.dataset.action}`);
+    btn.addEventListener("click", async () => {
+      await recordHumanDecision(btn.dataset.id, btn.dataset.action);
+      showToast(`Audit enregistré — ${btn.dataset.id} : ${btn.dataset.action}`);
       loadHumanReviewQueue();
     });
   });
@@ -1303,6 +1410,17 @@ function setupNavigation() {
 
   autofillBtn.addEventListener("click", autoFillFromFiles);
 
+  const resetSessionBtn = document.getElementById("btn-reset-session");
+  if (resetSessionBtn) {
+    resetSessionBtn.addEventListener("click", async () => {
+      const resp = await fetch("/api/session/reset-memory", { method: "POST" });
+      if (resp.ok) {
+        updateSessionMemoryPill(await resp.json());
+        showToast("Mémoire anti-doublon pHash / SHA-256 réinitialisée");
+      }
+    });
+  }
+
   uploadForm.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const btn = document.getElementById("btn-submit-upload");
@@ -1312,6 +1430,7 @@ function setupNavigation() {
     try {
       const resp = await fetch("/api/upload-claim", { method: "POST", body: fd });
       const data = await resp.json();
+      if (data.session_memory) updateSessionMemoryPill(data.session_memory);
       const out = document.getElementById("upload-output");
       out.innerHTML = renderAnalysisHtml({
         result: data.result,
@@ -1320,8 +1439,9 @@ function setupNavigation() {
         policy: data.policy,
         previews: data.previews,
         counterfactuals: data.counterfactuals || [],
+        reusedDocClaim: data.reused_document_of_claim_id || null,
       });
-      wireAnalysisInteractions(out, data.result.letter_markdown);
+      wireAnalysisInteractions(out, data.result);
       out.scrollIntoView({ behavior: "smooth", block: "start" });
       showToast("Dossier analysé avec succès");
     } finally {
@@ -1333,6 +1453,22 @@ function setupNavigation() {
 
 async function init() {
   setupNavigation();
+  try {
+    const [revResp, sessResp] = await Promise.all([
+      fetch("/api/review-decisions"),
+      fetch("/api/session/status"),
+    ]);
+    if (revResp.ok) {
+      const revData = await revResp.json();
+      Object.entries(revData.latest_by_claim || {}).forEach(([cid, entry]) => {
+        const ts = (entry.recorded_at_utc || "").slice(11, 19);
+        state.queueDecisions[cid] = ts ? `${entry.action} (${ts} UTC)` : entry.action;
+      });
+    }
+    if (sessResp.ok) updateSessionMemoryPill(await sessResp.json());
+  } catch (_err) {
+    // Non-blocking startup sync
+  }
   const resp = await fetch("/api/cases-preview");
   state.cases = await resp.json();
   if (state.cases.length) {
