@@ -265,7 +265,7 @@ def build_report(
         ["Document & Audio Agents", "PyMuPDF + offline RapidOCR (100% scanned amounts/dates) + SHA-256 hash; offline audio_agent.py (WAV quality + transcript sidecar / model_unavailable C-03)", "Deterministic + offline OCR"],
         ["Contract RAG", "Section-aware Markdown chunker + Okapi BM25 + char n-gram TF-IDF fused via RRF (k=60)", "Hybrid lexical + subword ranking"],
         ["Fraud Scoring", "Dual scorer: Noisy-OR S = 1 - prod(1 - w_i*c_i) vs Calibrated LogisticRegression (scikit-learn) on 8 EvidenceStore features", "Explainable rule & calibrated ML"],
-        ["Arbitration & UI/API", "Deterministic priority tree, 2-tier Citation Validator, optional LiteLLM, FastAPI + Figma v2 3-tab WebApp (auto-fill, YOLO overlay, UTC audit trail)", "Deterministic core + optional LLM"],
+        ["Arbitration & UI/API", "Deterministic priority tree, 2-tier Citation Validator, optional LiteLLM, FastAPI + 9-page responsive WebApp (auto-fill, YOLO overlay, UTC audit trail)", "Deterministic core + optional LLM"],
     ]
     story.append(_styled_table(tech_rows, col_widths=[3.6 * cm, 8.6 * cm, 5.2 * cm]))
 
@@ -275,11 +275,11 @@ def build_report(
         Paragraph(
             "Starting from the documentation-only starter repo, we built <code>vericlaim/</code> (Ports &amp; Adapters, "
             "parallel modal agents with <code>safe_run()</code> crash isolation, Boundary-1 path-traversal guard, 4th-modality "
-            "<code>audio_agent.py</code>, counterfactuals <code>counterfactual.py</code>), FastAPI + Figma v2 3-tab WebApp "
+            "<code>audio_agent.py</code>, counterfactuals <code>counterfactual.py</code>), FastAPI + 9-page responsive WebApp "
             "(PDF/RapidOCR auto-fill, live <code>YOLO26n-seg</code> mask overlay, cross-claim <code>pHash</code>/<code>SHA-256</code> "
-            "memory, UTC review audit log), 2-Stage Vision (<code>yolo26n_coco_gate.pt</code> + <code>yolo26n_vehide_seg.pt</code>), "
+            "memory, UTC review audit log, robustness lab, score histogram), 2-Stage Vision (<code>yolo26n_coco_gate.pt</code> + <code>yolo26n_vehide_seg.pt</code>), "
             "<code>VeriClaim-400</code> + <code>OOD-25</code> + 30-PDF extraction benchmark + 3×3 sensitivity + unavailability tests, "
-            "<b>63 automated <code>pytest</code> tests</b> + 7-gate green CI, <code>SUBMISSION.md</code> (10/10), <code>JURY_GUIDE.md</code>, "
+            "<b>65 automated <code>pytest</code> tests</b> + 7-gate green CI, <code>SUBMISSION.md</code> (10/10), <code>JURY_GUIDE.md</code>, "
             "7-slide deck, pinned <code>requirements-lock.txt</code>, and Windows/Linux CPU runners.",
             body,
         )

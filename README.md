@@ -12,7 +12,7 @@
 | **Cas officiels AXA (5/5)** | **100 % PASS** (`CLM-DEMO-001` + `CLM-SYN-001..004`) | `make demo` · `results/official/` |
 | **Hidden Test gele (`N=300`, Noisy-OR)** | **Decision Acc 90.33 %** (IC 95 % `[87.0 %, 93.7 %]`) · **Macro-F1 0.918** | `results/eval/metrics.json` |
 | **Detection de fraude (`N=300`, 64 pos.)** | **Fraud F1 0.841** (`P=0.784`, `R=0.906`, `ROC-AUC=0.925`) | `results/eval/metrics.json` |
-| **Traçabilite & Anti-Hallucination** | **100 % citations valides** · **0 erreur JSON Schema** · Arbitre Aveugle + Contrefactuels | `make test` (63 tests `pytest` : OCR, YOLO, audio, securite, pHash, audit) |
+| **Traçabilite & Anti-Hallucination** | **100 % citations valides** · **0 erreur JSON Schema** · Arbitre Aveugle + Contrefactuels | `make test` (65 tests `pytest` : OCR, YOLO, audio, securite, pHash, audit, UI 9 pages) |
 | **Vision 2-Etages (VehiDE + COCO Gate)** | Stage-1 `yolo26n_coco_gate.pt` (rejet hors-sujet) + Stage-2 `yolo26n_vehide_seg.pt` (`Box mAP@50=0.418`, `broken_glass=0.743`) | `models/vehide_metrics.json` |
 | **Suite adversariale `OOD-25`** | **84.0 %** accuracy · **0.600** Fraud F1 (limites documentees dans le rapport) | `results/eval/metrics.json` |
 | **Sensibilite (±25 % poids / ±0.05 seuil)** | **0/300** bascules (74/74 `fraud_review` regis par regles Priorite 2 ; score Noisy-OR `0.54→0.67→0.78` classe et priorise la file SIU) | `results/eval/sensitivity.json` |
@@ -126,7 +126,7 @@ make install
 | Action | Windows PowerShell | Linux / macOS | CLI Python direct |
 | --- | --- | --- | --- |
 | Executer les 5 cas officiels (`CLM-DEMO-001` + `CLM-SYN-001..004`) | `.\run.ps1 demo` | `make demo` | `python -m vericlaim demo` |
-| Lancer la suite de tests `pytest` (63 tests : officiels + YOLO 2-etages + OCR 5/5 scans + audio FNOL + anti-traversal + pHash + audit + contrefactuels + API) | `.\run.ps1 test` | `make test` | `pytest -v` |
+| Lancer la suite de tests `pytest` (65 tests : officiels + YOLO 2-etages + OCR 5/5 scans + audio FNOL + anti-traversal + pHash + audit + UI 9 pages + API) | `.\run.ps1 test` | `make test` | `pytest -v` |
 | Audit automatise complet en 7 gates (code, schema, metriques, PDF, securite) | `.\run.ps1 verify` | `make verify` | `python scripts/verify_all.py` |
 | Executer le banc d'evaluation gele (`N=300` hidden test + `OOD-25` + ablations + courbes) | `.\run.ps1 eval` | `make eval` | `python -m vericlaim eval` |
 | Ouvrir la WebApp interactive VeriClaim (`http://localhost:8000`) | `.\run.ps1 ui` | `make ui` | `uvicorn api.main:app --port 8000` |
