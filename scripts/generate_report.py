@@ -260,12 +260,12 @@ def build_report(
     story.append(Paragraph("5. Models, Algorithms & Technologies", h1))
     tech_rows = [
         ["Component", "Algorithm / Model / Library", "Deterministic vs Probabilistic"],
-        ["Schemas & Validation", "Python 3.12, Pydantic v2, jsonschema, filetype", "100% Deterministic"],
-        ["Vision / Image Agent", "NumPy Laplacian blur gate, imagehash (pHash), EXIF, SVG parser, 2-Stage YOLO: Stage-1 COCO Vehicle Gate (5.3 MB) + Stage-2 YOLO26n-seg VehiDE (6.27 MB)", "Deterministic forensics + 2-Stage Neural"],
-        ["Document / PDF Agent", "PyMuPDF (fitz) PDF text/SVG rasterizer, offline RapidOCR (rapidocr-onnxruntime) for scanned PDFs, bilingual OCR-resilient regex extractor", "Deterministic + offline OCR"],
+        ["Schemas & Validation", "Python 3.12, Pydantic v2, jsonschema, filetype, Boundary-1 path-traversal jail", "100% Deterministic"],
+        ["Vision / Image Agent", "Laplacian blur gate, pHash (cross-claim memory), EXIF, SVG parser, 2-Stage YOLO (COCO Gate 5.3 MB + YOLO26n-seg VehiDE 6.27 MB) + live UI mask overlay", "Deterministic forensics + 2-Stage Neural"],
+        ["Document & Audio Agents", "PyMuPDF + offline RapidOCR (100% scanned amounts/dates) + SHA-256 hash; offline audio_agent.py (WAV quality + transcript sidecar / model_unavailable C-03)", "Deterministic + offline OCR"],
         ["Contract RAG", "Section-aware Markdown chunker + Okapi BM25 + char n-gram TF-IDF fused via RRF (k=60)", "Hybrid lexical + subword ranking"],
         ["Fraud Scoring", "Dual scorer: Noisy-OR S = 1 - prod(1 - w_i*c_i) vs Calibrated LogisticRegression (scikit-learn) on 8 EvidenceStore features", "Explainable rule & calibrated ML"],
-        ["Arbitration & UI/API", "Deterministic priority tree, 2-tier Citation Validator, optional LiteLLM, FastAPI (/api/extract-preview auto-fill) + 4-view Figma WebApp", "Deterministic core + optional LLM"],
+        ["Arbitration & UI/API", "Deterministic priority tree, 2-tier Citation Validator, optional LiteLLM, FastAPI + Figma v2 3-tab WebApp (auto-fill, YOLO overlay, UTC audit trail)", "Deterministic core + optional LLM"],
     ]
     story.append(_styled_table(tech_rows, col_widths=[3.6 * cm, 8.6 * cm, 5.2 * cm]))
 
@@ -273,14 +273,14 @@ def build_report(
     story.append(Paragraph("6. Modifications Made to the Starter Project", h1))
     story.append(
         Paragraph(
-            "Starting from the documentation-only starter repository, we built <code>vericlaim/</code> (Ports &amp; Adapters, "
-            "parallel modal agents with <code>AgentSpec</code>/<code>safe_run()</code> crash isolation, Boundary-2 counterfactuals "
-            "<code>counterfactual.py</code>), FastAPI + 4-view WebApp (<code>api/main.py</code>, <code>web/</code>, PDF/OCR "
-            "auto-fill, next-steps &amp; known-limits cards), 2-Stage Vision (<code>yolo26n_coco_gate.pt</code> + Kaggle-trained "
-            "<code>yolo26n_vehide_seg.pt</code>), offline <code>RapidOCR</code> scanned-PDF parsing, <code>VeriClaim-400</code> + "
-            "<code>OOD-25</code> + 30-PDF French extraction benchmark + 3×3 sensitivity sweep + unavailability tests, "
-            "automated <code>pytest</code> suite + 7-gate CI (<code>.github/workflows/ci.yml</code>, <code>JURY_GUIDE.md</code>, "
-            "7-slide deck), pinned <code>requirements-lock.txt</code>, and Windows/Linux CPU runners.",
+            "Starting from the documentation-only starter repo, we built <code>vericlaim/</code> (Ports &amp; Adapters, "
+            "parallel modal agents with <code>safe_run()</code> crash isolation, Boundary-1 path-traversal guard, 4th-modality "
+            "<code>audio_agent.py</code>, counterfactuals <code>counterfactual.py</code>), FastAPI + Figma v2 3-tab WebApp "
+            "(PDF/RapidOCR auto-fill, live <code>YOLO26n-seg</code> mask overlay, cross-claim <code>pHash</code>/<code>SHA-256</code> "
+            "memory, UTC review audit log), 2-Stage Vision (<code>yolo26n_coco_gate.pt</code> + <code>yolo26n_vehide_seg.pt</code>), "
+            "<code>VeriClaim-400</code> + <code>OOD-25</code> + 30-PDF extraction benchmark + 3×3 sensitivity + unavailability tests, "
+            "<b>63 automated <code>pytest</code> tests</b> + 7-gate green CI, <code>SUBMISSION.md</code> (10/10), <code>JURY_GUIDE.md</code>, "
+            "7-slide deck, pinned <code>requirements-lock.txt</code>, and Windows/Linux CPU runners.",
             body,
         )
     )
@@ -566,9 +566,10 @@ def build_report(
         "<b>Cross-Platform Reproducibility:</b> Replacing native C-library dependencies (<code>cairosvg</code>, <code>libmagic</code>, "
         "external Tesseract) with pure wheels (<code>PyMuPDF</code>, <code>filetype</code>, <code>rapidocr-onnxruntime</code>) "
         "ensured one-command portability on both Windows PowerShell and Linux.",
-        "<b>Future Roadmap:</b> (1) Add Whisper audio FNOL agent with stress/contradiction extraction; (2) integrate full VehiDE "
-        "damage-to-repair-cost regression; (3) connect persistent PostgreSQL/Supabase case queues and Langfuse trace dashboards; "
-        "(4) add adversarial prompt-injection defenses on scanned repair invoices.",
+        "<b>Future Roadmap:</b> (1) Connect local Whisper ASR into <code>audio_agent.py</code> (currently WAV quality + transcript "
+        "sidecar + honest <code>model_unavailable</code> C-03 fallback); (2) add body-panel part segmentation &amp; repair-cost "
+        "regression; (3) connect persistent PostgreSQL/Supabase case queues and Langfuse trace dashboards; "
+        "(4) run external blind human validation via our ready <code>data/human_eval/human_cases.json</code> kit.",
     ]:
         story.append(Paragraph(f"• {ch}", bullet))
 
