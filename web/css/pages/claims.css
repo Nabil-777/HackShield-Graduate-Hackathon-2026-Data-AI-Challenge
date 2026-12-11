@@ -61,3 +61,11 @@
 @media (max-width: 560px) {
   .page-claims .claims-search { flex-basis: 100%; }
 }
+
+/* Phones: keep only dossier, status and retained amount so the table fits without sideways scrolling */
+@media (max-width: 640px) {
+  .page-claims .table th:nth-child(2), .page-claims .table td:nth-child(2),
+  .page-claims .table th:nth-child(3), .page-claims .table td:nth-child(3),
+  .page-claims .table th:nth-child(5), .page-claims .table td:nth-child(5) { display: none; }
+  .page-claims .table { min-width: 0; }
+}

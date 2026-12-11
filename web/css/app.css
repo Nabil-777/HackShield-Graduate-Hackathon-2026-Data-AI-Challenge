@@ -201,9 +201,19 @@ mark, .mark { background: var(--vc-mark); color: inherit; padding: 0 2px; border
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .shell { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; gap: 12px; padding: 12px; border-right: 0; border-bottom: 1px solid var(--vc-border); }
-  .nav-group { flex-direction: row; flex-wrap: wrap; }
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .sidebar {
+    position: static; height: auto; overflow: visible;
+    flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    padding: 10px 12px 8px; border-right: 0; border-bottom: 1px solid var(--vc-border);
+  }
+  .sidebar .brand { flex: 1; padding: 0; }
+  .sidebar .brand-sub { display: none; }
+  .sidebar > .btn { min-height: 40px; padding: 0 12px; }
+  .nav-group { flex: 1 1 100%; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; margin: 0 -4px; }
+  .nav-group::-webkit-scrollbar { display: none; }
+  .nav-group + .nav-group { margin-top: -4px; }
+  .nav-link { flex: none; min-height: 40px; white-space: nowrap; }
   .nav-label, .guarantees, .legacy-link { display: none; }
   .page { padding: 20px 16px 48px; }
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }

@@ -41,6 +41,45 @@ const proofTitles = {
   "ev-policy-not-found": "Contrat à vérifier",
 };
 
+const zoneLabels = {
+  front_left: "l’avant gauche", front_right: "l’avant droit", front_bumper: "le pare-chocs avant", rear_bumper: "le pare-chocs arrière",
+  rear_left: "l’arrière gauche", rear_right: "l’arrière droit", left_side: "le côté gauche", right_side: "le côté droit",
+  windshield: "le pare-brise", hood: "le capot", roof: "le toit", engine: "le moteur", rear: "l’arrière",
+};
+const coverageLabels = { collision_damage: "dommages collision", theft: "vol", glass: "bris de glace", third_party_liability: "responsabilité civile" };
+
+/** Plain-French sentence for a cited evidence (falls back to the pipeline sentence). */
+export function plainProofText(ev) {
+  const a = ev.attributes || {};
+  switch (ev.evidence_id) {
+    case "ev-form-missing-attachments": {
+      const pieces = (a.missing_required_kinds || []).map((k) => documentLabels[k] || k);
+      return pieces.length ? `Pièce obligatoire absente du dossier : ${pieces.join(", ")}.` : ev.claim;
+    }
+    case "ev-form-incident-type": {
+      const zones = (a.declared_zones || []).map((z) => zoneLabels[z]).filter(Boolean);
+      return `Sinistre déclaré : ${(eventLabels[a.event_type] || a.event_type || "non précisé").toLowerCase()}${zones.length ? `, sur ${zones.join(" et ")}` : ""}.`;
+    }
+    case "ev-form-incident-date":
+      return a.incident_date ? `Le sinistre est déclaré le ${fmtDate(a.incident_date)}.` : ev.claim;
+    case "ev-policy-coverage": {
+      const cov = (a.coverages || []).map((c) => coverageLabels[c] || c);
+      return cov.length ? `Garanties du contrat : ${cov.join(", ")}${a.deductible_eur ? ` · franchise ${fmtEur(a.deductible_eur)}` : ""}.` : ev.claim;
+    }
+    case "ev-pdf-estimate-amount":
+      return a.amount_eur != null ? `Le devis du garage indique ${fmtEur(a.amount_eur)} TTC.` : ev.claim;
+    default:
+      break;
+  }
+  if (ev.source_type === "image" && a.severity) {
+    const zone = zoneLabels[a.zone] || "la zone déclarée";
+    return a.damage_detected === false || a.severity === "none"
+      ? `La photo ne montre pas de dommage notable sur ${zone}.`
+      : `La photo montre un dommage ${severityLabels[a.severity] || a.severity} sur ${zone}.`;
+  }
+  return ev.claim;
+}
+
 function evidenceMap(result) {
   return new Map((result.evidence_store?.evidences || []).map((ev) => [ev.evidence_id, ev]));
 }
@@ -137,7 +176,7 @@ export function decisionReasons(result) {
 
   return cited.map((ev) => ({
     title: proofTitles[ev.evidence_id] || sourceOf(ev),
-    text: ev.claim,
+    text: plainProofText(ev),
     ids: [ev.evidence_id],
   }));
 }

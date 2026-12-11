@@ -90,5 +90,6 @@
 @media (max-width: 860px) {
   .page-home .home-search { min-width: 0; width: 100%; }
   .page-home .home-hero-text { padding: 22px; }
+  .page-home .home-hero-art { display: none; }
   .page-home .home-rel-link { margin-left: 0; }
 }
