@@ -592,145 +592,193 @@ function renderAnalysisHtml({ result, blindVerified, claim, policy, previews, ac
 
     ${renderNextStepsHtml(dec, store, vm.theme)}
 
-    <div class="desk-grid">
-      <!-- LEFT COLUMN -->
-      <div class="desk-col" data-enter="2">
-        <div class="surface-card">
-          <div class="card-head">
-            <h2>Pièces multimodales analysées</h2>
-            <span class="card-kicker">FRONTIÈRE 1 · ACCÈS FICHIERS AUTORISÉ</span>
+    <div class="sub-tab-bar" role="tablist" aria-label="Vues détaillées du dossier">
+      <button type="button" class="sub-tab-btn active" role="tab" aria-selected="true" data-subtab="synthesis">1 · Synthèse &amp; Preuves</button>
+      <button type="button" class="sub-tab-btn" role="tab" aria-selected="false" data-subtab="audit">2 · EvidenceStore &amp; Contrefactuels (${store.evidences.length})</button>
+      <button type="button" class="sub-tab-btn" role="tab" aria-selected="false" data-subtab="transparency">3 · Transparence, Limites &amp; Trace</button>
+    </div>
+
+    <!-- SUB-TAB 1: EXECUTIVE SYNTHESIS & MULTIMODAL EVIDENCE -->
+    <div class="sub-tab-panel active" data-subpanel="synthesis">
+      <div class="desk-grid">
+        <!-- LEFT COLUMN -->
+        <div class="desk-col" data-enter="2">
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Pièces multimodales analysées</h2>
+              <span class="card-kicker">FRONTIÈRE 1 · ACCÈS FICHIERS AUTORISÉ</span>
+            </div>
+            <div class="media-split">
+              <div class="sub-panel">${imgHtml}</div>
+              <div class="sub-panel">${docHtml}</div>
+            </div>
+            <div class="claim-quote">Déclaration (${esc(incident.date || "—")} · estimé ${fmtEur(estAmount)}) : « ${esc(incident.description || "Aucune description.")} »</div>
           </div>
-          <div class="media-split">
-            <div class="sub-panel">${imgHtml}</div>
-            <div class="sub-panel">${docHtml}</div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Décomposition explicable du risque de fraude</h2>
+              <span class="card-kicker ${hasDetails ? "is-fraud" : "is-ok"}">${
+                state.scorerMode === "noisy_or"
+                  ? `S = 1 − ∏(1 − w_i · c_i) = ${Number(dec.fraud_score || 0).toFixed(2)}`
+                  : `Logistic ML calibré = ${Number(dec.fraud_score || 0).toFixed(2)}`
+              }</span>
+            </div>
+            ${waterfallHtml}
           </div>
-          <div class="claim-quote">Déclaration (${esc(incident.date || "—")} · estimé ${fmtEur(estAmount)}) : « ${esc(incident.description || "Aucune description.")} »</div>
         </div>
 
-        <div class="surface-card">
-          <div class="card-head">
-            <h2>Décomposition explicable du risque de fraude</h2>
-            <span class="card-kicker ${hasDetails ? "is-fraud" : "is-ok"}">${
-              state.scorerMode === "noisy_or"
-                ? `S = 1 − ∏(1 − w_i · c_i) = ${Number(dec.fraud_score || 0).toFixed(2)}`
-                : `Logistic ML calibré = ${Number(dec.fraud_score || 0).toFixed(2)}`
-            }</span>
-          </div>
-          ${waterfallHtml}
-        </div>
+        <!-- RIGHT COLUMN -->
+        <div class="desk-col" data-enter="3">
+          ${adjusterDeskHtml}
 
-        ${
-          counterfactuals && counterfactuals.length
-            ? `<div class="surface-card">
-                <div class="card-head">
-                  <h2>Analyse contrefactuelle — Qu'est-ce qui changerait la décision ?</h2>
-                  <span class="card-kicker">ABLATION FRONTIÈRE 2 · &lt;1 MS</span>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:8px;">
-                  ${counterfactuals
-                    .map(
-                      (cf) => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--border-hairline);border-radius:7px;background:${
-                      cf.flipped ? "var(--status-fraud-bg)" : "var(--bg-canvas)"
-                    };">
-                      <div>
-                        <div style="font-size:12.5px;font-weight:600;color:var(--text-primary);">${esc(cf.intervention)}</div>
-                        <div class="mono-caption" style="margin-top:2px;">${esc(cf.summary)}</div>
-                      </div>
-                      <span class="status-badge ${cf.flipped ? "badge-fraud" : "badge-covered"}" style="flex-shrink:0;">
-                        <span class="b-dot"></span>${cf.flipped ? "BASCULE" : "STABLE"}
-                      </span>
-                    </div>`
-                    )
-                    .join("")}
-                </div>
-              </div>`
-            : ""
-        }
+          <div class="obsidian-card">
+            <span class="obs-kicker">PREUVE D'ARBITRAGE AVEUGLE · FRONTIÈRE 2</span>
+            <div class="obs-title">${
+              blindVerified
+                ? `L'arbitre n'a lu aucun fichier brut — uniquement les ${store.evidences.length} preuves typées JSON.`
+                : "Vérification d'isolation en attente."
+            }</div>
+            <svg class="pulse-diagram" viewBox="0 0 360 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Flux Frontière 1 vers EvidenceStore vers Arbitre Aveugle">
+              <rect x="2" y="4" width="76" height="18" rx="4" fill="#13243E" stroke="#243B5E"/>
+              <text x="40" y="16" text-anchor="middle" fill="#B8C7DC" font-family="IBM Plex Mono, monospace" font-size="8.5">FORM + POL</text>
+              <rect x="2" y="29" width="76" height="18" rx="4" fill="#13243E" stroke="#243B5E"/>
+              <text x="40" y="41" text-anchor="middle" fill="#B8C7DC" font-family="IBM Plex Mono, monospace" font-size="8.5">YOLO 2-STG</text>
+              <rect x="2" y="54" width="76" height="18" rx="4" fill="#13243E" stroke="#243B5E"/>
+              <text x="40" y="66" text-anchor="middle" fill="#B8C7DC" font-family="IBM Plex Mono, monospace" font-size="8.5">PDF / OCR</text>
 
-        <div class="surface-card">
-          <div class="card-head">
-            <h2>Registre EvidenceStore (Preuves citées)</h2>
-            <span class="card-kicker is-ok">SCHEMA JSON · ^ev-[a-z0-9-]+$</span>
+              <path d="M78 13 H102 V38 H126" stroke="#2B466E" stroke-width="1.2"/>
+              <path d="M78 38 H126" stroke="#2B466E" stroke-width="1.2"/>
+              <path d="M78 63 H102 V38" stroke="#2B466E" stroke-width="1.2"/>
+              <circle class="pulse-dot" cx="80" cy="38" r="2.6" fill="#E84A2F"/>
+
+              <rect x="126" y="18" width="98" height="40" rx="6" fill="#172D4F" stroke="#365A8C"/>
+              <text x="175" y="35" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">EvidenceStore</text>
+              <text x="175" y="49" text-anchor="middle" fill="#8FA8C9" font-family="IBM Plex Mono, monospace" font-size="7.5">${store.evidences.length} preuves JSON</text>
+
+              <line x1="224" y1="38" x2="268" y2="38" stroke="#2B466E" stroke-width="1.4" stroke-dasharray="3 3"/>
+              <circle class="pulse-dot-2" cx="224" cy="38" r="2.6" fill="${blindVerified ? "#4ADE80" : "#F59E0B"}"/>
+
+              <rect x="268" y="18" width="90" height="40" rx="6" fill="${blindVerified ? "#0D3326" : "#3B2811"}" stroke="${blindVerified ? "#1D7F58" : "#B45309"}"/>
+              <text x="313" y="35" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">Arbitre ${blindVerified ? "✓" : "!"}</text>
+              <text x="313" y="49" text-anchor="middle" fill="${blindVerified ? "#6EE7B7" : "#FCD34D"}" font-family="IBM Plex Mono, monospace" font-size="7.5">0 accès disque</text>
+            </svg>
           </div>
-          <div class="citation-bar">${citPillsHtml}</div>
-          <div class="ev-ledger">${evidenceRowsHtml}</div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Clauses contractuelles citées (RAG Hybride)</h2>
+              <span class="card-kicker">BM25 + RRF</span>
+            </div>
+            <div class="clause-list">${clausesHtml}</div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Projet de lettre assuré</h2>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" class="btn-subtle btn-copy-letter">Copier</button>
+                <button type="button" class="btn-subtle btn-dl-letter">Lettre .md</button>
+                <button type="button" class="btn-subtle btn-dl-decision">Décision .json</button>
+              </div>
+            </div>
+            <div class="letter-sheet">${esc(result.letter_markdown)}</div>
+          </div>
         </div>
       </div>
+    </div>
 
-      <!-- RIGHT COLUMN -->
-      <div class="desk-col" data-enter="3">
-        ${adjusterDeskHtml}
-
-        <div class="obsidian-card">
-          <span class="obs-kicker">PREUVE D'ARBITRAGE AVEUGLE · FRONTIÈRE 2</span>
-          <div class="obs-title">${
-            blindVerified
-              ? `L'arbitre n'a lu aucun fichier brut — uniquement les ${store.evidences.length} preuves typées ci-contre.`
-              : "Vérification d'isolation en attente."
-          }</div>
-          <svg class="pulse-diagram" viewBox="0 0 360 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Flux Frontière 1 vers EvidenceStore vers Arbitre Aveugle">
-            <rect x="2" y="4" width="76" height="18" rx="4" fill="#13243E" stroke="#243B5E"/>
-            <text x="40" y="16" text-anchor="middle" fill="#B8C7DC" font-family="IBM Plex Mono, monospace" font-size="8.5">FORM + POL</text>
-            <rect x="2" y="29" width="76" height="18" rx="4" fill="#13243E" stroke="#243B5E"/>
-            <text x="40" y="41" text-anchor="middle" fill="#B8C7DC" font-family="IBM Plex Mono, monospace" font-size="8.5">YOLO 2-STG</text>
-            <rect x="2" y="54" width="76" height="18" rx="4" fill="#13243E" stroke="#243B5E"/>
-            <text x="40" y="66" text-anchor="middle" fill="#B8C7DC" font-family="IBM Plex Mono, monospace" font-size="8.5">PDF / OCR</text>
-
-            <path d="M78 13 H102 V38 H126" stroke="#2B466E" stroke-width="1.2"/>
-            <path d="M78 38 H126" stroke="#2B466E" stroke-width="1.2"/>
-            <path d="M78 63 H102 V38" stroke="#2B466E" stroke-width="1.2"/>
-            <circle class="pulse-dot" cx="80" cy="38" r="2.6" fill="#E84A2F"/>
-
-            <rect x="126" y="18" width="98" height="40" rx="6" fill="#172D4F" stroke="#365A8C"/>
-            <text x="175" y="35" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">EvidenceStore</text>
-            <text x="175" y="49" text-anchor="middle" fill="#8FA8C9" font-family="IBM Plex Mono, monospace" font-size="7.5">${store.evidences.length} preuves JSON</text>
-
-            <line x1="224" y1="38" x2="268" y2="38" stroke="#2B466E" stroke-width="1.4" stroke-dasharray="3 3"/>
-            <circle class="pulse-dot-2" cx="224" cy="38" r="2.6" fill="${blindVerified ? "#4ADE80" : "#F59E0B"}"/>
-
-            <rect x="268" y="18" width="90" height="40" rx="6" fill="${blindVerified ? "#0D3326" : "#3B2811"}" stroke="${blindVerified ? "#1D7F58" : "#B45309"}"/>
-            <text x="313" y="35" text-anchor="middle" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">Arbitre ${blindVerified ? "✓" : "!"}</text>
-            <text x="313" y="49" text-anchor="middle" fill="${blindVerified ? "#6EE7B7" : "#FCD34D"}" font-family="IBM Plex Mono, monospace" font-size="7.5">0 accès disque</text>
-          </svg>
-        </div>
-
-        <div class="surface-card">
-          <div class="card-head">
-            <h2>Clauses contractuelles citées (RAG Hybride)</h2>
-            <span class="card-kicker">BM25 + RRF</span>
+    <!-- SUB-TAB 2: EVIDENCESTORE LEDGER, COUNTERFACTUALS & JSON SCHEMA -->
+    <div class="sub-tab-panel" data-subpanel="audit">
+      <div class="desk-grid">
+        <div class="desk-col">
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Registre EvidenceStore (Preuves citées)</h2>
+              <span class="card-kicker is-ok">SCHEMA JSON · ^ev-[a-z0-9-]+$</span>
+            </div>
+            <div class="citation-bar">${citPillsHtml}</div>
+            <div class="ev-ledger">${evidenceRowsHtml}</div>
           </div>
-          <div class="clause-list">${clausesHtml}</div>
         </div>
 
-        <div class="surface-card">
-          <div class="card-head">
-            <h2>Projet de lettre assuré</h2>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <button type="button" class="btn-subtle btn-copy-letter">Copier</button>
-              <button type="button" class="btn-subtle btn-dl-letter">Lettre .md</button>
-              <button type="button" class="btn-subtle btn-dl-decision">Décision .json</button>
+        <div class="desk-col">
+          ${
+            counterfactuals && counterfactuals.length
+              ? `<div class="surface-card">
+                  <div class="card-head">
+                    <h2>Analyse contrefactuelle — Qu'est-ce qui changerait la décision ?</h2>
+                    <span class="card-kicker">ABLATION FRONTIÈRE 2 · &lt;1 MS</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    ${counterfactuals
+                      .map(
+                        (cf) => `
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--border-hairline);border-radius:7px;background:${
+                        cf.flipped ? "var(--status-fraud-bg)" : "var(--bg-canvas)"
+                      };">
+                        <div>
+                          <div style="font-size:12.5px;font-weight:600;color:var(--text-primary);">${esc(cf.intervention)}</div>
+                          <div class="mono-caption" style="margin-top:2px;">${esc(cf.summary)}</div>
+                        </div>
+                        <span class="status-badge ${cf.flipped ? "badge-fraud" : "badge-covered"}" style="flex-shrink:0;">
+                          <span class="b-dot"></span>${cf.flipped ? "BASCULE" : "STABLE"}
+                        </span>
+                      </div>`
+                      )
+                      .join("")}
+                  </div>
+                </div>`
+              : ""
+          }
+
+          <details class="tech-drawer" open>
+            <summary>Inspecter le JSON EvidenceStore validé (jury / développeurs)</summary>
+            <pre class="json-pre">${esc(JSON.stringify(store, null, 2))}</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 3: HONEST LIMITS & AGENT EXECUTION TRACE -->
+    <div class="sub-tab-panel" data-subpanel="transparency">
+      <div class="desk-grid">
+        <div class="desk-col">
+          <div class="surface-card" style="border-left:3px solid var(--review);">
+            <div class="card-head">
+              <h2>Limites connues du prototype</h2>
+              <span class="card-kicker">TRANSPARENCE · EVALUATION.MD</span>
+            </div>
+            <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.65;color:var(--text-secondary);">
+              <li><strong>Données synthétiques :</strong> benchmark N=300 généré en interne (OOD-25 Fraud F1 = 0.600 ; aucun jeu terrain réel labellisé).</li>
+              <li><strong>Vision VehiDE (support uniquement) :</strong> fiable sur bris de glace (AP@50 0.74) et pièce manquante (0.59), plus faible sur bosses/rayures (0.22–0.26) ; zone déduite du nom de fichier.</li>
+              <li><strong>Aide à la décision uniquement :</strong> le score de fraude ne prouve jamais une fraude — 6.8 % des dossiers honnêtes en benchmark ont déclenché une revue SIU humaine obligatoire.</li>
+              <li><strong>Audio FNOL (4e modalité) :</strong> inspection WAV + transcript sidecar hors-ligne ; sans moteur ASR installé, escalade transparente en revue humaine (<code>model_unavailable</code>, C-03).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="desk-col">
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Trace d'exécution par agent (Frontière 1 → 2)</h2>
+              <span class="card-kicker">${(result.trace || []).length} ÉTAPES · ${result.total_duration_ms.toFixed(1)} MS</span>
+            </div>
+            <div class="trace-list">
+              ${(result.trace || [])
+                .map(
+                  (st) => `
+                <div class="trace-row">
+                  <span class="trace-step-name">${esc(st.step_name)}</span>
+                  <span class="status-badge ${st.status === "ok" ? "badge-covered" : st.status === "degraded" ? "badge-review" : "badge-fraud"}">${esc(st.status)}</span>
+                  <span class="trace-ms">${Number(st.duration_ms || 0).toFixed(2)} ms</span>
+                  <span class="mono-caption" style="margin:0;">${esc((st.notes || []).join(" · ") || `${(st.produced_evidence_ids || []).length} preuve(s)`)}</span>
+                </div>`
+                )
+                .join("")}
             </div>
           </div>
-          <div class="letter-sheet">${esc(result.letter_markdown)}</div>
         </div>
-
-        <div class="surface-card" style="border-left:3px solid var(--review);">
-          <div class="card-head">
-            <h2>Limites connues du prototype</h2>
-            <span class="card-kicker">TRANSPARENCE · EVALUATION.MD</span>
-          </div>
-          <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--text-secondary);">
-            <li><strong>Données synthétiques :</strong> benchmark N=300 généré en interne (OOD-25 Fraud F1 = 0.600 ; aucun jeu terrain réel labellisé).</li>
-            <li><strong>Vision VehiDE (support uniquement) :</strong> fiable sur bris de glace (AP@50 0.74) et pièce manquante (0.59), plus faible sur bosses/rayures (0.22–0.26) ; zone déduite du nom de fichier.</li>
-            <li><strong>Aide à la décision uniquement :</strong> le score de fraude ne prouve jamais une fraude — 6.8 % des dossiers honnêtes en benchmark ont déclenché une revue SIU humaine obligatoire.</li>
-          </ul>
-        </div>
-
-        <details class="tech-drawer">
-          <summary>Inspecter le JSON EvidenceStore validé (jury / développeurs)</summary>
-          <pre class="json-pre">${esc(JSON.stringify(store, null, 2))}</pre>
-        </details>
       </div>
     </div>
   `;
@@ -812,6 +860,22 @@ function wireAnalysisInteractions(container, resultObj) {
   const claimId = decObj?.claim_id || "CLM-VERICLAIM";
 
   animateCountUps(container);
+
+  // Wire 3-tab Progressive Disclosure inside each analyzed claim
+  container.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.subtab;
+      container.querySelectorAll(".sub-tab-btn").forEach((b) => {
+        const active = b.dataset.subtab === key;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      container.querySelectorAll(".sub-tab-panel").forEach((p) => {
+        p.classList.toggle("active", p.dataset.subpanel === key);
+      });
+    });
+  });
+
   container.querySelectorAll(".cit-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
       const targetId = pill.dataset.target;
@@ -1362,17 +1426,30 @@ function setupNavigation() {
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const ext = await resp.json();
       if (ext.extracted) {
+        const markAuto = (badgeKey, fieldId, labelText) => {
+          const badge = uploadForm.querySelector(`[data-auto-badge="${badgeKey}"]`);
+          const wrap = document.getElementById(fieldId);
+          if (badge) {
+            badge.textContent = labelText;
+            badge.hidden = false;
+          }
+          if (wrap) wrap.classList.add("is-autofilled");
+        };
+        const methodTag = ext.extraction_method === "rapidocr" ? "Auto · RapidOCR" : "Auto · Devis";
         if (ext.estimated_amount_eur != null) {
           uploadForm.elements.estimated_amount_eur.value = String(ext.estimated_amount_eur);
+          markAuto("amount", "field-estimated-amount", methodTag);
         }
         if (ext.suggested_incident_date) {
           uploadForm.elements.incident_date.value = ext.suggested_incident_date;
+          markAuto("date", "field-incident-date", "Auto · Devis −1j");
         }
         if (ext.incident_type) {
           uploadForm.elements.incident_type.value = ext.incident_type;
         }
         if (ext.description) {
           uploadForm.elements.description.value = ext.description;
+          markAuto("description", "field-description", "Auto · Zone");
         }
         const parts = [];
         if (ext.extraction_method === "rapidocr") parts.push("OCR RapidOCR");
@@ -1409,6 +1486,59 @@ function setupNavigation() {
   });
 
   autofillBtn.addEventListener("click", autoFillFromFiles);
+
+  // Quick Jury Scenario Preset Chips on Upload form
+  const PRESETS = {
+    covered: {
+      claim_id: "CLM-JURY-COUVERT",
+      policy_id: "POL-SYN-AUTO-001",
+      incident_date: "2026-11-17",
+      incident_type: "collision",
+      estimated_amount_eur: "2400",
+      description: "Choc frontal sur le pare-brise et le pare-chocs avant.",
+      toast: "Scénario 'Sinistre couvert (2 400 €)' pré-rempli — joignez votre photo + devis",
+    },
+    fraud: {
+      claim_id: "CLM-JURY-FRAUDE",
+      policy_id: "POL-SYN-AUTO-001",
+      incident_date: "2026-11-17",
+      incident_type: "collision",
+      estimated_amount_eur: "8500",
+      description: "Choc frontal sévère sur le pare-chocs avant (montant gonflé 5x).",
+      toast: "Scénario 'Fraude montant gonflé (8 500 €)' pré-rempli — joignez devis antidaté / photo",
+    },
+    unknown_policy: {
+      claim_id: "CLM-JURY-POL999",
+      policy_id: "POL-UNKNOWN-999",
+      incident_date: "2026-11-17",
+      incident_type: "collision",
+      estimated_amount_eur: "1850",
+      description: "Test contrat inconnu POL-UNKNOWN-999 (escalade obligatoire Clause C-03).",
+      toast: "Scénario 'Police inconnue POL-UNKNOWN-999' prêt — cliquez sur Analyser",
+    },
+    mechanical: {
+      claim_id: "CLM-JURY-PANNE",
+      policy_id: "POL-SYN-AUTO-004",
+      incident_date: "2026-11-17",
+      incident_type: "mechanical_failure",
+      estimated_amount_eur: "3200",
+      description: "Panne mécanique moteur soudaine sur autoroute sans aucune collision.",
+      toast: "Scénario 'Panne mécanique exclue (C-02)' prêt — cliquez sur Analyser",
+    },
+  };
+  document.querySelectorAll(".preset-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const p = PRESETS[chip.dataset.preset];
+      if (!p) return;
+      uploadForm.elements.claim_id.value = p.claim_id;
+      uploadForm.elements.policy_id.value = p.policy_id;
+      uploadForm.elements.incident_date.value = p.incident_date;
+      uploadForm.elements.incident_type.value = p.incident_type;
+      uploadForm.elements.estimated_amount_eur.value = p.estimated_amount_eur;
+      uploadForm.elements.description.value = p.description;
+      showToast(p.toast);
+    });
+  });
 
   const resetSessionBtn = document.getElementById("btn-reset-session");
   if (resetSessionBtn) {

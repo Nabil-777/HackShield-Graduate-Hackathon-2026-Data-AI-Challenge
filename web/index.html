@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261211a" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261211b" />
 </head>
 <body>
   <div class="app-shell">
@@ -168,15 +168,34 @@
         <div class="workspace-body">
           <div class="surface-card upload-card">
             <form id="upload-form" class="upload-form">
+              <div class="step-head-row">
+                <div class="step-title-group">
+                  <span class="step-pill">ÉTAPE 1</span>
+                  <strong style="font-size:14px;">Déposez vos pièces justificatives (PDF / Scan OCR / Photo / Audio WAV)</strong>
+                </div>
+                <span class="card-kicker is-ok">AUTO-EXTRACTION ACTIVE ✓</span>
+              </div>
+
               <div id="dropzone" class="dropzone">
                 <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt,.wav,.mp3" />
-                <div class="dropzone-title">1. Glissez vos pièces ici (devis PDF / scan OCR / TXT + photos véhicule + audio WAV)</div>
+                <div class="dropzone-title">Glissez vos pièces ici ou cliquez pour parcourir</div>
                 <div class="dropzone-hint">Extraction automatique du montant, date et zone · Stage-1 Vehicle Gate + Masques YOLO26n-seg · Détection pHash multi-dossiers</div>
                 <div id="file-list" class="file-pills"></div>
               </div>
 
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:-4px 0 4px;">
-                <span id="autofill-status" class="mono-caption" style="margin:0;">Étape 2 (optionnelle) : vérifiez ou modifiez la déclaration ci-dessous avant analyse.</span>
+              <div class="preset-bar">
+                <span class="preset-label">Scénarios Jury rapides (pré-remplissage formulaire) :</span>
+                <button type="button" class="preset-chip is-covered" data-preset="covered">✓ Sinistre couvert (2 400 €)</button>
+                <button type="button" class="preset-chip is-fraud" data-preset="fraud">! Fraude montant gonflé (8 500 €)</button>
+                <button type="button" class="preset-chip is-review" data-preset="unknown_policy">? Police inconnue (POL-UNKNOWN-999)</button>
+                <button type="button" class="preset-chip" data-preset="mechanical">⊘ Panne mécanique exclue (C-02)</button>
+              </div>
+
+              <div class="step-head-row" style="padding-top:4px;border-top:1px solid var(--border-hairline);">
+                <div class="step-title-group">
+                  <span class="step-pill">ÉTAPE 2</span>
+                  <span id="autofill-status" class="mono-caption" style="margin:0;">Vérifiez ou modifiez la déclaration ci-dessous avant analyse.</span>
+                </div>
                 <button type="button" class="btn-outline" id="btn-autofill-doc" disabled>Ré-extraire du devis</button>
               </div>
 
@@ -195,8 +214,8 @@
                     <option value="POL-UNKNOWN-999">POL-UNKNOWN-999 — Contrat inconnu (test erreur police C-03)</option>
                   </select>
                 </label>
-                <label class="field">
-                  <span class="field-label">DATE DE L'INCIDENT</span>
+                <label class="field" id="field-incident-date">
+                  <span class="field-label-row"><span class="field-label">DATE DE L'INCIDENT</span><span class="auto-pill" data-auto-badge="date" hidden>Auto · Devis</span></span>
                   <input type="date" name="incident_date" value="2026-11-17" required />
                 </label>
                 <label class="field">
@@ -208,19 +227,20 @@
                     <option value="theft">Vol</option>
                   </select>
                 </label>
-                <label class="field">
-                  <span class="field-label">MONTANT ESTIMÉ DÉCLARÉ (€)</span>
+                <label class="field" id="field-estimated-amount">
+                  <span class="field-label-row"><span class="field-label">MONTANT ESTIMÉ DÉCLARÉ (€)</span><span class="auto-pill" data-auto-badge="amount" hidden>Auto · Devis</span></span>
                   <input type="number" name="estimated_amount_eur" value="1850" min="0" step="any" required />
                 </label>
               </div>
 
-              <label class="field">
-                <span class="field-label">DESCRIPTION DE L'ACCIDENT (FRANÇAIS OU ANGLAIS)</span>
+              <label class="field" id="field-description">
+                <span class="field-label-row"><span class="field-label">DESCRIPTION DE L'ACCIDENT (FRANÇAIS OU ANGLAIS)</span><span class="auto-pill" data-auto-badge="description" hidden>Auto · Zone</span></span>
                 <textarea name="description" rows="2" required>Choc latéral gauche sur la portière avant gauche lors d'une manœuvre de stationnement.</textarea>
               </label>
 
-              <div class="form-actions">
-                <button type="submit" class="btn-obsidian btn-lg" id="btn-submit-upload">Analyser ce dossier</button>
+              <div class="form-actions" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <span class="mono-caption" style="margin:0;">100 % CPU Offline · 0,00 € API · Validation JSON Schema EvidenceStore</span>
+                <button type="submit" class="btn-obsidian btn-lg" id="btn-submit-upload">Analyser ce dossier →</button>
               </div>
             </form>
           </div>
@@ -270,6 +290,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/static/app.js?v=20261211a"></script>
+  <script src="/static/app.js?v=20261211b"></script>
 </body>
 </html>
