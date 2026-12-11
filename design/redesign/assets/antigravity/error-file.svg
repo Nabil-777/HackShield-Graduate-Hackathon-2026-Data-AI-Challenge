@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" fill="none">
+  <g transform="scale(2)">
+    <rect width="480" height="360" fill="#FFFFFF"/>
+
+    <!-- Calm backdrop halo -->
+    <circle cx="240" cy="182" r="108" fill="#E8EEF7"/>
+
+    <!-- Grounding baseline -->
+    <line x1="120" y1="282" x2="360" y2="282" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="102" y1="282" x2="110" y2="282" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="370" y1="282" x2="378" y2="282" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Upper part of torn document -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M174 86 H268 L296 114 V206 L278 194 L258 210 L238 194 L216 210 L194 196 L174 208 V86 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Folded corner -->
+      <path d="M268 86 V108 C268 111.314 270.686 114 274 114 H296 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- ONE small vermilion accent: small file corner tag dot -->
+      <circle cx="192" cy="108" r="6" fill="#E84A2F" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="208" y="102" width="46" height="12" rx="4" fill="#E8EEF7"/>
+
+      <!-- Broken / unreadable content bars -->
+      <rect x="190" y="132" width="38" height="8" rx="4" fill="#E8EEF7"/>
+      <rect x="236" y="132" width="42" height="8" rx="4" fill="#E8EEF7"/>
+      <rect x="190" y="152" width="54" height="8" rx="4" fill="#E8EEF7"/>
+      <rect x="252" y="152" width="24" height="8" rx="4" fill="#E8EEF7"/>
+      <!-- Calm unreadable wavy line -->
+      <path d="M192 178 C200 171 208 185 216 178 C224 171 232 185 240 178 C248 171 256 185 264 178" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Lower torn scrap (slightly shifted and tilted calmly) -->
+    <g transform="rotate(-3 235 244)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M174 226 L194 214 L216 228 L238 212 L258 228 L278 212 L296 224 V262 C296 268.627 290.627 274 284 274 H186 C179.373 274 174 268.627 174 262 V226 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="192" y="242" width="52" height="8" rx="4" fill="#E8EEF7"/>
+      <rect x="252" y="242" width="24" height="8" rx="4" fill="#E8EEF7"/>
+    </g>
+
+    <!-- Small calm warning triangle badge (amber #D97706 ONLY for warning) -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <!-- Outer rounded triangle -->
+      <path d="M308 188 C310.5 183.5 317.5 183.5 320 188 L349 240 C351.5 244.5 348.2 250 343 250 H285 C279.8 250 276.5 244.5 279 240 L308 188 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Inner amber warning triangle border & exclamation geometry (no text) -->
+      <path d="M314 198 L338 241 H290 L314 198 Z" fill="#E8EEF7" stroke="#D97706" stroke-width="2.5"/>
+      <line x1="314" y1="213" x2="314" y2="225" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="314" cy="233" r="2" fill="#D97706"/>
+    </g>
+
+    <!-- Subtle balance marks -->
+    <circle cx="136" cy="142" r="4" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    <path d="M348 134 V144 M343 139 H353" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

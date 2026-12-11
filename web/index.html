@@ -3,293 +3,64 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VeriClaim — thing squad · Poste d'arbitrage sinistres auto</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230A1628'/%3E%3Cpath d='M9 11H24V14.2H18.1V26H14.7V14.2H9V11Z' fill='%23FFFFFF'/%3E%3Cpath d='M21.2 26L27.2 16.2H30.2L24.2 26H21.2Z' fill='%23E84A2F'/%3E%3Ccircle cx='27.5' cy='11.8' r='1.8' fill='%23E84A2F'/%3E%3C/svg%3E" />
+  <title>VeriClaim — Arbitrage sinistres auto</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%2313243E'/%3E%3Cpath d='M9 11H24V14.2H18.1V26H14.7V14.2H9V11Z' fill='%23fff'/%3E%3Cpath d='M21.2 26L27.2 16.2H30.2L24.2 26H21.2Z' fill='%23E84A2F'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261211b" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <link rel="stylesheet" href="/static/css/pages/home.css" />
+  <link rel="stylesheet" href="/static/css/pages/claims.css" />
+  <link rel="stylesheet" href="/static/css/pages/claim-detail.css" />
+  <link rel="stylesheet" href="/static/css/pages/new-claim.css" />
+  <link rel="stylesheet" href="/static/css/pages/analysis.css" />
+  <link rel="stylesheet" href="/static/css/pages/review.css" />
+  <link rel="stylesheet" href="/static/css/pages/lab.css" />
+  <link rel="stylesheet" href="/static/css/pages/metrics.css" />
+  <link rel="stylesheet" href="/static/css/pages/how.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- LEFT OBSIDIAN SIDEBAR RAIL (252px) -->
-    <aside class="sidebar" aria-label="Navigation principale">
-      <div class="sidebar-top">
-        <a href="#analyzer" class="brand-lockup" id="brand-home">
-          <svg class="brand-monogram" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect width="36" height="36" rx="8" fill="#13243E" />
-            <rect x="0.5" y="0.5" width="35" height="35" rx="7.5" stroke="#253A5E" />
-            <path d="M9 11H24V14.2H18.1V26H14.7V14.2H9V11Z" fill="#FFFFFF" />
-            <path d="M21.2 26L27.2 16.2H30.2L24.2 26H21.2Z" fill="#E84A2F" />
-            <circle cx="27.5" cy="11.8" r="1.8" fill="#E84A2F" />
-          </svg>
-          <div class="brand-text">
-            <span class="brand-wordmark">thing squad</span>
-            <span class="brand-sub">VERICLAIM · AUTO AI</span>
-          </div>
-        </a>
+  <a class="skip-link" href="#page">Aller au contenu</a>
+  <div class="shell">
+    <nav class="sidebar" aria-label="Navigation principale">
+      <a class="brand" href="#/home">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#13243E"/><path d="M9 11H24V14.2H18.1V26H14.7V14.2H9V11Z" fill="#FFFFFF"/><path d="M21.2 26L27.2 16.2H30.2L24.2 26H21.2Z" fill="#E84A2F"/><circle cx="27.5" cy="11.8" r="1.8" fill="#E84A2F"/></svg>
+        <span><span class="brand-name">VeriClaim</span><span class="brand-sub">Arbitrage sinistres auto</span></span>
+      </a>
 
-        <div class="sidebar-divider"></div>
+      <a class="btn btn-primary" href="#/new" data-nav="new">
+        <svg class="icon" aria-hidden="true"><use href="/static/assets/icons/sprite.svg#i-plus"/></svg>
+        Nouveau dossier
+      </a>
 
-        <div class="nav-section">
-          <div class="nav-kicker">POSTE D'ARBITRAGE</div>
-          <nav class="nav-list" role="tablist">
-            <button class="nav-tab active" data-view="analyzer" role="tab" aria-selected="true">
-              <span class="nav-indicator" aria-hidden="true"></span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span class="nav-label">Analyseur de sinistres</span>
-            </button>
-
-            <button class="nav-tab" data-view="upload" role="tab" aria-selected="false">
-              <span class="nav-indicator" aria-hidden="true"></span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span class="nav-label">Déposer un dossier</span>
-            </button>
-
-            <button class="nav-tab" data-view="queue" role="tab" aria-selected="false">
-              <span class="nav-indicator" aria-hidden="true"></span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span class="nav-label">File de revue humaine</span>
-              <span id="queue-badge" class="nav-badge">0</span>
-            </button>
-
-            <button class="nav-tab" data-view="metrics" role="tab" aria-selected="false">
-              <span class="nav-indicator" aria-hidden="true"></span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span class="nav-label">Évaluation &amp; Métriques</span>
-            </button>
-          </nav>
-        </div>
+      <div class="nav-group">
+        <span class="nav-label">Travail</span>
+        <a class="nav-link" href="#/home" data-nav="home"><svg class="icon" aria-hidden="true"><use href="/static/assets/icons/sprite.svg#i-home"/></svg><span class="nav-text">Accueil</span></a>
+        <a class="nav-link" href="#/claims" data-nav="claims"><svg class="icon" aria-hidden="true"><use href="/static/assets/icons/sprite.svg#i-claims"/></svg><span class="nav-text">Dossiers</span><span class="nav-badge" id="badge-claims"></span></a>
+        <a class="nav-link" href="#/review" data-nav="review"><svg class="icon" aria-hidden="true"><use href="/static/assets/icons/sprite.svg#i-user-check"/></svg><span class="nav-text">File de revue</span><span class="nav-badge is-warn" id="badge-review"></span></a>
       </div>
 
-      <div class="sidebar-telemetry">
-        <div class="telemetry-kicker">GARANTIES SYSTÈME</div>
-        <div class="telemetry-row">
-          <span class="t-dot t-dot-ok"></span>
-          <span>Arbitre Aveugle · Actif</span>
-        </div>
-        <div class="telemetry-row">
-          <span class="t-dot t-dot-ok"></span>
-          <span>YOLO26n-seg · VehiDE</span>
-        </div>
-        <div class="telemetry-row">
-          <span class="t-dot t-dot-amber"></span>
-          <span id="telemetry-scorer">Scoreur · Noisy-OR</span>
-        </div>
-        <div class="telemetry-foot">Squad thing · HackShield E2</div>
+      <div class="nav-group">
+        <span class="nav-label">Preuves &amp; qualité</span>
+        <a class="nav-link" href="#/lab" data-nav="lab"><svg class="icon" aria-hidden="true"><use href="/static/assets/icons/sprite.svg#i-lab"/></svg><span class="nav-text">Tests de robustesse</span></a>
+        <a class="nav-link" href="#/metrics" data-nav="metrics"><svg class="icon" aria-hidden="true"><use href="/static/assets/icons/sprite.svg#i-metrics"/></svg><span class="nav-text">Évaluation</span></a>
+        <a class="nav-link" href="#/how" data-nav="how"><svg class="icon" aria-hidden="true"><use href="/static/assets/icons/sprite.svg#i-how-it-works"/></svg><span class="nav-text">Comment ça marche</span></a>
       </div>
-    </aside>
 
-    <!-- MAIN ARCHIVAL PAPER WORKSPACE -->
-    <div class="workspace">
-      <!-- VIEW 1: ANALYZER -->
-      <section id="view-analyzer" class="view active">
-        <header class="utility-bar">
-          <div class="breadcrumb">
-            <span class="crumb-muted">Sinistres Auto</span>
-            <span class="crumb-sep">/</span>
-            <span class="crumb-id" id="crumb-claim-id">CLM-SYN-001</span>
-            <span class="crumb-tag" id="crumb-policy-tag">POL-SYN-AUTO-001</span>
-          </div>
+      <div class="guarantees" aria-label="Garanties actives">
+        <span class="eyebrow">Garanties actives</span>
+        <span><i class="dot" aria-hidden="true"></i>Arbitre aveugle aux pièces brutes</span>
+        <span><i class="dot" aria-hidden="true"></i>Citations vérifiées : 100 %</span>
+        <span><i class="dot" aria-hidden="true"></i>Hors ligne · 0 € d'API</span>
+      </div>
+      <a class="legacy-link" href="/static/legacy/index.html">Ancienne interface</a>
+    </nav>
 
-          <div class="utility-actions">
-            <div class="scorer-switch" role="group" aria-label="Méthode de scoring fraude">
-              <button type="button" class="seg-btn active" data-scorer="noisy_or">Noisy-OR (défaut)</button>
-              <button type="button" class="seg-btn" data-scorer="calibrated_ml">ML calibré</button>
-            </div>
-
-            <button type="button" class="btn-outline" id="btn-toggle-stress" aria-expanded="false">
-              <span>Simuler une panne</span>
-              <span class="stress-count" id="stress-count" hidden>0</span>
-            </button>
-
-            <button type="button" class="btn-obsidian" id="btn-export-json">
-              Exporter Décision JSON
-            </button>
-          </div>
-        </header>
-
-        <div class="workspace-body">
-          <!-- Collapsible Stress-Test Bar -->
-          <div class="stress-drawer" id="stress-drawer" hidden>
-            <div class="stress-drawer-head">
-              <span class="mono-kicker">INJECTION DE PANNES &amp; CONTRÔLE ANTI-HALLUCINATION EN DIRECT</span>
-              <button type="button" id="btn-reset-pert" class="link-reset" hidden>Réinitialiser tout</button>
-            </div>
-            <div class="stress-chips">
-              <label class="toggle-chip">
-                <input type="checkbox" id="pert-drop-doc" />
-                <span>Supprimer le devis (Clause C-03)</span>
-              </label>
-              <label class="toggle-chip">
-                <input type="checkbox" id="pert-corrupt-pdf" />
-                <span>Injecter un PDF corrompu</span>
-              </label>
-              <label class="toggle-chip">
-                <input type="checkbox" id="pert-blur-img" />
-                <span>Injecter une photo floue (Laplacien)</span>
-              </label>
-              <label class="toggle-chip">
-                <input type="checkbox" id="pert-hallucinate" />
-                <span>Simuler une citation IA inventée (ev-invented-999)</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Compact 5-Case Dossier Switcher Strip -->
-          <div id="case-selector-grid" class="dossier-strip" aria-label="Sélectionner un dossier officiel"></div>
-
-          <!-- Dynamic Analysis Root -->
-          <div id="analyzer-output" class="analysis-root"></div>
-        </div>
-      </section>
-
-      <!-- VIEW 2: CUSTOM UPLOAD -->
-      <section id="view-upload" class="view">
-        <header class="utility-bar utility-bar-tall">
-          <div class="header-editorial">
-            <h1>Tester votre propre dossier sinistre</h1>
-            <p class="header-sub">Déposez votre devis (PDF, scan OCR ou TXT), vos photos véhicule ou un audio FNOL (.wav) : le formulaire se pré-remplit automatiquement et la segmentation YOLO26n-seg s'affiche en direct.</p>
-          </div>
-          <div class="utility-actions">
-            <span id="session-memory-pill" class="img-meta-chip" title="Empreintes pHash et SHA-256 mémorisées dans cette session pour détecter les réutilisations inter-dossiers">Mémoire anti-doublon : 0 photo</span>
-            <button type="button" class="btn-outline" id="btn-reset-session">Réinitialiser</button>
-          </div>
-        </header>
-
-        <div class="workspace-body">
-          <div class="surface-card upload-card">
-            <form id="upload-form" class="upload-form">
-              <div class="step-head-row">
-                <div class="step-title-group">
-                  <span class="step-pill">ÉTAPE 1</span>
-                  <strong style="font-size:14px;">Déposez vos pièces justificatives (PDF / Scan OCR / Photo / Audio WAV)</strong>
-                </div>
-                <span class="card-kicker is-ok">AUTO-EXTRACTION ACTIVE ✓</span>
-              </div>
-
-              <div id="dropzone" class="dropzone">
-                <input type="file" id="file-input" name="files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.txt,.wav,.mp3" />
-                <div class="dropzone-title">Glissez vos pièces ici ou cliquez pour parcourir</div>
-                <div class="dropzone-hint">Extraction automatique du montant, date et zone · Stage-1 Vehicle Gate + Masques YOLO26n-seg · Détection pHash multi-dossiers</div>
-                <div id="file-list" class="file-pills"></div>
-              </div>
-
-              <div class="preset-bar">
-                <span class="preset-label">Scénarios Jury rapides (pré-remplissage formulaire) :</span>
-                <button type="button" class="preset-chip is-covered" data-preset="covered">✓ Sinistre couvert (2 400 €)</button>
-                <button type="button" class="preset-chip is-fraud" data-preset="fraud">! Fraude montant gonflé (8 500 €)</button>
-                <button type="button" class="preset-chip is-review" data-preset="unknown_policy">? Police inconnue (POL-UNKNOWN-999)</button>
-                <button type="button" class="preset-chip" data-preset="mechanical">⊘ Panne mécanique exclue (C-02)</button>
-              </div>
-
-              <div class="step-head-row" style="padding-top:4px;border-top:1px solid var(--border-hairline);">
-                <div class="step-title-group">
-                  <span class="step-pill">ÉTAPE 2</span>
-                  <span id="autofill-status" class="mono-caption" style="margin:0;">Vérifiez ou modifiez la déclaration ci-dessous avant analyse.</span>
-                </div>
-                <button type="button" class="btn-outline" id="btn-autofill-doc" disabled>Ré-extraire du devis</button>
-              </div>
-
-              <div class="form-grid">
-                <label class="field">
-                  <span class="field-label">NUMÉRO DE DOSSIER</span>
-                  <input type="text" name="claim_id" value="CLM-TEST-001" required />
-                </label>
-                <label class="field">
-                  <span class="field-label">CONTRAT D'ASSURANCE</span>
-                  <select name="policy_id">
-                    <option value="POL-SYN-AUTO-001">POL-SYN-AUTO-001 — Auto Premium (Collision, franchise 300 €)</option>
-                    <option value="POL-SYN-AUTO-002">POL-SYN-AUTO-002 — Auto Premium (Collision, franchise 500 €)</option>
-                    <option value="POL-SYN-AUTO-003">POL-SYN-AUTO-003 — Auto Standard (Collision, franchise 750 €)</option>
-                    <option value="POL-SYN-AUTO-004">POL-SYN-AUTO-004 — Auto Basic (Responsabilité civile seule)</option>
-                    <option value="POL-UNKNOWN-999">POL-UNKNOWN-999 — Contrat inconnu (test erreur police C-03)</option>
-                  </select>
-                </label>
-                <label class="field" id="field-incident-date">
-                  <span class="field-label-row"><span class="field-label">DATE DE L'INCIDENT</span><span class="auto-pill" data-auto-badge="date" hidden>Auto · Devis</span></span>
-                  <input type="date" name="incident_date" value="2026-11-17" required />
-                </label>
-                <label class="field">
-                  <span class="field-label">TYPE D'ÉVÉNEMENT</span>
-                  <select name="incident_type">
-                    <option value="collision">Collision / Accident</option>
-                    <option value="mechanical_failure">Panne mécanique (hors collision)</option>
-                    <option value="glass">Bris de glace</option>
-                    <option value="theft">Vol</option>
-                  </select>
-                </label>
-                <label class="field" id="field-estimated-amount">
-                  <span class="field-label-row"><span class="field-label">MONTANT ESTIMÉ DÉCLARÉ (€)</span><span class="auto-pill" data-auto-badge="amount" hidden>Auto · Devis</span></span>
-                  <input type="number" name="estimated_amount_eur" value="1850" min="0" step="any" required />
-                </label>
-              </div>
-
-              <label class="field" id="field-description">
-                <span class="field-label-row"><span class="field-label">DESCRIPTION DE L'ACCIDENT (FRANÇAIS OU ANGLAIS)</span><span class="auto-pill" data-auto-badge="description" hidden>Auto · Zone</span></span>
-                <textarea name="description" rows="2" required>Choc latéral gauche sur la portière avant gauche lors d'une manœuvre de stationnement.</textarea>
-              </label>
-
-              <div class="form-actions" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                <span class="mono-caption" style="margin:0;">100 % CPU Offline · 0,00 € API · Validation JSON Schema EvidenceStore</span>
-                <button type="submit" class="btn-obsidian btn-lg" id="btn-submit-upload">Analyser ce dossier →</button>
-              </div>
-            </form>
-          </div>
-
-          <div id="upload-output" class="analysis-root"></div>
-        </div>
-      </section>
-
-      <!-- VIEW 3: HUMAN REVIEW QUEUE -->
-      <section id="view-queue" class="view">
-        <header class="utility-bar utility-bar-tall">
-          <div class="header-editorial">
-            <h1>File de revue humaine &amp; enquête fraude</h1>
-            <p class="header-sub">Aucun dossier ambigu ou suspect n'est rejeté automatiquement (Clauses C-03 &amp; C-04). Un gestionnaire arbitre ici les preuves signalées.</p>
-          </div>
-          <div class="utility-actions">
-            <a href="/api/audit-log/export" class="btn-outline" download="vericlaim-review-audit.jsonl">Exporter Audit (.jsonl)</a>
-            <span class="status-badge badge-fraud"><span class="b-dot"></span>HUMAN-IN-THE-LOOP OBLIGATOIRE</span>
-          </div>
-        </header>
-
-        <div class="workspace-body">
-          <div id="queue-list" class="queue-list"></div>
-        </div>
-      </section>
-
-      <!-- VIEW 4: METRICS & EVALUATION -->
-      <section id="view-metrics" class="view">
-        <header class="utility-bar utility-bar-tall">
-          <div class="header-editorial">
-            <h1>Évaluation scientifique &amp; Benchmarking</h1>
-            <p class="header-sub">Mesures gelées sur VeriClaim-400 (défaut livré Noisy-OR), suite adversariale OOD-25 et validation VehiDE (2 322 photos réelles).</p>
-          </div>
-          <div class="utility-actions">
-            <a href="/api/report-pdf" class="btn-obsidian" download="VeriClaim_HackShield_E2_Report.pdf">
-              Télécharger Rapport PDF (5p)
-            </a>
-          </div>
-        </header>
-
-        <div class="workspace-body">
-          <div id="metrics-root"></div>
-        </div>
-      </section>
-    </div>
+    <main class="main" id="page" tabindex="-1" aria-live="polite"></main>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-
-  <script src="/static/app.js?v=20261211b"></script>
+  <script type="module" src="/static/js/main.js"></script>
 </body>
 </html>

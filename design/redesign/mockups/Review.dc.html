@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>File de revue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#13243E}a:hover{color:#1D3557}
+.rv textarea{font:inherit;font-size:14px;color:#0F1B2D;border:1px solid #D5DAE1;border-radius:10px;padding:10px 12px;line-height:1.5;resize:vertical;width:100%;box-sizing:border-box}
+.rv textarea:focus{outline:2px solid #13243E;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0F1B2D; background: #F5F6F8; display: flex; flex-wrap: wrap; min-height: 1240px">
+  <div style="flex: 1 1 248px; max-width: 100%; display: flex"><dc-import name="Sidebar" active="review" hint-size="248px,1240px"></dc-import></div>
+
+  <main class="rv" style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1280px">
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">File de revue</h1>
+        <p style="margin: 0; font-size: 15px; color: #475467">Les dossiers ambigus ou à risque arrivent ici. Votre décision et son motif sont enregistrés dans le journal du dossier.</p>
+      </div>
+      <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #344054; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 999px; padding: 6px 12px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #D97706"></span>{{ remaining }}</span>
+    </header>
+
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px">
+        <img src="/_blob/63895b0f3dd1d7a67515bc84a6ee580b" alt="" style="width: 240px; height: 180px; object-fit: contain">
+        <h2 style="margin: 0; font-size: 20px">Aucun dossier en attente</h2>
+        <p style="margin: 0; font-size: 15px; color: #475467; max-width: 440px">Toutes les décisions sont enregistrées. Les nouveaux cas sensibles apparaîtront ici automatiquement.</p>
+        <button type="button" onClick="{{ reset }}" style="margin-top: 6px; height: 44px; padding: 0 18px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5DAE1; color: #13243E; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Réinitialiser la démo</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ notEmpty }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section aria-label="Dossiers en attente" style="flex: 2 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; overflow: hidden">
+        <sc-for list="{{ items }}" as="it" hint-placeholder-count="2">
+          <button type="button" onClick="{{ it.pick }}" aria-pressed="{{ it.pressed }}" style="{{ it.style }}">
+            <span style="display: flex; justify-content: space-between; gap: 8px; align-items: center; width: 100%">
+              <span style="font-family: 'Geist Mono', monospace; font-size: 13px; font-weight: 500">{{ it.id }}</span>
+              <span style="{{ it.chip }}">{{ it.kind }}</span>
+            </span>
+            <span style="font-size: 14px; line-height: 1.45; color: #344054; text-align: left">{{ it.reason }}</span>
+            <span style="font-size: 12px; color: #5B6577">{{ it.meta }}</span>
+          </button>
+        </sc-for>
+      </section>
+
+      <section style="flex: 3 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #475467">{{ sel.id }}</span>
+            <h2 style="margin: 0; font-size: 20px; line-height: 1.3">{{ sel.title }}</h2>
+          </div>
+          <a href="ClaimDetail.dc.html" style="font-size: 14px; font-weight: 600">Ouvrir le dossier complet</a>
+        </div>
+        <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; color: #344054">
+          <sc-for list="{{ sel.points }}" as="p" hint-placeholder-count="3"><li>{{ p.t }}</li></sc-for>
+        </ul>
+
+        <sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: #E7F5EC; border-radius: 12px">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#146C2E" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg>
+            <span style="display: flex; flex-direction: column; gap: 4px; font-size: 14px"><b style="color: #146C2E">Décision enregistrée : {{ savedLabel }}</b><span style="color: #344054">11/12/2026 à 10:42 · Gestionnaire · ajoutée au journal du dossier et à l'export JSON</span></span>
+            <button type="button" onClick="{{ next }}" style="margin-left: auto; flex: none; height: 40px; padding: 0 16px; border-radius: 10px; background: #13243E; color: #FFFFFF; border: 0; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">{{ nextLabel }}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ notSaved }}" hint-placeholder-val="{{ true }}">
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+          <legend style="font-size: 15px; font-weight: 600; padding: 0 0 10px">Votre décision</legend>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{ actions }}" as="a" hint-placeholder-count="4">
+              <button type="button" role="radio" aria-checked="{{ a.checked }}" onClick="{{ a.pick }}" style="{{ a.style }}">
+                <span style="font-size: 14px; font-weight: 600">{{ a.label }}</span>
+                <span style="font-size: 13px; color: #475467; line-height: 1.4">{{ a.hint }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </fieldset>
+        <label style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 14px; font-weight: 600">Motif <span style="font-weight: 400; color: #5B6577">(obligatoire, enregistré dans le journal)</span></span>
+          <textarea rows="3" placeholder="Ex. : facture originale du garage reçue, date confirmée au 25/11."></textarea>
+        </label>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{ save }}" style="height: 44px; padding: 0 20px; border-radius: 10px; background: #13243E; color: #FFFFFF; border: 0; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Enregistrer la décision</button>
+        </div>
+        </sc-if>
+      </section>
+    </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 'CLM-SYN-003', action: 'piece', done: {}, finished: false }; }
+  renderVals() {
+    const S = this.state;
+    const data = [
+      { id: 'CLM-SYN-003', kind: 'Revue fraude', tone: 'fraud', reason: 'Devis daté avant le sinistre, montant déclaré 5,3× le devis.', meta: 'Score 0,94 · C-04 · arrivé ce matin',
+        title: 'Trois contradictions entre la déclaration, la photo et le devis',
+        points: ['Devis du 18/11, sinistre déclaré le 25/11', 'Déclaré 9 800 €, devis 1 850 €', 'Gravité « sévère » déclarée, dommage modéré sur la photo'] },
+      { id: 'CLM-SYN-002', kind: 'Revue humaine', tone: 'review', reason: 'Le devis du garage est absent du dossier.', meta: 'Montant déclaré 4 200 € · C-03 · arrivé ce matin',
+        title: 'Une pièce obligatoire manque : le devis de réparation',
+        points: ['Une pièce manquante n’est pas une preuve de fraude (C-03)', 'Photo reçue : choc avant', 'Action conseillée : demander le devis à l’assuré'] }
+    ];
+    const pending = data.filter((d) => !S.done[d.id]);
+    const selId = S.sel;
+    const sel = data.find((d) => d.id === selId);
+    const chipTone = { fraud: 'color: #A61B1B; background: #FCEBEA;', review: 'color: #8A4200; background: #FDF1E3;', done: 'color: #146C2E; background: #E7F5EC;' };
+    const items = data.map((d) => ({
+      id: d.id, kind: S.done[d.id] ? 'Traité' : d.kind, reason: d.reason, meta: d.meta, pressed: d.id === selId ? 'true' : 'false',
+      pick: () => this.setState({ sel: d.id }),
+      chip: 'font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 8px; ' + chipTone[S.done[d.id] ? 'done' : d.tone],
+      style: 'width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 18px; border: 0; border-bottom: 1px solid #EEF0F3; font: inherit; color: inherit; cursor: pointer; text-align: left; ' + (d.id === selId ? 'background: #EEF2F8; box-shadow: inset 3px 0 0 #13243E;' : 'background: #FFFFFF;') + (S.done[d.id] ? ' opacity: 0.6;' : '')
+    }));
+    const adefs = [['approve', 'Valider le paiement', 'Après vérification des pièces'], ['piece', 'Demander une pièce', 'Message préparé pour l’assuré'], ['siu', 'Transmettre à l’enquête', 'Service spécialisé fraude'], ['refuse', 'Refuser (motif contractuel)', 'Clause du contrat à citer']];
+    const savedId = S.done[selId];
+    return {
+      items, sel: { id: sel.id, title: sel.title, points: sel.points.map((t) => ({ t })) },
+      remaining: pending.length + ' dossier' + (pending.length > 1 ? 's' : '') + ' en attente',
+      empty: !!S.finished, notEmpty: !S.finished,
+      nextLabel: pending.length ? 'Dossier suivant' : 'Terminer',
+      next: () => (pending.length ? this.setState({ sel: pending[0].id, action: 'piece' }) : this.setState({ finished: true })),
+      saved: !!savedId, notSaved: !savedId,
+      savedLabel: (adefs.find((a) => a[0] === savedId) || ['', ''])[1],
+      actions: adefs.map(([id, label, hint]) => ({
+        label, hint, checked: S.action === id ? 'true' : 'false', pick: () => this.setState({ action: id }),
+        style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 12px; font: inherit; color: #0F1B2D; cursor: pointer; text-align: left; min-height: 72px; ' + (S.action === id ? 'background: #EEF2F8; border: 2px solid #13243E;' : 'background: #FFFFFF; border: 2px solid #E3E6EB;')
+      })),
+      save: () => this.setState({ done: Object.assign({}, S.done, { [selId]: S.action }) }),
+      reset: () => this.setState({ done: {}, sel: 'CLM-SYN-003', action: 'piece', finished: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

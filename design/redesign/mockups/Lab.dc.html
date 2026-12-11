@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tests de robustesse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#13243E}a:hover{color:#1D3557}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0F1B2D; background: #F5F6F8; display: flex; flex-wrap: wrap; min-height: 1240px">
+  <div style="flex: 1 1 248px; max-width: 100%; display: flex"><dc-import name="Sidebar" active="lab" hint-size="248px,1240px"></dc-import></div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; max-width: 1280px">
+    <header style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">Tests de robustesse</h1>
+      <p style="margin: 0; font-size: 15px; color: #475467; max-width: 760px">Cassez volontairement un dossier et regardez comment le système réagit. Une panne ne doit jamais produire un paiement automatique ni une citation inventée.</p>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section style="flex: 2 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; color: #5B6577">Dossier testé</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 15px; font-weight: 500">CLM-SYN-001 · cas normal</span>
+        </div>
+        <h2 style="margin: 4px 0 0; font-size: 15px; font-weight: 600">Choisir une panne</h2>
+        <sc-for list="{{ perts }}" as="p" hint-placeholder-count="4">
+          <button type="button" role="switch" aria-checked="{{ p.on }}" onClick="{{ p.toggle }}" style="{{ p.style }}">
+            <span style="{{ p.track }}"><span style="{{ p.knob }}"></span></span>
+            <span style="display: flex; flex-direction: column; gap: 2px; text-align: left"><span style="font-size: 14px; font-weight: 600">{{ p.label }}</span><span style="font-size: 13px; color: #475467">{{ p.hint }}</span></span>
+          </button>
+        </sc-for>
+        <button type="button" onClick="{{ reset }}" style="align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5DAE1; color: #13243E; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Tout réinitialiser</button>
+      </section>
+
+      <section style="flex: 3 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.4px; color: #5B6577">SANS PANNE</span>
+            <span style="align-self: flex-start; font-size: 13px; font-weight: 600; color: #146C2E; background: #E7F5EC; border-radius: 999px; padding: 3px 10px">Couvert · automatique</span>
+            <span style="font-size: 26px; font-weight: 700">1 550 €</span>
+            <span style="font-size: 13px; color: #475467">Citations : 7 / 7 valides · C-01, C-05</span>
+          </div>
+          <div style="{{ afterCard }}">
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.4px; color: #5B6577">AVEC {{ countLabel }}</span>
+            <span style="{{ afterChip }}">{{ afterStatus }}</span>
+            <span style="font-size: 26px; font-weight: 700">{{ afterAmount }}</span>
+            <span style="font-size: 13px; color: #475467">{{ afterCites }}</span>
+          </div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 600">Ce que le système a fait</h2>
+          <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; align-items: center; gap: 16px">
+              <img src="/_blob/6be77dcf101239a08322195dd98ea56e" alt="" style="width: 120px; height: 90px; object-fit: contain">
+              <span style="font-size: 14px; color: #475467">Activez une panne à gauche pour voir la réaction, étape par étape.</span>
+            </div>
+          </sc-if>
+          <sc-for list="{{ log }}" as="l" hint-placeholder-count="2">
+            <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #EEF0F3">
+              <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #1F4E9C; background: #E8F0FC; border-radius: 6px; padding: 2px 6px; flex: none">{{ l.code }}</span>
+              <span style="font-size: 14px; line-height: 1.5; color: #344054">{{ l.text }}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+          <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 24px; font-weight: 700">0</span><span style="font-size: 13px; color: #475467">paiement automatique après une panne</span></div>
+          <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 24px; font-weight: 700">50 / 50</span><span style="font-size: 13px; color: #475467">citations inventées bloquées (test d'injection)</span></div>
+          <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 24px; font-weight: 700">0 / 300</span><span style="font-size: 13px; color: #475467">plantage d'agent sur le test caché</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { on: { hallu: true } }; }
+  renderVals() {
+    const on = this.state.on;
+    const defs = [
+      ['drop', 'Supprimer le devis', 'La pièce obligatoire disparaît'],
+      ['corrupt', 'PDF corrompu', 'Le devis ne peut pas être lu'],
+      ['blur', 'Photo floue', 'La photo devient inexploitable'],
+      ['hallu', 'Citation inventée', 'L’arbitre cite ev-invented-999']
+    ];
+    const perts = defs.map(([id, label, hint]) => {
+      const v = !!on[id];
+      return {
+        label, hint, on: v ? 'true' : 'false',
+        toggle: () => this.setState({ on: Object.assign({}, on, { [id]: !v }) }),
+        style: 'display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border-radius: 12px; font: inherit; color: #0F1B2D; cursor: pointer; ' + (v ? 'background: #EEF2F8; border: 1px solid #13243E;' : 'background: #FFFFFF; border: 1px solid #E3E6EB;'),
+        track: 'width: 40px; height: 24px; border-radius: 12px; flex: none; position: relative; ' + (v ? 'background: #13243E;' : 'background: #C4CBD5;'),
+        knob: 'position: absolute; top: 3px; width: 18px; height: 18px; border-radius: 9px; background: #FFFFFF; ' + (v ? 'left: 19px;' : 'left: 3px;')
+      };
+    });
+    const blocking = on.drop || on.corrupt || on.blur;
+    const n = defs.filter(([id]) => on[id]).length;
+    const log = [];
+    if (on.drop) log.push({ code: 'missing_required_document', text: 'Devis absent : le dossier passe en revue humaine (C-03). Une pièce manquante n’est pas traitée comme une fraude.' });
+    if (on.corrupt) log.push({ code: 'extraction_failed', text: 'L’agent document échoue proprement ; les autres agents terminent leur lecture. Demande de devis lisible préparée.' });
+    if (on.blur) log.push({ code: 'image_unreadable', text: 'Photo trop floue : aucune zone de dommage n’est inventée. Nouvelle photo demandée, revue humaine.' });
+    if (on.hallu) log.push({ code: 'citation_invalid', text: 'ev-invented-999 n’existe pas dans l’EvidenceStore : citation rejetée, décision régénérée avec les preuves réelles.' });
+    const tone = blocking ? 'review' : 'ok';
+    return {
+      perts, log, none: n === 0,
+      countLabel: n === 0 ? 'PANNE' : n === 1 ? '1 PANNE' : n + ' PANNES',
+      afterStatus: blocking ? 'Revue humaine · aucun paiement' : 'Couvert · automatique',
+      afterAmount: blocking ? 'En attente' : '1 550 €',
+      afterCites: on.hallu ? '1 citation inventée rejetée · 7 / 7 restantes valides' : 'Citations : toutes valides',
+      afterCard: 'background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; border: 1px solid ' + (blocking ? '#F2C894' : '#B7DDC4') + ';',
+      afterChip: 'align-self: flex-start; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 3px 10px; ' + (tone === 'review' ? 'color: #8A4200; background: #FDF1E3;' : 'color: #146C2E; background: #E7F5EC;'),
+      reset: () => this.setState({ on: {} })
+    };
+  }
+}
+</script>
+</body>
+</html>

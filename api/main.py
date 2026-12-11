@@ -599,6 +599,14 @@ def get_eval_metrics() -> dict[str, Any]:
     return payload
 
 
+@app.get("/api/eval-score-distribution")
+def get_eval_score_distribution() -> dict[str, Any]:
+    dist_file = REPO_ROOT / "results" / "eval" / "fraud_score_distribution.json"
+    if not dist_file.exists():
+        raise HTTPException(status_code=404, detail="Run python -m vericlaim eval first")
+    return json.loads(dist_file.read_text(encoding="utf-8"))
+
+
 @app.get("/api/eval-plot/{plot_name}")
 def get_eval_plot(plot_name: str) -> FileResponse:
     plots_dir = REPO_ROOT / "results" / "eval" / "plots"

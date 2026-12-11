@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Comment ça marche</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#13243E}a:hover{color:#1D3557}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0F1B2D; background: #F5F6F8; display: flex; flex-wrap: wrap; min-height: 1240px">
+  <div style="flex: 1 1 248px; max-width: 100%; display: flex"><dc-import name="Sidebar" active="how" hint-size="248px,1240px"></dc-import></div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; max-width: 1280px">
+    <header style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">Comment ça marche</h1>
+      <p style="margin: 0; font-size: 15px; color: #475467; max-width: 780px">Deux frontières séparent la lecture des pièces de la décision. Celui qui décide ne voit jamais un fichier : seulement des preuves numérotées qu'il doit citer.</p>
+    </header>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: #1F4E9C; background: #E8F0FC; border-radius: 999px; padding: 3px 10px">FRONTIÈRE 1</span>
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Lire les pièces : seuls ces agents ouvrent les fichiers</h2>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <div style="flex: 1 1 150px; border: 1px solid #E3E6EB; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px">Dossier entrant</b><span style="font-size: 13px; color: #475467">Formulaire, photos, devis, contrat</span></div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        <div style="flex: 3 1 360px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div style="display: flex; align-items: center; gap: 10px; border: 1px solid #E3E6EB; border-radius: 12px; padding: 10px"><img src="/_blob/f7a5cf721f9b6e9527e3c299ded309de" alt="" style="width: 40px; height: 40px"><span style="font-size: 13px"><b>Formulaire</b><br>dates, montant</span></div>
+          <div style="display: flex; align-items: center; gap: 10px; border: 1px solid #E3E6EB; border-radius: 12px; padding: 10px"><img src="/_blob/7b42afeb88623bbe0c2e8416dfc95f18" alt="" style="width: 40px; height: 40px"><span style="font-size: 13px"><b>Photos</b><br>véhicule, dommages</span></div>
+          <div style="display: flex; align-items: center; gap: 10px; border: 1px solid #E3E6EB; border-radius: 12px; padding: 10px"><img src="/_blob/0506c942e37dc87985a0f25c8f5c85ef" alt="" style="width: 40px; height: 40px"><span style="font-size: 13px"><b>Devis</b><br>texte ou OCR</span></div>
+          <div style="display: flex; align-items: center; gap: 10px; border: 1px solid #E3E6EB; border-radius: 12px; padding: 10px"><img src="/_blob/dce27288e78effa1b48800d5cd39e245" alt="" style="width: 40px; height: 40px"><span style="font-size: 13px"><b>Contrat</b><br>garanties, franchise</span></div>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        <div style="flex: 1 1 170px; border: 2px solid #13243E; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; background: #F8F9FB"><b style="font-size: 14px">EvidenceStore</b><span style="font-size: 13px; color: #475467">Preuves numérotées <span style="font-family: 'Geist Mono', monospace">ev-…</span>, schéma JSON validé</span></div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: #146C2E; background: #E7F5EC; border-radius: 999px; padding: 3px 10px">FRONTIÈRE 2</span>
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Décider : uniquement à partir des preuves</h2>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px">
+        <div style="flex: 1 1 140px; border: 1px solid #E3E6EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px">Contrat</b><span style="font-size: 13px; color: #475467">Clauses retrouvées par recherche hybride</span></div>
+        <div style="flex: 1 1 140px; border: 1px solid #E3E6EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px">Cohérence</b><span style="font-size: 13px; color: #475467">Dates, montants, zones comparés</span></div>
+        <div style="flex: 1 1 140px; border: 1px solid #E3E6EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px">Risque</b><span style="font-size: 13px; color: #475467">8 signaux expliqués, seuil 0,55</span></div>
+        <div style="flex: 1 1 140px; border: 2px solid #13243E; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px">Arbitre aveugle</b><span style="font-size: 13px; color: #475467">Règles fixes, aucun fichier brut</span></div>
+        <div style="flex: 1 1 140px; border: 1px solid #E3E6EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px">Citations</b><span style="font-size: 13px; color: #475467">Toute preuve citée doit exister</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <div style="border-radius: 12px; padding: 12px 14px; background: #E7F5EC; font-size: 14px"><b style="color: #146C2E">Couvert ou non couvert</b><br><span style="color: #344054">Réglé automatiquement, lettre préparée</span></div>
+        <div style="border-radius: 12px; padding: 12px 14px; background: #FDF1E3; font-size: 14px"><b style="color: #8A4200">Revue humaine</b><br><span style="color: #344054">Pièce manquante, illisible, panne</span></div>
+        <div style="border-radius: 12px; padding: 12px 14px; background: #FCEBEA; font-size: 14px"><b style="color: #A61B1B">Revue fraude</b><br><span style="color: #344054">Contradictions : jamais un refus automatique</span></div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 8px 22px 14px; display: flex; flex-direction: column">
+      <h2 style="margin: 14px 0 6px; font-size: 17px; font-weight: 600">Questions fréquentes du jury</h2>
+      <details open style="border-top: 1px solid #EEF0F3; padding: 14px 0">
+        <summary style="font-size: 15px; font-weight: 600">Quelle partie est déterministe, laquelle est probabiliste ?</summary>
+        <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: #344054">Déterministes : les règles de l'arbitre, la franchise, la vérification des citations et la formule du score. Probabilistes : la vision, l'OCR et le classement des clauses. Leurs sorties deviennent des preuves avec une confiance.</p>
+      </details>
+      <details style="border-top: 1px solid #EEF0F3; padding: 14px 0">
+        <summary style="font-size: 15px; font-weight: 600">Comment empêchez-vous l'arbitre d'utiliser une pièce brute ?</summary>
+        <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: #344054">Il ne reçoit que l'EvidenceStore. Un test automatique supprime les fichiers avant l'arbitrage et vérifie que la décision est identique.</p>
+      </details>
+      <details style="border-top: 1px solid #EEF0F3; padding: 14px 0">
+        <summary style="font-size: 15px; font-weight: 600">Comment détectez-vous une citation inventée ?</summary>
+        <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: #344054">Chaque identifiant cité est cherché dans l'EvidenceStore et le contrat. S'il n'existe pas, la sortie est rejetée puis régénérée : 50 injections sur 50 bloquées.</p>
+      </details>
+      <details style="border-top: 1px solid #EEF0F3; padding: 14px 0">
+        <summary style="font-size: 15px; font-weight: 600">Quels cas vont obligatoirement à un humain ?</summary>
+        <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: #344054">Pièce manquante ou illisible (C-03), contradictions entre pièces (C-04), contrat inconnu et toute panne d'agent.</p>
+      </details>
+      <details style="border-top: 1px solid #EEF0F3; padding: 14px 0 0">
+        <summary style="font-size: 15px; font-weight: 600">Qu'est-ce qui n'est pas encore mesuré ?</summary>
+        <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: #344054">Les photos réelles dans le test de décision, les devis de vrais garages et l'audio. La vision est mesurée à part, sur VehiDE.</p>
+      </details>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

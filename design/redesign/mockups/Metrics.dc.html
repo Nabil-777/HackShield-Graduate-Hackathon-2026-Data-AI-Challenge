@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Évaluation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#13243E}a:hover{color:#1D3557}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th{font-size:12px;font-weight:600;color:#475467;text-align:left;padding:12px 16px;background:#F8F9FB;border-bottom:1px solid #E3E6EB}
+.t td{font-size:14px;padding:12px 16px;border-bottom:1px solid #EEF0F3}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+input[type=range]{accent-color:#13243E}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0F1B2D; background: #F5F6F8; display: flex; flex-wrap: wrap; min-height: 1500px">
+  <div style="flex: 1 1 248px; max-width: 100%; display: flex"><dc-import name="Sidebar" active="metrics" hint-size="248px,1500px"></dc-import></div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; max-width: 1280px">
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">Évaluation</h1>
+        <p style="margin: 0; font-size: 15px; color: #475467; max-width: 760px">Mesuré sur 300 dossiers jamais utilisés pour régler le système, plus 25 cas pièges. Chaque chiffre est régénéré par <span style="font-family: 'Geist Mono', monospace; font-size: 13px">make verify</span>.</p>
+      </div>
+      <a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: #13243E; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">Rapport PDF (5 pages)</a>
+    </header>
+
+    <section aria-label="Résultats clés" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #475467">Décisions correctes</span><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">90,3 %</span><span style="font-size: 12px; color: #5B6577">IC 95 % : 87,0 – 93,7 %</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #475467">Détection de fraude (F1)</span><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">0,84</span><span style="font-size: 12px; color: #5B6577">Précision 0,78 · rappel 0,91</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #475467">Citations valides</span><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">100 %</span><span style="font-size: 12px; color: #5B6577">0 erreur de schéma JSON</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #475467">Temps par dossier</span><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">22 ms</span><span style="font-size: 12px; color: #5B6577">p95 37 ms · CPU · 0 € d'API</span></div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Où placer le seuil de revue fraude ?</h2>
+          <p style="margin: 0; font-size: 14px; color: #475467">Déplacez le curseur : les compteurs se recalculent sur les 300 dossiers du test caché.</p>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; min-width: 260px">
+          <span style="font-size: 13px; font-weight: 600">Seuil : <span style="font-family: 'Geist Mono', monospace">{{ tLabel }}</span> <span style="font-weight: 400; color: #5B6577">(livré : 0,55)</span></span>
+          <input type="range" min="1" max="19" step="1" value="{{ k }}" onInput="{{ onSlide }}" onChange="{{ onSlide }}" aria-label="Seuil de revue fraude">
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 3px; align-items: flex-end; height: 180px; padding: 0 4px; border-bottom: 1px solid #D5DAE1; position: relative">
+        <sc-for list="{{ bins }}" as="b" hint-placeholder-count="20">
+          <div style="flex: 1; display: flex; gap: 1px; align-items: flex-end; height: 100%; position: relative">
+            <div title="{{ b.gTitle }}" style="{{ b.g }}"></div>
+            <div title="{{ b.fTitle }}" style="{{ b.f }}"></div>
+            <sc-if value="{{ b.clipped }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -2px; left: 0; font-size: 11px; color: #475467; font-weight: 600">{{ b.clipLabel }}</span></sc-if>
+            <sc-if value="{{ b.isT }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: -2px; top: -8px; bottom: -6px; width: 2px; background: #0F1B2D"></span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; color: #5B6577; margin-top: -10px"><span>0</span><span>0,25</span><span>0,50</span><span>0,75</span><span>1,00</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #344054">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #9FB1CC"></span>Dossiers honnêtes (236)</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #C8322B"></span>Dossiers frauduleux (64)</span>
+        <span>Barres tronquées à 40 pour la lisibilité</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <div style="padding: 14px; border-radius: 12px; background: #E7F5EC; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 24px; font-weight: 700; color: #146C2E">{{ tp }}</span><span style="font-size: 13px; color: #344054">fraudes envoyées en revue</span></div>
+        <div style="padding: 14px; border-radius: 12px; background: #FCEBEA; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 24px; font-weight: 700; color: #A61B1B">{{ fn }}</span><span style="font-size: 13px; color: #344054">fraudes manquées</span></div>
+        <div style="padding: 14px; border-radius: 12px; background: #FDF1E3; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 24px; font-weight: 700; color: #8A4200">{{ fp }}</span><span style="font-size: 13px; color: #344054">honnêtes revus pour rien</span></div>
+        <div style="padding: 14px; border-radius: 12px; background: #F2F4F7; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 24px; font-weight: 700">{{ tn }}</span><span style="font-size: 13px; color: #344054">honnêtes non dérangés</span></div>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #475467">Un faux positif ne coûte qu'une vérification humaine : aucun dossier n'est refusé sur ce score.</p>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section style="flex: 3 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; overflow-x: auto">
+        <h2 style="margin: 0; padding: 18px 16px 12px; font-size: 17px; font-weight: 600">Résultats par jeu de test</h2>
+        <table class="t" style="width: 100%; min-width: 520px">
+          <thead><tr><th scope="col" style="width: 34%">Jeu</th><th scope="col" style="width: 22%">Résultat principal</th><th scope="col" style="width: 22%">Second indicateur</th><th scope="col" style="width: 22%">Revue humaine</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" style="text-align: left; font-weight: 600; font-size: 14px; padding: 12px 16px; border-bottom: 1px solid #EEF0F3">Test caché · 300 dossiers</th><td>90,3 % correctes</td><td>F1 fraude 0,84</td><td>38,3 %</td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 600; font-size: 14px; padding: 12px 16px; border-bottom: 1px solid #EEF0F3">Cas pièges · 25 dossiers</th><td>84,0 % correctes</td><td>F1 fraude 0,60</td><td>56,0 %</td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 600; font-size: 14px; padding: 12px 16px; border-bottom: 1px solid #EEF0F3">Lecture de devis · 30 PDF</th><td>Montants 100 %</td><td>Zones F1 0,86</td><td><br></td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 600; font-size: 14px; padding: 12px 16px">Vision VehiDE · 2 322 photos</th><td>Boîtes mAP50 0,42</td><td>Masques mAP50 0,39</td><td><br></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section style="flex: 2 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Limites connues</h2>
+        <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; color: #344054">
+          <li>38 % des dossiers vont en revue humaine : choix de prudence, à réduire avec plus de données.</li>
+          <li>La lecture de devis est mesurée sur des modèles de devis proches de ceux du réglage.</li>
+          <li>« avant » seul peut être lu comme pare-chocs avant.</li>
+          <li>La vision est évaluée à part, sur VehiDE (Apache 2.0), pas dans le test de décision.</li>
+          <li>Pas encore d'analyse audio.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { k: 11 }; }
+  renderVals() {
+    const G = [0, 180, 32, 1, 0, 6, 0, 1, 0, 0, 0, 0, 4, 6, 6, 0, 0, 0, 0, 0];
+    const F = [0, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 3, 8, 15, 4, 7, 5, 0];
+    const k = this.state.k;
+    const sum = (a, from, to) => a.slice(from, to).reduce((x, y) => x + y, 0);
+    const tp = sum(F, k), fp = sum(G, k), fn = sum(F, 0, k), tn = sum(G, 0, k);
+    const cap = 40;
+    const bar = (c, color) => 'flex: 1; border-radius: 3px 3px 0 0; background: ' + color + '; height: ' + (c === 0 ? 0 : Math.max(3, Math.round((Math.min(c, cap) / cap) * 100))) + '%;';
+    const bins = G.map((g, i) => ({
+      g: bar(g, '#9FB1CC'), f: bar(F[i], '#C8322B'),
+      gTitle: 'Honnêtes : ' + g, fTitle: 'Fraudes : ' + F[i],
+      clipped: g > cap, clipLabel: '↑' + g,
+      isT: i === k
+    }));
+    return {
+      k, bins, tp, fp, fn, tn,
+      tLabel: (k * 0.05).toFixed(2).replace('.', ','),
+      onSlide: (e) => this.setState({ k: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>

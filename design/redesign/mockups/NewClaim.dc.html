@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nouveau dossier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#13243E}a:hover{color:#1D3557}
+.f input,.f select,.f textarea{font:inherit;font-size:14px;color:#0F1B2D;background:#FFFFFF;border:1px solid #D5DAE1;border-radius:10px;padding:0 12px;height:44px;box-sizing:border-box;width:100%}
+.f textarea{height:auto;padding:10px 12px;resize:vertical;line-height:1.5}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #13243E;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0F1B2D; background: #F5F6F8; display: flex; flex-wrap: wrap; min-height: 1240px">
+  <div style="flex: 1 1 248px; max-width: 100%; display: flex"><dc-import name="Sidebar" active="new" hint-size="248px,1240px"></dc-import></div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; max-width: 1280px">
+    <header style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">Nouveau dossier</h1>
+        <p style="margin: 0; font-size: 15px; color: #475467">Déposez les pièces : les champs se remplissent seuls, vous vérifiez, puis l'analyse prend quelques secondes.</p>
+      </div>
+      <ol aria-label="Étapes" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <li style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #146C2E; font-weight: 600"><span style="width: 26px; height: 26px; border-radius: 13px; background: #E7F5EC; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg></span>Pièces déposées</li>
+        <li aria-hidden="true" style="width: 40px; height: 2px; background: #B7DDC4"></li>
+        <li aria-current="step" style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #0F1B2D; font-weight: 600"><span style="width: 26px; height: 26px; border-radius: 13px; background: #13243E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px">2</span>Vérifier les informations</li>
+        <li aria-hidden="true" style="width: 40px; height: 2px; background: #E3E6EB"></li>
+        <li style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5B6577; font-weight: 500"><span style="width: 26px; height: 26px; border-radius: 13px; border: 1.5px solid #C4CBD5; display: flex; align-items: center; justify-content: center; font-size: 13px; box-sizing: border-box">3</span>Analyse et décision</li>
+      </ol>
+    </header>
+
+    <section style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; background: #EEF2F8; border-radius: 12px">
+      <span style="font-size: 14px; font-weight: 600; color: #13243E">Démonstration rapide</span>
+      <span style="font-size: 14px; color: #344054">Chargez un exemple prêt à l'emploi :</span>
+      <sc-for list="{{ samples }}" as="s" hint-placeholder-count="3">
+        <button type="button" onClick="{{ s.pick }}" aria-pressed="{{ s.pressed }}" style="{{ s.style }}">{{ s.label }}</button>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <label style="border: 2px dashed #C4CBD5; border-radius: 16px; background: #FFFFFF; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; cursor: pointer">
+          <img src="/_blob/754e6bc3f1bc6c2f1027c51fde5e648b" alt="" style="width: 180px; height: 135px; object-fit: contain">
+          <span style="font-size: 15px; font-weight: 600">Glissez vos pièces ici</span>
+          <span style="font-size: 13px; color: #475467">Photos (JPG, PNG) · devis PDF, même scanné · 10 Mo max par fichier</span>
+          <span style="margin-top: 4px; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #D5DAE1; font-weight: 600; font-size: 14px; color: #13243E">Parcourir les fichiers</span>
+          <input type="file" multiple style="position: absolute; width: 1px; height: 1px; opacity: 0">
+        </label>
+
+        <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EEF0F3">
+            <span style="width: 36px; height: 36px; border-radius: 8px; background: #F3F6FB; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#13243E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4"></path></svg></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">devis-garage-atlas.pdf</span><span style="font-size: 12px; color: #146C2E">Texte lu · montant, date et zone trouvés</span></span>
+            <button type="button" aria-label="Retirer devis-garage-atlas.pdf" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: #5B6577"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EEF0F3">
+            <span style="width: 36px; height: 36px; border-radius: 8px; background: #F3F6FB; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#13243E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="m21 16-5-5-8 8"></path></svg></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">photo-cote-gauche.jpg</span><span style="font-size: 12px; color: #146C2E">Véhicule détecté · dommage côté gauche</span></span>
+            <button type="button" aria-label="Retirer photo-cote-gauche.jpg" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: #5B6577"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px">
+            <span style="width: 36px; height: 36px; border-radius: 8px; background: #FDF1E3; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A4200" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">photo-chat.jpg</span><span style="font-size: 12px; color: #8A4200">Aucun véhicule détecté : la photo sera signalée, pas analysée</span></span>
+            <button type="button" aria-label="Retirer photo-chat.jpg" style="width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; color: #5B6577"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="f" style="flex: 3 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Déclaration du sinistre</h2>
+          <span style="font-size: 13px; color: #475467"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: #2F6FDB; margin-right: 6px"></span>Pré-rempli depuis le devis : modifiable</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #344054">Numéro de dossier</span><input type="text" value="CLM-TEST-001"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #344054">Contrat</span><select><option>POL-SYN-AUTO-001 · Premium, franchise 300 €</option><option>POL-SYN-AUTO-002 · Premium, franchise 500 €</option><option>POL-SYN-AUTO-003 · Standard, franchise 750 €</option><option>POL-SYN-AUTO-004 · Basic, RC seule</option><option>POL-UNKNOWN-999 · Contrat inconnu (test)</option></select></label>
+          <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #344054">Date du sinistre</span><input type="date" value="2026-11-17"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #344054">Type d'événement</span><select><option>Collision / accident</option><option>Panne mécanique</option><option>Bris de glace</option><option>Vol</option></select></label>
+          <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #344054; display: flex; gap: 6px; align-items: center">Montant déclaré (€) <span style="font-size: 11px; font-weight: 600; color: #1F4E9C; background: #E8F0FC; border-radius: 999px; padding: 1px 7px">Devis · 0,99</span></span><input type="number" value="1850" style="border-color: #9DB8E8"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #344054; display: flex; gap: 6px; align-items: center">Zone endommagée <span style="font-size: 11px; font-weight: 600; color: #1F4E9C; background: #E8F0FC; border-radius: 999px; padding: 1px 7px">Devis + photo</span></span><input type="text" value="Aile et portière avant gauche" style="border-color: #9DB8E8"></label>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #344054">Description de l'accident</span><textarea rows="3">Choc latéral gauche sur la portière avant gauche lors d'une manœuvre de stationnement.</textarea><span style="font-size: 12px; color: #5B6577">Français ou anglais. Elle est comparée aux photos et au devis.</span></label>
+        <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; background: #F8F9FB; border-radius: 10px; font-size: 13px; line-height: 1.5; color: #475467">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+          <span>Vous pouvez modifier un champ pour tester le système : par exemple, déclarer 9 800 € alors que le devis dit 1 850 €.</span>
+        </div>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding-top: 4px; border-top: 1px solid #E3E6EB">
+      <span style="font-size: 13px; color: #475467; margin-right: auto; padding-top: 14px">3 pièces · 1 sera signalée</span>
+      <a href="Claims.dc.html" style="margin-top: 14px; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D5DAE1; background: #FFFFFF; color: #13243E; font-weight: 600; font-size: 14px; text-decoration: none; box-sizing: border-box">Annuler</a>
+      <a href="Analysis.dc.html" style="margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; background: #13243E; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">Lancer l'analyse
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sample: 'normal' }; }
+  renderVals() {
+    const cur = this.state.sample;
+    const base = 'height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ';
+    return {
+      samples: [['normal', 'Cas normal'], ['suspect', 'Cas suspect'], ['missing', 'Pièce manquante']].map(([id, label]) => ({
+        label, pressed: cur === id ? 'true' : 'false', pick: () => this.setState({ sample: id }),
+        style: base + (cur === id ? 'background: #13243E; color: #FFFFFF; border: 1px solid #13243E;' : 'background: #FFFFFF; color: #13243E; border: 1px solid #C4CBD5;')
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

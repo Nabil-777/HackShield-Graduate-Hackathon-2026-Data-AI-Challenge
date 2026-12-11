@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Système de design</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1300px; box-sizing: border-box; padding: 56px 64px; background: #F5F6F8; font-family: Geist, system-ui, sans-serif; color: #0F1B2D; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.6px; color: #5B6577">VERICLAIM · SYSTÈME DE DESIGN</span>
+      <h1 style="margin: 0; font-size: 36px; letter-spacing: -0.8px">Calme, précis, prouvable</h1>
+    </div>
+    <span style="font-size: 14px; color: #475467">Geist + Geist Mono · base 8 px · coins 10–16 px</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+    <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 16px">Couleurs de base</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 10px; background: #13243E"></div><span style="font-size: 12px"><b>Primaire</b><br>#13243E</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 10px; background: #0F1B2D"></div><span style="font-size: 12px"><b>Encre</b><br>#0F1B2D</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 10px; background: #E84A2F"></div><span style="font-size: 12px"><b>Marque</b> (logo seul)<br>#E84A2F</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 10px; background: #F5F6F8; border: 1px solid #E3E6EB"></div><span style="font-size: 12px"><b>Fond</b><br>#F5F6F8</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E3E6EB"></div><span style="font-size: 12px"><b>Surface</b><br>#FFFFFF</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 10px; background: #475467"></div><span style="font-size: 12px"><b>Texte 2</b><br>#475467</span></div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 16px">Statuts : couleur + icône + mot</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #146C2E; background: #E7F5EC; border-radius: 999px; padding: 4px 12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Couvert</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #475467">#146C2E / #E7F5EC</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #344054; background: #EEF0F3; border-radius: 999px; padding: 4px 12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>Non couvert</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #475467">#344054 / #EEF0F3</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #8A4200; background: #FDF1E3; border-radius: 999px; padding: 4px 12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Revue humaine</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #475467">#8A4200 / #FDF1E3</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #A61B1B; background: #FCEBEA; border-radius: 999px; padding: 4px 12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 21V4h11l-1.5 4L15 12H4"></path></svg>Revue fraude</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #475467">#A61B1B / #FCEBEA</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #1F4E9C; background: #E8F0FC; border-radius: 999px; padding: 4px 12px">Extrait automatiquement</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #475467">#1F4E9C / #E8F0FC</span></div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 16px">Typographie</h2>
+      <span style="font-size: 28px; font-weight: 700; letter-spacing: -0.5px">Titre de page 28</span>
+      <span style="font-size: 20px; font-weight: 600">Titre de section 17–20</span>
+      <span style="font-size: 15px; color: #344054">Texte courant 14–15, interligne 1,5</span>
+      <span style="font-size: 13px; color: #475467">Légende 12–13, gris #475467 minimum</span>
+      <span style="font-family: 'Geist Mono', monospace; font-size: 14px">CLM-SYN-003 · ev-pdf-estimate-date</span>
+      <span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">1 550 €</span>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+    <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 16px">Composants</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; background: #13243E; color: #FFFFFF; border: 0; font: inherit; font-weight: 600; font-size: 14px">Action principale</button>
+        <button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; background: #FFFFFF; color: #13243E; border: 1px solid #D5DAE1; font: inherit; font-weight: 600; font-size: 14px">Secondaire</button>
+        <button type="button" style="height: 44px; padding: 0 14px; border-radius: 10px; background: transparent; color: #13243E; border: 0; font: inherit; font-weight: 600; font-size: 14px; text-decoration: underline">Lien</button>
+        <button type="button" style="height: 30px; padding: 0 10px; border-radius: 8px; background: #FFFFFF; color: #13243E; border: 1px solid #D5DAE1; font-family: 'Geist Mono', monospace; font-size: 12px">ev-form-incident-date</button>
+        <button type="button" style="height: 30px; padding: 0 10px; border-radius: 8px; background: #13243E; color: #FFFFFF; border: 1px solid #13243E; font-family: 'Geist Mono', monospace; font-size: 12px">preuve active</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #344054">Champ</span><input type="text" value="CLM-TEST-001" style="height: 44px; border: 1px solid #D5DAE1; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; box-sizing: border-box"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #344054">Champ pré-rempli <span style="font-size: 11px; color: #1F4E9C; background: #E8F0FC; border-radius: 999px; padding: 1px 7px">Devis · 0,99</span></span><input type="text" value="1 850" style="height: 44px; border: 1px solid #9DB8E8; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; box-sizing: border-box"></label>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <div style="border: 1px solid #E3E6EB; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #475467">Indicateur</span><span style="font-size: 24px; font-weight: 700">90,3 %</span><span style="font-size: 12px; color: #5B6577">Contexte du chiffre</span></div>
+        <div style="border: 1px solid #E3E6EB; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; color: #475467">Score de risque</span><div style="height: 6px; border-radius: 3px; background: #EEF0F3; overflow: hidden"><div style="width: 94%; height: 6px; background: #C8322B"></div></div><span style="font-size: 14px; font-weight: 700; color: #A61B1B">0,94 élevé</span></div>
+        <div style="border-radius: 14px; padding: 14px; background: #E7F5EC; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; font-weight: 600; color: #146C2E">Confirmation</span><span style="font-size: 12px; color: #344054">Enregistré à 10:42</span></div>
+      </div>
+    </section>
+
+    <section style="background: #13243E; color: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 16px">Règles UX de l'application</h2>
+      <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 1.5; color: #E4E9F2">
+        <li><b style="color: #FFFFFF">La réponse d'abord.</b> Décision, montant et raison en haut ; les preuves en dessous, à la demande.</li>
+        <li><b style="color: #FFFFFF">Une preuve en un clic.</b> Toute affirmation renvoie à sa source exacte.</li>
+        <li><b style="color: #FFFFFF">Une action principale par écran</b>, en bleu nuit ; le reste en secondaire.</li>
+        <li><b style="color: #FFFFFF">Mots simples.</b> Le jargon (Noisy-OR, BM25) va sur la page « Comment ça marche ».</li>
+        <li><b style="color: #FFFFFF">Jamais d'accusation.</b> « Revue fraude » signifie « à vérifier », jamais « fraudeur ».</li>
+        <li><b style="color: #FFFFFF">Statut = couleur + icône + mot</b>, lisible sans la couleur.</li>
+        <li><b style="color: #FFFFFF">Accessible :</b> cibles de 44 px, contraste 4,5:1, vrais boutons, mouvement réduit respecté.</li>
+        <li><b style="color: #FFFFFF">Rien ne se perd :</b> chaque décision humaine a un motif et une trace.</li>
+      </ol>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" fill="none">
+  <g transform="scale(2)">
+    <rect width="480" height="360" fill="#FFFFFF"/>
+
+    <!-- Calm central backdrop halo -->
+    <circle cx="240" cy="180" r="104" fill="#E8EEF7"/>
+
+    <!-- Stepped / orthogonal connector lines from 4 modules to central scale -->
+    <g stroke="#13243E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Top-left (Form) -> Center -->
+      <path d="M168 108 H196 L216 144"/>
+      <!-- Top-right (Photo) -> Center -->
+      <path d="M312 108 H284 L264 144"/>
+      <!-- Bottom-left (Document) -> Center -->
+      <path d="M168 252 H196 L216 216"/>
+      <!-- Bottom-right (Contract) -> Center -->
+      <path d="M312 252 H284 L264 216"/>
+    </g>
+
+    <!-- Central hub & balance/scale -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="240" cy="180" r="46" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="240" cy="180" r="38" fill="#E8EEF7"/>
+      <!-- Scale base & pillar -->
+      <line x1="224" y1="202" x2="256" y2="202" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="240" y1="158" x2="240" y2="202" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Scale beam -->
+      <line x1="214" y1="166" x2="266" y2="166" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Left pan suspension & bowl -->
+      <path d="M218 166 L210 185 H226 L218 166 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <path d="M208 185 C208 190 212.5 193 218 193 C223.5 193 228 190 228 185 H208 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Right pan suspension & bowl -->
+      <path d="M262 166 L254 185 H270 L262 166 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <path d="M252 185 C252 190 256.5 193 262 193 C267.5 193 272 190 272 185 H252 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- ONE small vermilion accent: central scale pivot jewel -->
+      <circle cx="240" cy="166" r="4.5" fill="#E84A2F" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Connector junction dots on hub -->
+    <circle cx="216" cy="144" r="4" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    <circle cx="264" cy="144" r="4" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    <circle cx="216" cy="216" r="4" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    <circle cx="264" cy="216" r="4" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+
+    <!-- Module 1 (Top-Left): Form -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <rect x="96" y="76" width="72" height="64" rx="10" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="108" y="90" width="12" height="12" rx="3" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="128" y1="96" x2="156" y2="96" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="108" y="112" width="12" height="12" rx="3" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="128" y1="118" x2="150" y2="118" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Module 2 (Top-Right): Photo -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <rect x="312" y="76" width="72" height="64" rx="10" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="322" y="86" width="52" height="44" rx="5" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="336" cy="100" r="4.5" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <path d="M324 130 L342 112 L354 123 L363 115 L372 130 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Module 3 (Bottom-Left): Document -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <rect x="96" y="220" width="72" height="64" rx="10" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Inner mini document -->
+      <path d="M114 232 H142 L152 242 V272 H114 V232 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <path d="M142 232 V242 H152" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="122" y1="250" x2="144" y2="250" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="122" y1="260" x2="138" y2="260" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Module 4 (Bottom-Right): Contract -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <rect x="312" y="220" width="72" height="64" rx="10" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Contract lines & seal badge -->
+      <line x1="324" y1="238" x2="354" y2="238" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="324" y1="250" x2="346" y2="250" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="324" y1="262" x2="344" y2="262" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Seal ribbon -->
+      <path d="M358 258 V274 L364 270 L370 274 V258" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="364" cy="252" r="9" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+  </g>
+</svg>

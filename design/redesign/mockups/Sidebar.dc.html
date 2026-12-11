@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barre latérale</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.vc-nav a{text-decoration:none}
+.vc-nav a:hover{background:#F1F3F6}
+</style>
+</helmet>
+<nav class="vc-nav" aria-label="Navigation principale" style="font-family: Geist, system-ui, sans-serif; color: #0F1B2D; box-sizing: border-box; width: 100%; min-height: 900px; height: 100%; background: #FFFFFF; border-right: 1px solid #E3E6EB; padding: 20px 14px; display: flex; flex-direction: column; gap: 24px">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 4px 8px; color: #0F1B2D; border-radius: 10px">
+    <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#13243E"></rect><path d="M9 11H24V14.2H18.1V26H14.7V14.2H9V11Z" fill="#FFFFFF"></path><path d="M21.2 26L27.2 16.2H30.2L24.2 26H21.2Z" fill="#E84A2F"></path><circle cx="27.5" cy="11.8" r="1.8" fill="#E84A2F"></circle></svg>
+    <span style="display: flex; flex-direction: column; line-height: 1.15">
+      <span style="font-weight: 700; font-size: 16px; letter-spacing: -0.2px">VeriClaim</span>
+      <span style="font-size: 12px; color: #5B6577">Arbitrage sinistres auto</span>
+    </span>
+  </a>
+
+  <a href="NewClaim.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 10px; background: #13243E; color: #FFFFFF; font-weight: 600; font-size: 14px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+    Nouveau dossier
+  </a>
+
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: #5B6577; padding: 0 10px 6px">TRAVAIL</span>
+    <sc-for list="{{ main }}" as="item" hint-placeholder-count="4">
+      <a href="{{ item.href }}" aria-current="{{ item.current }}" style="{{ item.style }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.d }}"></path></svg>
+        <span style="flex: 1">{{ item.label }}</span>
+        <sc-if value="{{ item.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="{{ item.badgeStyle }}">{{ item.badge }}</span></sc-if>
+      </a>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: #5B6577; padding: 0 10px 6px">PREUVES &amp; QUALITÉ</span>
+    <sc-for list="{{ proof }}" as="item" hint-placeholder-count="3">
+      <a href="{{ item.href }}" aria-current="{{ item.current }}" style="{{ item.style }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.d }}"></path></svg>
+        <span style="flex: 1">{{ item.label }}</span>
+      </a>
+    </sc-for>
+  </div>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #E3E6EB; border-radius: 12px; background: #F8F9FB">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: #5B6577">GARANTIES ACTIVES</span>
+    <span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #1F8A4C"></span>Arbitre aveugle aux pièces brutes</span>
+    <span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #1F8A4C"></span>Citations vérifiées : 100 %</span>
+    <span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #1F8A4C"></span>Hors ligne · 0 € d'API</span>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","claims","review","new","lab","metrics","how"],"default":"home"},"$preview":{"width":248,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'home';
+    const base = 'display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 9px; font-size: 14px; ';
+    const on = base + 'background: #EEF2F8; color: #13243E; font-weight: 600;';
+    const off = base + 'color: #344054; font-weight: 500;';
+    const mk = (id, label, href, d, badge, tone) => ({
+      label, href, d,
+      current: active === id ? 'page' : 'false',
+      style: active === id ? on : off,
+      hasBadge: !!badge, badge: badge || '',
+      badgeStyle: 'min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; ' + (tone === 'warn' ? 'background: #FDF1E3; color: #8A4200;' : 'background: #EEF0F3; color: #344054;')
+    });
+    return {
+      main: [
+        mk('home', 'Accueil', 'Main.dc.html', 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'),
+        mk('claims', 'Dossiers', 'Claims.dc.html', 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 13h8', '5'),
+        mk('review', 'File de revue', 'Review.dc.html', 'M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z', '2', 'warn')
+      ],
+      proof: [
+        mk('lab', 'Tests de robustesse', 'Lab.dc.html', 'M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10'),
+        mk('metrics', 'Évaluation', 'Metrics.dc.html', 'M4 20V10M10 20V4M16 20v-7M22 20H2'),
+        mk('how', 'Comment ça marche', 'HowItWorks.dc.html', 'M5 6a2 2 0 1 0 0-.01M19 6a2 2 0 1 0 0-.01M12 18a2 2 0 1 0 0-.01M7 6h10M6 8l5 8M18 8l-5 8')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

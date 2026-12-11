@@ -1,0 +1,212 @@
+/* Page styles — scope everything under .page-metrics */
+.page-metrics .metrics-slider-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.page-metrics .metrics-range-field {
+  min-width: 260px;
+  flex: 0 1 320px;
+}
+
+.page-metrics .metrics-range {
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--vc-primary);
+  cursor: pointer;
+}
+
+.page-metrics .metrics-hist-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.page-metrics .metrics-hist-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 520px;
+}
+
+.page-metrics .metrics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  font-size: var(--vc-fs-sm);
+  color: var(--vc-text-2);
+}
+
+.page-metrics .metrics-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-metrics .metrics-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.page-metrics .metrics-swatch.is-genuine {
+  background: var(--vc-info);
+  opacity: 0.55;
+}
+
+.page-metrics .metrics-swatch.is-fraud {
+  background: var(--vc-fraud-dot);
+}
+
+.page-metrics .metrics-swatch.is-threshold {
+  width: 2px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--vc-ink);
+}
+
+.page-metrics .metrics-cm-tile {
+  padding: 14px 16px;
+  border-radius: var(--vc-r-md);
+  border: 1px solid var(--vc-border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.page-metrics .metrics-cm-tile.is-tp {
+  background: var(--vc-covered-bg);
+  border-color: #BFE3CC;
+}
+
+.page-metrics .metrics-cm-tile.is-tp .metrics-cm-val {
+  color: var(--vc-covered);
+}
+
+.page-metrics .metrics-cm-tile.is-fn {
+  background: var(--vc-fraud-bg);
+  border-color: #F3C4C0;
+}
+
+.page-metrics .metrics-cm-tile.is-fn .metrics-cm-val {
+  color: var(--vc-fraud);
+}
+
+.page-metrics .metrics-cm-tile.is-fp {
+  background: var(--vc-human-bg);
+  border-color: #F5D7B5;
+}
+
+.page-metrics .metrics-cm-tile.is-fp .metrics-cm-val {
+  color: var(--vc-human);
+}
+
+.page-metrics .metrics-cm-tile.is-tn {
+  background: var(--vc-surface-2);
+}
+
+.page-metrics .metrics-cm-val {
+  font-size: var(--vc-fs-2xl);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-metrics .metrics-cm-label {
+  font-size: var(--vc-fs-sm);
+  font-weight: 600;
+  color: var(--vc-ink);
+}
+
+.page-metrics .metrics-cm-sub {
+  font-size: var(--vc-fs-xs);
+  color: var(--vc-text-2);
+}
+
+.page-metrics .metrics-mid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.page-metrics .metrics-table-scroll {
+  overflow-x: auto;
+}
+
+.page-metrics .metrics-limits-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--vc-text-2);
+  font-size: var(--vc-fs-md);
+  line-height: 1.5;
+}
+
+.page-metrics .metrics-limits-list strong {
+  color: var(--vc-ink);
+}
+
+.page-metrics .metrics-plots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.page-metrics .metrics-plot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--vc-border);
+  border-radius: var(--vc-r-md);
+  background: var(--vc-surface-2);
+  text-decoration: none;
+  color: var(--vc-ink);
+  transition: border-color .15s, background .15s;
+}
+
+.page-metrics .metrics-plot-card:hover {
+  border-color: var(--vc-primary);
+  background: var(--vc-hover);
+}
+
+.page-metrics .metrics-plot-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: var(--vc-surface);
+  border-radius: var(--vc-r-sm);
+  border: 1px solid var(--vc-border);
+}
+
+.page-metrics .metrics-plot-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--vc-fs-sm);
+  font-weight: 500;
+}
+
+@media (max-width: 1040px) {
+  .page-metrics .metrics-mid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-metrics .metrics-plots-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .page-metrics .metrics-plots-grid {
+    grid-template-columns: 1fr;
+  }
+}

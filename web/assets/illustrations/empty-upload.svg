@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" fill="none">
+  <g transform="scale(2)">
+    <rect width="480" height="360" fill="#FFFFFF"/>
+
+    <!-- Calm backdrop halo -->
+    <circle cx="240" cy="182" r="110" fill="#E8EEF7"/>
+
+    <!-- Grounding baseline -->
+    <line x1="116" y1="282" x2="364" y2="282" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="98" y1="282" x2="106" y2="282" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="374" y1="282" x2="382" y2="282" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Open folder (back panel) -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M150 180 C150 174.477 154.477 170 160 170 H212 L226 186 H320 C325.523 186 330 190.477 330 196 V272 C330 277.523 325.523 282 320 282 H160 C154.477 282 150 277.523 150 272 V180 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Photo card gliding into folder (top-left) -->
+    <g transform="rotate(-9 186 124)" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="144" y="84" width="84" height="72" rx="8" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="154" y="94" width="64" height="42" rx="4" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Landscape peaks & sun inside photo frame -->
+      <circle cx="170" cy="108" r="5" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <path d="M156 136 L176 116 L192 130 L204 120 L216 136 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- PDF estimate sheet gliding into folder (top-right) -->
+    <g transform="rotate(8 294 122)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M262 76 H312 L330 94 V162 C330 166.418 326.418 170 322 170 H262 C257.582 170 254 166.418 254 162 V84 C254 79.582 257.582 76 262 76 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <path d="M312 76 V90 C312 92.209 313.791 94 316 94 H330 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- ONE small vermilion accent: estimate tag bar (no letters) -->
+      <rect x="266" y="92" width="28" height="10" rx="3" fill="#E84A2F" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Estimate rows -->
+      <line x1="266" y1="116" x2="318" y2="116" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="266" y1="130" x2="310" y2="130" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="266" y1="144" x2="300" y2="144" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="266" y="153" width="38" height="7" rx="3" fill="#E8EEF7"/>
+    </g>
+
+    <!-- Drag-and-drop glide trajectories into folder opening -->
+    <g stroke="#13243E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M202 162 C208 176 214 186 220 198" stroke-dasharray="5 6"/>
+      <path d="M278 164 C272 178 266 188 260 198" stroke-dasharray="5 6"/>
+    </g>
+
+    <!-- Open folder (tilted front flap) -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M136 218 C134.8 212.5 139 208 144.6 208 H335.4 C341 208 345.2 212.5 344 218 L332 274 C330.9 278.7 326.8 282 322 282 H158 C153.2 282 149.1 278.7 148 274 L136 218 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Subtle drop-in chevron inside front flap -->
+      <path d="M240 232 V256 M230 247 L240 257 L250 247" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Subtle editorial marks -->
+    <circle cx="118" cy="150" r="4" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    <path d="M364 152 V162 M359 157 H369" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

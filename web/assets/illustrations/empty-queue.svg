@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" fill="none">
+  <g transform="scale(2)">
+    <rect width="480" height="360" fill="#FFFFFF"/>
+
+    <!-- Calm backdrop halo -->
+    <circle cx="240" cy="182" r="108" fill="#E8EEF7"/>
+
+    <!-- Grounding baseline -->
+    <line x1="116" y1="276" x2="364" y2="276" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="98" y1="276" x2="106" y2="276" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="374" y1="276" x2="382" y2="276" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Tidy stack of 3 folders (bottom to top) -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <!-- Bottom folder -->
+      <path d="M150 236 H330 C335.523 236 340 240.477 340 246 V266 C340 271.523 335.523 276 330 276 H150 C144.477 276 140 271.523 140 266 V246 C140 240.477 144.477 236 150 236 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="164" y1="256" x2="216" y2="256" stroke="#13243E" stroke-width="2.5"/>
+
+      <!-- Middle folder -->
+      <path d="M150 192 H330 C335.523 192 340 196.477 340 202 V226 C340 231.523 335.523 236 330 236 H150 C144.477 236 140 231.523 140 226 V202 C140 196.477 144.477 192 150 192 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- ONE small vermilion accent: index tab strip on middle folder -->
+      <rect x="164" y="208" width="28" height="10" rx="3" fill="#E84A2F" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="206" y1="213" x2="272" y2="213" stroke="#13243E" stroke-width="2.5"/>
+
+      <!-- Top folder with left tab -->
+      <path d="M140 132 C140 126.477 144.477 122 150 122 H208 L222 138 H330 C335.523 138 340 142.477 340 148 V182 C340 187.523 335.523 192 330 192 H150 C144.477 192 140 187.523 140 182 V132 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Inner folder front cover tint -->
+      <rect x="140" y="152" width="200" height="40" rx="10" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="164" y1="172" x2="244" y2="172" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Green check mark badge (top-right of stack) -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="316" cy="134" r="30" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="316" cy="134" r="22" fill="#E8EEF7"/>
+      <path d="M304 135 L312.5 143.5 L329 125" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Subtle balance marks -->
+    <circle cx="128" cy="110" r="4" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    <path d="M366 176 V186 M361 181 H371" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

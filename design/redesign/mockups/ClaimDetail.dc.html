@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Détail du dossier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#13243E}a:hover{color:#1D3557}
+.chip:hover{border-color:#13243E}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0F1B2D; background: #F5F6F8; display: flex; flex-wrap: wrap; min-height: 1700px">
+  <div style="flex: 1 1 248px; max-width: 100%; display: flex"><dc-import name="Sidebar" active="claims" hint-size="248px,1700px"></dc-import></div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 24px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1280px">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 8px; font-size: 14px">
+        <a href="Claims.dc.html" style="display: inline-flex; align-items: center; gap: 6px; color: #475467; text-decoration: none">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Dossiers</a>
+        <span style="color: #98A2B3">/</span>
+        <span style="font-family: 'Geist Mono', monospace; font-weight: 500">CLM-SYN-003</span>
+      </nav>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5DAE1; color: #13243E; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Exporter la décision</button>
+        <button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5DAE1; color: #13243E; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Projet de lettre</button>
+      </div>
+    </header>
+
+    <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <span style="width: 52px; height: 52px; border-radius: 14px; background: #FCEBEA; color: #A61B1B; display: flex; align-items: center; justify-content: center; flex: none">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4h11l-1.5 4L15 12H4"></path></svg></span>
+        <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 600; color: #A61B1B; letter-spacing: 0.2px">REVUE FRAUDE REQUISE · AUCUN PAIEMENT AUTOMATIQUE</span>
+          <h1 style="margin: 0; font-size: 26px; line-height: 1.25; letter-spacing: -0.4px">Trois pièces se contredisent : un spécialiste doit vérifier avant toute décision.</h1>
+          <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #475467">Ces signaux ne prouvent pas une fraude. Ils demandent une vérification humaine, conformément à la clause C-04.</p>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border: 1px solid #EEF0F3; border-radius: 12px; overflow: hidden">
+        <div style="padding: 14px 16px; border-right: 1px solid #EEF0F3; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6577">Montant déclaré</span><span style="font-size: 20px; font-weight: 700">9 800 €</span></div>
+        <div style="padding: 14px 16px; border-right: 1px solid #EEF0F3; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6577">Devis du garage</span><span style="font-size: 20px; font-weight: 700">1 850 €</span></div>
+        <div style="padding: 14px 16px; border-right: 1px solid #EEF0F3; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6577">Score de risque</span><span style="font-size: 20px; font-weight: 700; color: #A61B1B">0,94 <span style="font-size: 13px; font-weight: 600">élevé</span></span></div>
+        <div style="padding: 14px 16px; border-right: 1px solid #EEF0F3; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6577">Confiance de l'analyse</span><span style="font-size: 20px; font-weight: 700">97,7 %</span></div>
+        <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B6577">Clauses appliquées</span><span style="font-size: 20px; font-weight: 700; font-family: 'Geist Mono', monospace">C-01 · C-04</span></div>
+      </div>
+    </section>
+
+    <div role="tablist" aria-label="Sections du dossier" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E3E6EB">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="5">
+        <button type="button" role="tab" aria-selected="{{ tab.selected }}" onClick="{{ tab.pick }}" style="{{ tab.style }}">{{ tab.label }}</button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+            <h2 style="margin: 0; font-size: 17px; font-weight: 600">Pourquoi ce dossier est en revue</h2>
+            <span style="font-size: 13px; color: #5B6577">Cliquez une preuve pour voir sa source</span>
+          </div>
+          <sc-for list="{{ signals }}" as="s" hint-placeholder-count="3">
+            <article style="border: 1px solid #EEF0F3; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap">
+                <h3 style="margin: 0; font-size: 15px; font-weight: 600">{{ s.title }}</h3>
+                <span style="font-size: 13px; color: #A61B1B; font-weight: 600">+{{ s.weight }}</span>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #344054">{{ s.text }}</p>
+              <div style="height: 6px; border-radius: 3px; background: #F2F4F7; overflow: hidden"><div style="{{ s.bar }}"></div></div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{ s.chips }}" as="c" hint-placeholder-count="2">
+                  <button type="button" class="chip" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="{{ c.style }}">{{ c.id }}</button>
+                </sc-for>
+              </div>
+            </article>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Pièces analysées</h2>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+            <div style="border: 1px solid #EEF0F3; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+              <div style="height: 120px; background: #F3F6FB; display: flex; align-items: center; justify-content: center"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#13243E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 11h8M8 15h5"></path></svg></div>
+              <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 14px">Déclaration</span><span style="font-size: 13px; color: #475467">Sinistre le 25/11/2026 · 9 800 € · gravité « sévère »</span><span style="font-size: 12px; color: #146C2E; font-weight: 600">Lue · 2 preuves</span></div>
+            </div>
+            <div style="border: 1px solid #EEF0F3; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+              <div style="height: 120px; background: #F3F6FB; position: relative; display: flex; align-items: center; justify-content: center">
+                <svg width="150" height="70" viewBox="0 0 150 70" fill="none" aria-hidden="true"><path d="M10 50h130M22 50l10-22h70l22 22" stroke="#13243E" stroke-width="2" stroke-linejoin="round"></path><circle cx="42" cy="52" r="9" fill="#FFFFFF" stroke="#13243E" stroke-width="2"></circle><circle cx="110" cy="52" r="9" fill="#FFFFFF" stroke="#13243E" stroke-width="2"></circle><rect x="34" y="30" width="34" height="18" rx="3" fill="rgba(200,50,43,0.18)" stroke="#C8322B" stroke-width="1.5" stroke-dasharray="4 3"></rect></svg>
+              </div>
+              <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 14px">Photo du véhicule</span><span style="font-size: 13px; color: #475467">Dommage modéré, côté gauche</span><span style="font-size: 12px; color: #146C2E; font-weight: 600">Véhicule confirmé · 1 preuve</span></div>
+            </div>
+            <div style="border: 1px solid #EEF0F3; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+              <div style="height: 120px; background: #F3F6FB; display: flex; align-items: center; justify-content: center"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#13243E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6"></path></svg></div>
+              <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; font-size: 14px">Devis du garage</span><span style="font-size: 13px; color: #475467">1 850 € TTC · daté du 18/11/2026</span><span style="font-size: 12px; color: #146C2E; font-weight: 600">Texte lu · 3 preuves</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Qu'est-ce qui changerait la décision ?</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #344054">Sans les trois contradictions, ce dossier serait <b>couvert automatiquement</b> pour <b>1 100 €</b> (devis 1 850 € − franchise 750 €, clauses C-01 et C-05). Recalculé en moins d'1 ms, sans relire les pièces.</p>
+        </section>
+      </div>
+
+      <aside style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">Que faire maintenant ?</h2>
+          <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; color: #344054">
+            <li>Demander au garage l'original du devis et sa date d'émission.</li>
+            <li>Vérifier avec l'assuré la date et les circonstances du sinistre.</li>
+            <li>Comparer le montant déclaré avec le devis.</li>
+          </ol>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <a href="Review.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 10px; background: #13243E; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">Prendre une décision</a>
+            <button type="button" style="height: 44px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5DAE1; color: #13243E; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Demander une pièce à l'assuré</button>
+          </div>
+        </section>
+
+        <section aria-live="polite" style="background: #FFFFFF; border: 1px solid #13243E; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.4px; color: #5B6577">PREUVE SÉLECTIONNÉE</span>
+            <span style="font-size: 12px; font-weight: 600; color: #146C2E; background: #E7F5EC; border-radius: 999px; padding: 2px 8px">Vérifiée dans l'EvidenceStore</span>
+          </div>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 14px; font-weight: 500">{{ ev.id }}</span>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5; font-weight: 500">{{ ev.claim }}</p>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; color: #5B6577">Source · {{ ev.source }}</span>
+            <pre style="margin: 0; padding: 12px; background: #F8F9FB; border: 1px solid #EEF0F3; border-radius: 10px; font-family: 'Geist Mono', monospace; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; color: #344054">{{ ev.before }}<mark style="background: #FFF1B8; color: #0F1B2D; padding: 0 2px; border-radius: 3px">{{ ev.hit }}</mark>{{ ev.after }}</pre>
+          </div>
+          <span style="font-size: 13px; color: #475467">{{ ev.meta }}</span>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'summary', ev: 'ev-pdf-estimate-date' }; }
+  renderVals() {
+    const E = {
+      'ev-form-incident-date': { claim: 'Date du sinistre déclarée : 25/11/2026.', source: 'Déclaration · claim.json', before: '"incident": {\n  "date": ', hit: '"2026-11-25"', after: ',\n  "type": "collision"', meta: 'Extraite par l’agent formulaire · confiance 1,00' },
+      'ev-form-estimated-amount': { claim: 'Montant déclaré : 9 800 €, gravité « sévère ».', source: 'Déclaration · claim.json', before: '"estimated_amount_eur": ', hit: '9800', after: ',\n"reported_by": "policyholder"', meta: 'Extraite par l’agent formulaire · confiance 1,00' },
+      'ev-pdf-estimate-date': { claim: 'Le devis est daté du 18/11/2026, 7 jours avant le sinistre.', source: 'Devis · repair-estimate.txt', before: 'Montant total TTC: 1850 EUR\n', hit: 'Date du devis: 2026-11-18', after: '', meta: 'Extraite par l’agent document · confiance 0,99' },
+      'ev-pdf-estimate-amount': { claim: 'Le devis indique 1 850 € TTC.', source: 'Devis · repair-estimate.txt', before: 'Zone: aile avant gauche et portiere avant gauche\n', hit: 'Montant total TTC: 1850 EUR', after: '\nDate du devis: 2026-11-18', meta: 'Extraite par l’agent document · confiance 0,99' },
+      'ev-image-damage-left-side': { claim: 'Dommage visible modéré, côté gauche.', source: 'Photo · damage-left-side.svg', before: 'zone: ', hit: 'left_side · severity: moderate', after: '', meta: 'Extraite par l’agent image (photo hors démo réelle : analyse heuristique)' }
+    };
+    const cur = this.state.ev;
+    const chip = (id) => ({
+      id, pressed: cur === id ? 'true' : 'false',
+      pick: () => this.setState({ ev: id }),
+      style: 'height: 30px; padding: 0 10px; border-radius: 8px; font-family: "Geist Mono", monospace; font-size: 12px; cursor: pointer; ' + (cur === id ? 'background: #13243E; color: #FFFFFF; border: 1px solid #13243E;' : 'background: #FFFFFF; color: #13243E; border: 1px solid #D5DAE1;')
+    });
+    const sig = (title, text, w, ids) => ({ title, text, weight: w.toFixed(2).replace('.', ','), bar: 'height: 6px; background: #C8322B; width: ' + Math.round(w * 100) + '%;', chips: ids.map(chip) });
+    const tdefs = [['summary', 'Synthèse'], ['evidence', 'Preuves (7)'], ['risk', 'Risque'], ['contract', 'Contrat'], ['letter', 'Lettre'], ['log', 'Journal']];
+    const tbase = 'height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; font-size: 14px; cursor: pointer; margin-bottom: -1px; ';
+    return {
+      tabs: tdefs.map(([id, label]) => ({ label, selected: this.state.tab === id ? 'true' : 'false', pick: () => this.setState({ tab: id }),
+        style: tbase + (this.state.tab === id ? 'color: #0F1B2D; font-weight: 600; border-bottom: 2px solid #13243E;' : 'color: #475467; font-weight: 500; border-bottom: 2px solid transparent;') })),
+      signals: [
+        sig('Devis antérieur au sinistre', 'Le devis est daté du 18/11, soit 7 jours avant la date de sinistre déclarée (25/11).', 0.62, ['ev-pdf-estimate-date', 'ev-form-incident-date']),
+        sig('Montant déclaré 5,3 fois supérieur au devis', 'L’assuré déclare 9 800 € alors que le devis du garage est de 1 850 €.', 0.55, ['ev-form-estimated-amount', 'ev-pdf-estimate-amount']),
+        sig('Gravité déclarée plus forte que le dommage visible', 'Gravité « sévère » déclarée, la photo montre un dommage modéré.', 0.31, ['ev-form-estimated-amount', 'ev-image-damage-left-side'])
+      ],
+      ev: Object.assign({ id: cur }, E[cur])
+    };
+  }
+}
+</script>
+</body>
+</html>

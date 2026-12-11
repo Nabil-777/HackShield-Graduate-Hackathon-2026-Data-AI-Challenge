@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 960" width="2400" height="960" fill="none">
+  <g transform="scale(2)">
+    <!-- Pure white canvas; left 45% (x: 0..540) intentionally left empty for UI copy -->
+    <rect width="1200" height="480" fill="#FFFFFF"/>
+
+    <!-- Right 55% composition (centered around x=860, y=240) -->
+    <!-- Calm soft backdrop shape -->
+    <path d="M624 310 C600 248 632 168 696 144 C746 125 796 146 842 132 C898 115 974 116 1028 158 C1086 202 1094 282 1054 334 C1022 375 940 374 850 374 C742 374 646 364 624 310 Z" fill="#E8EEF7"/>
+
+    <!-- Subtle grounding baseline tangent to tires -->
+    <line x1="600" y1="356" x2="1096" y2="356" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="578" y1="356" x2="588" y2="356" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="1108" y1="356" x2="1120" y2="356" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Document / estimate sheet (back-left of composition) -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M636 106 H752 L784 138 V308 C784 314.627 778.627 320 772 320 H636 C629.373 320 624 314.627 624 308 V118 C624 111.373 629.373 106 636 106 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Folded corner -->
+      <path d="M752 106 V132 C752 135.314 754.686 138 758 138 H784 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Estimate header & rows (abstract bars, no text) -->
+      <rect x="646" y="130" width="74" height="14" rx="4" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="646" y="164" width="16" height="16" rx="4" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="674" y1="172" x2="758" y2="172" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="646" y="196" width="16" height="16" rx="4" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="674" y1="204" x2="742" y2="204" stroke="#13243E" stroke-width="2.5"/>
+      <rect x="646" y="228" width="16" height="16" rx="4" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="674" y1="236" x2="730" y2="236" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Summary bar -->
+      <line x1="646" y1="268" x2="758" y2="268" stroke="#E8EEF7" stroke-width="2.5"/>
+      <rect x="646" y="282" width="56" height="12" rx="4" fill="#E8EEF7"/>
+    </g>
+
+    <!-- Magnifier inspecting the estimate -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <!-- Handle -->
+      <path d="M731 275 L696 310 C692 314 685.5 314 681.5 310 C677.5 306 677.5 299.5 681.5 295.5 L716.5 260.5" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Outer bezel -->
+      <circle cx="758" cy="248" r="38" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Inner lens -->
+      <circle cx="758" cy="248" r="28" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Inspected evidence line inside lens + ONE small vermilion accent -->
+      <line x1="742" y1="244" x2="774" y2="244" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="742" y1="255" x2="764" y2="255" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="778" cy="228" r="5" fill="#E84A2F" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Stylised modern car (foreground right) -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <!-- Car body silhouette -->
+      <path d="M776 316 V288 C776 277 784 268 795 266 L824 261 L852 225 C860 215 872 210 885 210 H962 C978 210 993 218 1002 231 L1022 260 L1068 269 C1081 271.5 1090 282.5 1090 296 V316 C1090 322.627 1084.627 328 1078 328 H788 C781.373 328 776 322.627 776 316 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Lower rocker trim -->
+      <path d="M776 306 H1090 V316 C1090 322.627 1084.627 328 1078 328 H788 C781.373 328 776 322.627 776 316 V306 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Cabin windows -->
+      <path d="M842 260 L864 228 C869 221.5 877 218 885 218 H916 V260 H842 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <path d="M926 218 H960 C972 218 983 224 990 234 L1008 260 H926 V218 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Door line & handles -->
+      <line x1="921" y1="260" x2="921" y2="306" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="894" y1="278" x2="908" y2="278" stroke="#13243E" stroke-width="2.5"/>
+      <line x1="940" y1="278" x2="954" y2="278" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Headlight & taillight -->
+      <path d="M1070 278 H1088 V292 H1072 C1068.686 292 1066 289.314 1066 286 V282 C1066 279.791 1067.791 278 1070 278 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <path d="M776 280 H790 C792.209 280 794 281.791 794 284 V290 C794 292.209 792.209 294 790 294 H776 V280 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Wheel arches & wheels -->
+      <circle cx="842" cy="328" r="28" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="842" cy="328" r="16" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="842" cy="328" r="5" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="1024" cy="328" r="28" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="1024" cy="328" r="16" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="1024" cy="328" r="5" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    </g>
+
+    <!-- Protective shield with green check mark (upper right) -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M998 96 L1048 114 V156 C1048 189 1027 215 998 226 C969 215 948 189 948 156 V114 L998 96 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <path d="M998 108 L1036 122 V155 C1036 181 1020 202 998 212 C976 202 960 181 960 155 V122 L998 108 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Green check mark ONLY -->
+      <path d="M980 159 L993 172 L1018 144" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Minimal calm geometric accents -->
+    <circle cx="892" cy="144" r="5" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    <path d="M1082 146 V158 M1076 152 H1088" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

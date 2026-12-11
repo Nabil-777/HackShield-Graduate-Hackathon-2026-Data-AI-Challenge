@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" fill="none">
+  <g transform="scale(2)">
+    <rect width="480" height="360" fill="#FFFFFF"/>
+
+    <!-- Calm backdrop halo -->
+    <circle cx="240" cy="184" r="108" fill="#E8EEF7"/>
+
+    <!-- Grounding baseline -->
+    <line x1="126" y1="286" x2="354" y2="286" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="108" y1="286" x2="116" y2="286" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="364" y1="286" x2="372" y2="286" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Clipboard board -->
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <rect x="164" y="92" width="152" height="194" rx="14" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- Blank paper sheet -->
+      <rect x="178" y="108" width="124" height="164" rx="8" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+
+      <!-- Top clip -->
+      <path d="M214 78 C214 72.477 218.477 68 224 68 H256 C261.523 68 266 72.477 266 78 V84 H274 C279.523 84 284 88.477 284 94 V104 C284 108.418 280.418 112 276 112 H204 C199.582 112 196 108.418 196 104 V94 C196 88.477 200.477 84 206 84 H214 V78 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+      <circle cx="240" cy="84" r="4" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+      <!-- ONE small vermilion accent: small bookmark tab on top-right of sheet -->
+      <path d="M274 108 V126 L281 121 L288 126 V108 H274 Z" fill="#E84A2F" stroke="#13243E" stroke-width="2.5"/>
+
+      <!-- Empty dashed claim box on sheet -->
+      <rect x="196" y="138" width="88" height="68" rx="10" fill="#FFFFFF" stroke="#E8EEF7" stroke-width="2.5" stroke-dasharray="5 5"/>
+
+      <!-- Friendly small car icon centered inside the empty box -->
+      <g>
+        <path d="M208 184 V174 C208 170 211 167 215 166 L224 164 L232 153 C234.5 149.8 238.5 148 242.5 148 H256 C260.5 148 264.5 150.5 267 154 L272 164 L276 165.5 C279.5 167 282 170.5 282 174.5 V184 C282 186.209 280.209 188 278 188 H212 C209.791 188 208 186.209 208 184 Z" fill="#E8EEF7" stroke="#13243E" stroke-width="2.5"/>
+        <!-- Small car window -->
+        <path d="M229 164 L235 154 H255 L262 164 H229 Z" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+        <!-- Friendly wheels -->
+        <circle cx="224" cy="188" r="8" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+        <circle cx="224" cy="188" r="2.5" fill="#13243E"/>
+        <circle cx="266" cy="188" r="8" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+        <circle cx="266" cy="188" r="2.5" fill="#13243E"/>
+      </g>
+
+      <!-- Subtle empty placeholder bars below -->
+      <rect x="200" y="224" width="80" height="8" rx="4" fill="#E8EEF7"/>
+      <rect x="216" y="242" width="48" height="8" rx="4" fill="#E8EEF7"/>
+    </g>
+
+    <!-- Subtle balance marks -->
+    <circle cx="130" cy="126" r="4" fill="#FFFFFF" stroke="#13243E" stroke-width="2.5"/>
+    <path d="M350 144 V154 M345 149 H355" stroke="#13243E" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

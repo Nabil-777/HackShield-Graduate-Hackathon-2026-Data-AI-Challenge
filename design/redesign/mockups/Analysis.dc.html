@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Analyse en cours</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#13243E}a:hover{color:#1D3557}
+@keyframes vcspin{to{transform:rotate(360deg)}}
+.vc-spin{animation:vcspin 0.9s linear infinite}
+@media (prefers-reduced-motion: reduce){.vc-spin{animation:none}}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0F1B2D; background: #F5F6F8; display: flex; flex-wrap: wrap; min-height: 1240px">
+  <div style="flex: 1 1 248px; max-width: 100%; display: flex"><dc-import name="Sidebar" active="new" hint-size="248px,1240px"></dc-import></div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; max-width: 1180px">
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #475467">CLM-TEST-001</span>
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">{{ headline }}</h1>
+        <p style="margin: 0; font-size: 15px; color: #475467">Chaque agent lit une seule pièce. L'arbitre décide ensuite sans jamais voir les fichiers bruts.</p>
+      </div>
+      <button type="button" onClick="{{ replay }}" style="height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5DAE1; color: #13243E; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Rejouer l'animation</button>
+    </header>
+
+    <div role="progressbar" aria-label="Progression de l'analyse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" style="height: 8px; border-radius: 4px; background: #E3E6EB; overflow: hidden"><div style="{{ barStyle }}"></div></div>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #344054">1 · Lecture des pièces, en parallèle</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+        <sc-for list="{{ agents }}" as="a" hint-placeholder-count="4">
+          <div style="{{ a.card }}">
+            <img src="{{ a.img }}" alt="" style="width: 64px; height: 64px">
+            <span style="font-size: 15px; font-weight: 600">{{ a.title }}</span>
+            <span style="font-size: 13px; line-height: 1.45; color: #475467; min-height: 38px">{{ a.desc }}</span>
+            <span style="{{ a.badge }}"><sc-if value="{{ a.running }}" hint-placeholder-val="{{ false }}"><svg class="vc-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg></sc-if>{{ a.status }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div style="flex: 3 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 8px 20px">
+        <h2 style="margin: 12px 0 4px; font-size: 15px; font-weight: 600; color: #344054">2 · Contrôles et décision, sur les preuves seulement</h2>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #EEF0F3">
+            <span style="{{ c.dot }}"><sc-if value="{{ c.done }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg></sc-if><sc-if value="{{ c.running }}" hint-placeholder-val="{{ false }}"><svg class="vc-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg></sc-if></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ c.title }}</span><span style="font-size: 13px; color: #475467">{{ c.desc }}</span></span>
+            <span style="font-size: 13px; color: #5B6577">{{ c.status }}</span>
+          </div>
+        </sc-for>
+        <div style="height: 8px"></div>
+      </div>
+
+      <aside style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px">
+          <img src="/_blob/7df38154b7b198db4fc9a5c1473851c0" alt="" style="width: 220px; height: 165px; object-fit: contain">
+          <span style="font-size: 15px; font-weight: 600">{{ sideTitle }}</span>
+          <span style="font-size: 13px; line-height: 1.5; color: #475467">Durée habituelle : 22 ms en moyenne, 37 ms pour 95 % des dossiers.</span>
+          <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+            <a href="ClaimDetail.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; background: #13243E; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">Voir la décision</a>
+          </sc-if>
+        </div>
+        <div style="display: flex; gap: 10px; padding: 14px 16px; background: #F8F9FB; border: 1px solid #EEF0F3; border-radius: 12px; font-size: 13px; line-height: 1.5; color: #475467">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path></svg>
+          <span>Si une pièce est illisible ou un agent tombe en panne, l'analyse continue et le dossier part en revue humaine. Rien n'est payé automatiquement dans ce cas.</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0 }; }
+  componentDidMount() { this.start(); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  start() {
+    clearInterval(this.timer);
+    this.setState({ step: 0 });
+    this.timer = setInterval(() => {
+      if (this.state.step >= 9) { clearInterval(this.timer); return; }
+      this.setState({ step: this.state.step + 1 });
+    }, 650);
+  }
+  renderVals() {
+    const step = this.state.step;
+    const st = (i) => (i < step ? 'done' : i === step ? 'running' : 'waiting');
+    const agentDefs = [
+      ['Formulaire', 'Date, type d’événement et montant déclarés', '/_blob/f7a5cf721f9b6e9527e3c299ded309de', '2 preuves'],
+      ['Photos', 'Véhicule confirmé, zones abîmées détectées', '/_blob/7b42afeb88623bbe0c2e8416dfc95f18', '1 preuve · 1 photo signalée'],
+      ['Devis', 'Montant, date et zone lus (OCR si scanné)', '/_blob/0506c942e37dc87985a0f25c8f5c85ef', '3 preuves'],
+      ['Contrat', 'Garanties et franchise du contrat', '/_blob/dce27288e78effa1b48800d5cd39e245', '1 preuve']
+    ];
+    const agents = agentDefs.map(([title, desc, img, result], i) => {
+      const s = i < step ? 'done' : (step <= 3 ? 'running' : 'done');
+      const done = i < step || step > 3;
+      return {
+        title, desc, img, running: !done,
+        status: done ? result : 'Lecture…',
+        card: 'background: #FFFFFF; border: 1px solid ' + (done ? '#B7DDC4' : '#E3E6EB') + '; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px;',
+        badge: 'align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; ' + (done ? 'background: #E7F5EC; color: #146C2E;' : 'background: #EEF2F8; color: #1F4E9C;')
+      };
+    });
+    const checkDefs = [
+      ['Cohérence entre pièces', 'Dates, montants et zones comparés', 'Aucune contradiction'],
+      ['Score de risque de fraude', '8 signaux expliqués, seuil de revue 0,55', '0,08 · faible'],
+      ['Recherche dans le contrat', 'Clauses pertinentes retrouvées', 'C-01, C-05'],
+      ['Arbitre aveugle', 'Décide uniquement à partir des preuves', 'Couvert · 1 550 €'],
+      ['Vérification des citations', 'Chaque preuve citée doit exister', '7 / 7 valides']
+    ];
+    const checks = checkDefs.map(([title, desc, result], i) => {
+      const s = st(i + 4);
+      return {
+        title, desc, done: s === 'done', running: s === 'running',
+        status: s === 'done' ? result : s === 'running' ? 'En cours…' : 'En attente',
+        dot: 'width: 28px; height: 28px; border-radius: 14px; flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; ' + (s === 'done' ? 'background: #E7F5EC; color: #146C2E;' : s === 'running' ? 'background: #EEF2F8; color: #1F4E9C;' : 'border: 1.5px dashed #C4CBD5;')
+      };
+    });
+    const pct = Math.min(100, Math.round((step / 9) * 100));
+    const finished = step >= 9;
+    return {
+      agents, checks, pct, finished,
+      headline: finished ? 'Analyse terminée' : 'Analyse du dossier en cours',
+      sideTitle: finished ? 'Décision prête : couvert, 1 550 €' : 'Les agents travaillent…',
+      barStyle: 'height: 8px; border-radius: 4px; background: ' + (finished ? '#1F8A4C' : '#13243E') + '; width: ' + pct + '%; transition: width 0.4s ease;',
+      replay: () => this.start()
+    };
+  }
+}
+</script>
+</body>
+</html>

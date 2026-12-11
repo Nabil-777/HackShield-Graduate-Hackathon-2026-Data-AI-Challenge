@@ -1,0 +1,50 @@
+/* VeriClaim design tokens — "Calme, précis, prouvable".
+   Source of truth: design/redesign/mockups/DesignSystem.dc.html */
+:root {
+  /* Brand */
+  --vc-primary: #13243E;        /* buttons, active nav, headings accents */
+  --vc-primary-hover: #0C1A2E;
+  --vc-primary-soft: #EEF2F8;   /* active nav background */
+  --vc-brand: #E84A2F;          /* logo ONLY — never for status */
+
+  /* Neutrals */
+  --vc-ink: #0F1B2D;            /* main text */
+  --vc-text-2: #475467;         /* secondary text */
+  --vc-text-3: #5B6577;         /* small labels / captions (AA on white) */
+  --vc-bg: #F5F6F8;             /* page background */
+  --vc-surface: #FFFFFF;        /* cards */
+  --vc-surface-2: #F8F9FB;      /* subtle inset */
+  --vc-hover: #F1F3F6;
+  --vc-border: #E3E6EB;
+  --vc-border-strong: #CDD2DA;
+
+  /* Status — always paired with an icon AND a word */
+  --vc-covered: #146C2E;        --vc-covered-bg: #E7F5EC;   --vc-covered-dot: #1F8A4C;
+  --vc-excluded: #344054;       --vc-excluded-bg: #EEF0F3;
+  --vc-human: #8A4200;          --vc-human-bg: #FDF1E3;     --vc-human-dot: #D97706;
+  --vc-fraud: #A61B1B;          --vc-fraud-bg: #FCEBEA;     --vc-fraud-dot: #D92D20;
+  --vc-info: #1F4E9C;           --vc-info-bg: #E8F0FC;
+  --vc-mark: #FFF3B0;           /* highlighted source excerpt */
+
+  /* Type */
+  --vc-font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vc-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --vc-fs-xs: 12px;
+  --vc-fs-sm: 13px;
+  --vc-fs-md: 14px;
+  --vc-fs-lg: 16px;
+  --vc-fs-xl: 20px;
+  --vc-fs-2xl: 26px;
+  --vc-fs-3xl: 32px;
+
+  /* Shape & space */
+  --vc-r-sm: 8px;
+  --vc-r-md: 10px;
+  --vc-r-lg: 14px;
+  --vc-r-xl: 16px;
+  --vc-target: 44px;            /* minimum click target */
+  --vc-shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
+  --vc-shadow-md: 0 4px 16px rgba(15, 27, 45, 0.08);
+  --vc-focus: 0 0 0 3px rgba(31, 78, 156, 0.35);
+  --vc-sidebar-w: 248px;
+}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#13243E}a:hover{color:#1D3557}
+.row-link{text-decoration:none;color:inherit}
+.row-link:hover{background:#F8F9FB}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0F1B2D; background: #F5F6F8; display: flex; flex-wrap: wrap; min-height: 1180px">
+  <div style="flex: 1 1 248px; max-width: 100%; display: flex"><dc-import name="Sidebar" active="home" hint-size="248px,1180px"></dc-import></div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; max-width: 1280px">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #5B6577">Vendredi 11 décembre 2026</span>
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">Bonjour, voici vos dossiers du jour</h1>
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; background: #FFFFFF; border: 1px solid #D5DAE1; border-radius: 10px; min-width: 300px; box-sizing: border-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6577" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Rechercher un dossier</span>
+        <input type="search" placeholder="Rechercher un dossier, ex. CLM-SYN-003" style="border: 0; outline: 0; font: inherit; font-size: 14px; flex: 1; background: transparent; color: #0F1B2D">
+        <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #5B6577; border: 1px solid #D5DAE1; border-radius: 6px; padding: 1px 6px">/</span>
+      </label>
+    </header>
+
+    <section style="position: relative; overflow: hidden; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 16px; display: flex; flex-wrap: wrap; align-items: stretch">
+      <div style="flex: 1 1 420px; padding: 32px; display: flex; flex-direction: column; gap: 16px; justify-content: center">
+        <span style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #8A4200; background: #FDF1E3; border-radius: 999px; padding: 4px 10px">2 dossiers attendent votre décision</span>
+        <h2 style="margin: 0; font-size: 24px; line-height: 1.25; letter-spacing: -0.3px; max-width: 520px">Les cas simples sont réglés. Il reste les dossiers où votre jugement compte.</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #475467; max-width: 520px">Chaque proposition s'appuie sur des preuves que vous pouvez ouvrir en un clic. Rien n'est refusé pour suspicion de fraude sans un humain.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px">
+          <a href="Review.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: #13243E; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">Ouvrir la file de revue
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+          <a href="NewClaim.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 10px; background: #FFFFFF; border: 1px solid #D5DAE1; color: #13243E; font-weight: 600; font-size: 14px; text-decoration: none; box-sizing: border-box">Déposer un dossier</a>
+        </div>
+      </div>
+      <div style="flex: 1 1 360px; min-height: 260px; background: #FFFFFF; display: flex; align-items: center; justify-content: flex-end; overflow: hidden">
+        <img src="/_blob/480b9353daa1135ec35d214cbc1fad70" alt="" style="width: 100%; height: 100%; min-height: 260px; object-fit: cover; object-position: 85% 50%">
+      </div>
+    </section>
+
+    <section aria-label="Indicateurs du jour" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #475467">Réglés automatiquement</span>
+        <span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">3</span>
+        <span style="font-size: 12px; color: #146C2E">2 couverts · 1 non couvert</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #475467">Revue humaine</span>
+        <span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">1</span>
+        <span style="font-size: 12px; color: #8A4200">Pièce obligatoire manquante</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #475467">Revue fraude</span>
+        <span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">1</span>
+        <span style="font-size: 12px; color: #A61B1B">3 incohérences entre pièces</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #475467">Temps d'analyse moyen</span>
+        <span style="font-size: 30px; font-weight: 700; letter-spacing: -0.5px">22 ms</span>
+        <span style="font-size: 12px; color: #475467">p95 37 ms · 0 € par dossier</span>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <section style="flex: 3 1 480px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; overflow: hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid #EEF0F3">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">À traiter en priorité</h2>
+          <a href="Review.dc.html" style="font-size: 13px; font-weight: 600">Tout voir</a>
+        </div>
+        <a class="row-link" href="ClaimDetail.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #EEF0F3">
+          <span style="width: 40px; height: 40px; border-radius: 10px; background: #FCEBEA; color: #A61B1B; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4m0 0h11l-1.5 4L15 12H4"></path></svg></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-family: 'Geist Mono', monospace; font-size: 13px; font-weight: 500">CLM-SYN-003</span><span style="font-size: 12px; font-weight: 600; color: #A61B1B; background: #FCEBEA; border-radius: 999px; padding: 2px 8px">Revue fraude</span></span>
+            <span style="font-size: 14px; color: #344054">Devis daté 7 jours avant le sinistre · montant déclaré 5,3× le devis</span>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none"><span style="font-size: 12px; color: #5B6577">Score de risque</span><span style="font-size: 18px; font-weight: 700; color: #A61B1B">0,94</span></span>
+        </a>
+        <a class="row-link" href="ClaimDetail.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 16px 20px">
+          <span style="width: 40px; height: 40px; border-radius: 10px; background: #FDF1E3; color: #8A4200; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 13v3M12 19h.01"></path></svg></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-family: 'Geist Mono', monospace; font-size: 13px; font-weight: 500">CLM-SYN-002</span><span style="font-size: 12px; font-weight: 600; color: #8A4200; background: #FDF1E3; border-radius: 999px; padding: 2px 8px">Revue humaine</span></span>
+            <span style="font-size: 14px; color: #344054">Devis du garage manquant : demander la pièce à l'assuré</span>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none"><span style="font-size: 12px; color: #5B6577">Montant déclaré</span><span style="font-size: 18px; font-weight: 700">4 200 €</span></span>
+        </a>
+      </section>
+
+      <section style="flex: 2 1 320px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Réglés automatiquement</h2>
+        <div style="display: flex; gap: 12px; align-items: flex-start">
+          <span style="width: 10px; height: 10px; border-radius: 5px; background: #1F8A4C; margin-top: 5px; flex: none"></span>
+          <span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px"><span><b style="font-family: 'Geist Mono', monospace; font-weight: 500; font-size: 13px">CLM-SYN-001</b> · Couvert, 1 550 €</span><span style="color: #5B6577; font-size: 13px">Devis 1 850 € − franchise 300 € · C-01, C-05</span></span>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start">
+          <span style="width: 10px; height: 10px; border-radius: 5px; background: #1F8A4C; margin-top: 5px; flex: none"></span>
+          <span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px"><span><b style="font-family: 'Geist Mono', monospace; font-weight: 500; font-size: 13px">CLM-DEMO-001</b> · Couvert, 1 550 €</span><span style="color: #5B6577; font-size: 13px">Collision cohérente · C-01, C-05</span></span>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start">
+          <span style="width: 10px; height: 10px; border-radius: 5px; background: #667085; margin-top: 5px; flex: none"></span>
+          <span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px"><span><b style="font-family: 'Geist Mono', monospace; font-weight: 500; font-size: 13px">CLM-SYN-004</b> · Non couvert</span><span style="color: #5B6577; font-size: 13px">Panne mécanique sans collision · exclusion C-02</span></span>
+        </div>
+        <a href="Claims.dc.html" style="font-size: 13px; font-weight: 600">Voir tous les dossiers</a>
+      </section>
+    </div>
+
+    <section style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 16px 20px; border: 1px dashed #D5DAE1; border-radius: 14px; font-size: 13px; color: #475467">
+      <span style="font-weight: 600; color: #0F1B2D">Fiabilité mesurée</span>
+      <span>Décisions correctes : <b style="color: #0F1B2D">90,3 %</b> sur 300 cas jamais vus</span>
+      <span>F1 fraude : <b style="color: #0F1B2D">0,84</b></span>
+      <span>Erreurs d'agent : <b style="color: #0F1B2D">0 / 300</b></span>
+      <a href="Metrics.dc.html" style="margin-left: auto; font-weight: 600">Détail des mesures</a>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

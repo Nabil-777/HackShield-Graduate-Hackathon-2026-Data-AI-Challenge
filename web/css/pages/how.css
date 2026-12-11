@@ -1,0 +1,255 @@
+/* Page styles — scope everything under .page-how */
+.page-how .how-boundary-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.page-how .how-flow-b1 {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) auto minmax(0, 3fr) auto minmax(180px, 1.2fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.page-how .how-node {
+  border: 1px solid var(--vc-border);
+  border-radius: var(--vc-r-md);
+  padding: 14px;
+  background: var(--vc-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.page-how .how-node.is-strong {
+  border: 2px solid var(--vc-primary);
+  background: var(--vc-surface-2);
+}
+
+.page-how .how-node strong {
+  font-size: var(--vc-fs-md);
+  color: var(--vc-ink);
+}
+
+.page-how .how-node span {
+  font-size: var(--vc-fs-sm);
+  color: var(--vc-text-2);
+}
+
+.page-how .how-chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vc-text-3);
+}
+
+.page-how .how-agents-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.page-how .how-agent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--vc-border);
+  border-radius: var(--vc-r-md);
+  padding: 10px 12px;
+  background: var(--vc-surface);
+}
+
+.page-how .how-agent.is-wide {
+  grid-column: 1 / -1;
+}
+
+.page-how .how-agent img {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  object-fit: contain;
+}
+
+.page-how .how-agent-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--vc-r-sm);
+  background: var(--vc-primary-soft);
+  color: var(--vc-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.page-how .how-agent-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.page-how .how-agent-body strong {
+  font-size: var(--vc-fs-sm);
+  color: var(--vc-ink);
+}
+
+.page-how .how-agent-body span {
+  font-size: var(--vc-fs-xs);
+  color: var(--vc-text-2);
+}
+
+.page-how .how-flow-b2 {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.page-how .how-b2-step {
+  flex: 1 1 135px;
+  min-width: 130px;
+  border: 1px solid var(--vc-border);
+  border-radius: var(--vc-r-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--vc-surface);
+}
+
+.page-how .how-b2-step.is-arbiter {
+  border: 2px solid var(--vc-primary);
+  background: var(--vc-primary-soft);
+}
+
+.page-how .how-b2-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-how .how-b2-step-head img {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.page-how .how-b2-step strong {
+  font-size: var(--vc-fs-sm);
+  color: var(--vc-ink);
+}
+
+.page-how .how-b2-step span {
+  font-size: var(--vc-fs-xs);
+  color: var(--vc-text-2);
+  line-height: 1.45;
+}
+
+.page-how .how-outcome {
+  border-radius: var(--vc-r-md);
+  padding: 14px 16px;
+  border: 1px solid;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-how .how-outcome.is-covered {
+  background: var(--vc-covered-bg);
+  border-color: #BFE3CC;
+}
+
+.page-how .how-outcome.is-human {
+  background: var(--vc-human-bg);
+  border-color: #F5D7B5;
+}
+
+.page-how .how-outcome.is-fraud {
+  background: var(--vc-fraud-bg);
+  border-color: #F3C4C0;
+}
+
+.page-how .how-outcome p {
+  margin: 0;
+  font-size: var(--vc-fs-sm);
+  color: var(--vc-ink);
+  line-height: 1.45;
+}
+
+.page-how .how-faq {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-how .how-faq details {
+  border-top: 1px solid var(--vc-border);
+}
+
+.page-how .how-faq details:first-of-type {
+  border-top: 0;
+}
+
+.page-how .how-faq summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: var(--vc-target);
+  padding: 12px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--vc-fs-md);
+  font-weight: 600;
+  color: var(--vc-ink);
+}
+
+.page-how .how-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.page-how .how-faq summary .icon {
+  flex: none;
+  color: var(--vc-text-2);
+  transition: transform .15s;
+}
+
+.page-how .how-faq details[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+.page-how .how-faq-answer {
+  margin: 0;
+  padding: 0 4px 16px;
+  font-size: var(--vc-fs-md);
+  color: var(--vc-text-2);
+  line-height: 1.55;
+  max-width: 78ch;
+}
+
+@media (max-width: 1020px) {
+  .page-how .how-flow-b1 {
+    grid-template-columns: 1fr;
+  }
+
+  .page-how .how-chevron {
+    transform: rotate(90deg);
+  }
+
+  .page-how .how-flow-b2 {
+    flex-direction: column;
+  }
+
+  .page-how .how-b2-step {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-how .how-agents-grid {
+    grid-template-columns: 1fr;
+  }
+}
